@@ -1,0 +1,128 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "list": [
+      {
+        "id": "n1",
+        "type": "like",
+        "actor": { "name": "沈一舟", "seed": 1 },
+        "action": "赞了你在",
+        "target": "「有哪些值得长期坚持的习惯，能让人悄悄变好？」",
+        "targetType": "question",
+        "time": "2026-10-10T08:32:00",
+        "unread": true
+      },
+      {
+        "id": "n2",
+        "type": "comment",
+        "actor": { "name": "阿澈", "seed": 6 },
+        "action": "评论了你的回答：",
+        "target": "「已经开始坚持一周了，打卡！」",
+        "targetType": "comment",
+        "time": "2026-10-10T07:55:00",
+        "unread": true
+      },
+      {
+        "id": "n3",
+        "type": "follow",
+        "actor": { "name": "顾学长", "seed": 1 },
+        "action": "关注了你",
+        "target": "",
+        "targetType": "user",
+        "time": "2026-10-10T07:12:00",
+        "unread": true
+      },
+      {
+        "id": "n4",
+        "type": "like",
+        "actor": { "name": "山海", "seed": 7 },
+        "action": "赞了你在",
+        "target": "「有哪些值得长期坚持的习惯，能让人悄悄变好？」",
+        "targetType": "question",
+        "time": "2026-10-09T23:41:00",
+        "unread": true
+      },
+      {
+        "id": "n5",
+        "type": "comment",
+        "actor": { "name": "麦子", "seed": 3 },
+        "action": "回复了你：",
+        "target": "「挂靠旧习惯这个技巧太实用了！」",
+        "targetType": "comment",
+        "time": "2026-10-09T22:18:00",
+        "unread": true
+      },
+      {
+        "id": "n6",
+        "type": "system",
+        "actor": { "name": "彧小助手", "seed": 8 },
+        "action": "你的回答被收录进「成长方法论」圆桌",
+        "target": "",
+        "targetType": "system",
+        "time": "2026-10-09T18:00:00",
+        "unread": false
+      },
+      {
+        "id": "n7",
+        "type": "like",
+        "actor": { "name": "林晚晴", "seed": 2 },
+        "action": "赞了你在",
+        "target": "「新手学习前端开发，HTML/CSS/JS 的学习路线是什么？」",
+        "targetType": "question",
+        "time": "2026-10-09T15:26:00",
+        "unread": false
+      },
+      {
+        "id": "n8",
+        "type": "follow",
+        "actor": { "name": "苏黎", "seed": 4 },
+        "action": "关注了你",
+        "target": "",
+        "targetType": "user",
+        "time": "2026-10-09T11:03:00",
+        "unread": false
+      },
+      {
+        "id": "n9",
+        "type": "comment",
+        "actor": { "name": "何同学的好朋友", "seed": 7 },
+        "action": "评论了你的问题：",
+        "target": "「这个需求描述得很清楚，收藏了！」",
+        "targetType": "comment",
+        "time": "2026-10-08T20:47:00",
+        "unread": false
+      },
+      {
+        "id": "n10",
+        "type": "system",
+        "actor": { "name": "彧小助手", "seed": 8 },
+        "action": "彧社区开放夜间模式啦，欢迎到「设置」里体验",
+        "target": "",
+        "targetType": "system",
+        "time": "2026-10-08T09:00:00",
+        "unread": false
+      },
+      {
+        "id": "n11",
+        "type": "like",
+        "actor": { "name": "鱼皮", "seed": 6 },
+        "action": "赞了你在",
+        "target": "「为什么程序员大多钟爱深色模式？」",
+        "targetType": "question",
+        "time": "2026-10-07T14:55:00",
+        "unread": false
+      },
+      {
+        "id": "n12",
+        "type": "follow",
+        "actor": { "name": "韩东", "seed": 0 },
+        "action": "关注了你",
+        "target": "",
+        "targetType": "user",
+        "time": "2026-10-07T10:20:00",
+        "unread": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "stats": [
+      { "key": "question", "label": "今日新增问题", "value": 128, "delta": "12.4%", "up": true },
+      { "key": "answer", "label": "今日新增回答", "value": 342, "delta": "8.1%", "up": true },
+      { "key": "user", "label": "今日新增用户", "value": 96, "delta": "3.2%", "up": false },
+      { "key": "pending", "label": "待审核内容", "value": 12, "delta": "2 条", "up": false }
+    ],
+    "reviews": [
+      { "id": "r1", "type": "问题", "title": "有哪些靠谱的兼职渠道推荐？", "author": "匿名用户", "time": "2026-10-10T08:12:00", "status": "pending" },
+      { "id": "r2", "type": "回答", "title": "关于「如何评价大连东软信息学院的图书馆」的回答", "author": "小城故事", "time": "2026-10-10T07:40:00", "status": "pending" },
+      { "id": "r3", "type": "问题", "title": "求推荐性价比高的笔记本电脑", "author": "数码小白", "time": "2026-10-09T23:18:00", "status": "pending" },
+      { "id": "r4", "type": "回答", "title": "关于「大学生如何理财」的回答", "author": "钱多多", "time": "2026-10-09T21:05:00", "status": "pending" },
+      { "id": "r5", "type": "问题", "title": "考研还是就业，大三了很迷茫", "author": "迷茫的大三", "time": "2026-10-09T19:32:00", "status": "pending" }
+    ],
+    "users": [
+      { "id": "u1", "name": "林深", "seed": 2, "regTime": "2025-03-12", "posts": 86, "status": "normal" },
+      { "id": "u2", "name": "王盐", "seed": 0, "regTime": "2024-11-03", "posts": 124, "status": "normal" },
+      { "id": "u3", "name": "匿名用户", "seed": 6, "regTime": "2026-09-01", "posts": 3, "status": "normal" },
+      { "id": "u4", "name": "广告投放小号", "seed": 3, "regTime": "2026-08-15", "posts": 12, "status": "banned" },
+      { "id": "u5", "name": "阿暖", "seed": 4, "regTime": "2025-06-20", "posts": 45, "status": "normal" },
+      { "id": "u6", "name": "灌水机器人", "seed": 1, "regTime": "2026-07-28", "posts": 27, "status": "banned" }
+    ]
+  }
+}

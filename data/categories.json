@@ -1,0 +1,130 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "recommend": [
+      {
+        "id": "rt1",
+        "type": "圆桌",
+        "title": "如果 AI 帮你写完了所有作业，学习还有意义吗？",
+        "desc": "当答案唾手可得，提问的能力反而变得稀缺。",
+        "likes": 1284,
+        "author": { "name": "韩东", "seed": 0 },
+        "cover": 0
+      },
+      {
+        "id": "yc1",
+        "type": "盐选专栏",
+        "title": "《高效能人士的七个习惯》精读",
+        "desc": "从「依赖」走向「独立」，再走向「互赖」。",
+        "likes": 962,
+        "author": { "name": "读书的羊", "seed": 4 },
+        "cover": 1
+      },
+      {
+        "id": "q7",
+        "type": "热榜",
+        "title": "人是怎么一步步废掉的？",
+        "desc": "舒适且致命的闭环，是怎么把你困住的。",
+        "likes": 4210,
+        "author": { "name": "王盐", "seed": 0 },
+        "cover": 2
+      },
+      {
+        "id": "q6",
+        "type": "新问题",
+        "title": "如何评价大连东软信息学院的图书馆？",
+        "desc": "在校生视角：硬件、资源与期末周的座位。",
+        "likes": 966,
+        "author": { "name": "东软小黄鸭", "seed": 3 },
+        "cover": 3
+      },
+      {
+        "id": "yc2",
+        "type": "盐选电子书",
+        "title": "《认知觉醒》：开启自我改变的原动力",
+        "desc": "消除焦虑的钥匙，藏在「元认知」里。",
+        "likes": 785,
+        "author": { "name": "周岭书评", "seed": 6 },
+        "cover": 4
+      },
+      {
+        "id": "rt2",
+        "type": "圆桌",
+        "title": "你手机里最舍不得删的照片是什么？",
+        "desc": "存储会满，记忆不会。晒出你的那一个瞬间。",
+        "likes": 2031,
+        "author": { "name": "阿暖", "seed": 4 },
+        "cover": 5
+      }
+    ],
+    "hot": [
+      { "rank": 1, "title": "AI 时代，我们如何学习？", "heat": 32941000, "trend": "up", "excerpt": "当 AI 可以秒答一切，提问与判断比记忆更重要" },
+      { "rank": 2, "title": "人是怎么一步步废掉的？", "heat": 21876000, "trend": "up", "excerpt": "舒适且致命的闭环，是怎么把你困住的" },
+      { "rank": 3, "title": "有哪些值得长期坚持的习惯，能让人悄悄变好？", "heat": 18024000, "trend": "same", "excerpt": "门槛极低、反馈极慢、复利极高" },
+      { "rank": 4, "title": "如何评价大连东软信息学院的图书馆？", "heat": 9663000, "trend": "up", "excerpt": "在校生视角的真实体验分享" },
+      { "rank": 5, "title": "大学期间考哪些证书性价比最高？", "heat": 8127000, "trend": "down", "excerpt": "先想清楚证书在目标岗位里的权重" },
+      { "rank": 6, "title": "为什么程序员大多钟爱深色模式？", "heat": 6542000, "trend": "up", "excerpt": "对比度、代码配色与深夜的仪式感" },
+      { "rank": 7, "title": "如何培养深度思考的能力？", "heat": 5438000, "trend": "down", "excerpt": "三个追问，帮你摆脱被带节奏" },
+      { "rank": 8, "title": "有哪些让你觉得「人间值得」的瞬间？", "heat": 4871000, "trend": "same", "excerpt": "生活里的甜，来自没有排练过的善意" },
+      { "rank": 9, "title": "新手学习前端开发，学习路线是什么？", "heat": 4025000, "trend": "up", "excerpt": "先把三件套学扎实，再谈框架" },
+      { "rank": 10, "title": "如何搭建属于自己的知识管理体系？", "heat": 3186000, "trend": "down", "excerpt": "知识管理的本质不是收藏，而是连接" }
+    ],
+    "roundtable": [
+      {
+        "id": "rt1",
+        "title": "如果 AI 帮你写完了所有作业，学习还有意义吗？",
+        "desc": "当答案唾手可得，提问的能力反而变得稀缺。邀请你来聊聊 AI 时代的学习观。",
+        "theme": 0,
+        "hosts": [{ "name": "韩东", "seed": 0 }, { "name": "白鸦", "seed": 5 }],
+        "answers": 1284,
+        "follows": 32000
+      },
+      {
+        "id": "rt2",
+        "title": "独处是一种能力，还是一种逃避？",
+        "desc": "有人用独处充电，有人用独处回避。边界在哪里？",
+        "theme": 1,
+        "hosts": [{ "name": "周以安", "seed": 2 }, { "name": "苏黎", "seed": 6 }],
+        "answers": 867,
+        "follows": 21400
+      },
+      {
+        "id": "rt3",
+        "title": "年轻人该不该尽早买房？",
+        "desc": "安全感与自由，押注当下还是投资未来？理性算一笔账。",
+        "theme": 2,
+        "hosts": [{ "name": "老钱说", "seed": 3 }, { "name": "一苒", "seed": 7 }],
+        "answers": 1945,
+        "follows": 45600
+      },
+      {
+        "id": "rt4",
+        "title": "你与家乡的距离，是一张车票还是一部手机？",
+        "desc": "离家的第 N 年，哪一刻你突然想家了？",
+        "theme": 3,
+        "hosts": [{ "name": "归舟", "seed": 1 }, { "name": "阿暖", "seed": 4 }],
+        "answers": 2311,
+        "follows": 38900
+      }
+    ],
+    "yanxuan": [
+      { "id": "yc1", "type": "盐选专栏", "title": "《高效能人士的七个习惯》精读", "author": "读书的羊", "desc": "从「依赖」走向「独立」，再走向「互赖」", "price": "会员免费", "cover": 0 },
+      { "id": "yc2", "type": "盐选电子书", "title": "《认知觉醒》", "author": "周岭书评", "desc": "消除焦虑的钥匙，藏在「元认知」里", "price": "¥9.9", "cover": 1 },
+      { "id": "yc3", "type": "盐选课程", "title": "零基础学通前端三件套", "author": "樊博", "desc": "从 HTML 到 CSS 再到 JS，手把手做一个小项目", "price": "¥29.9", "cover": 2 },
+      { "id": "yc4", "type": "盐选专栏", "title": "深度思考训练营", "author": "李尚儒", "desc": "七个思维模型，重塑你的决策方式", "price": "免费", "cover": 3 },
+      { "id": "yc5", "type": "盐选电子书", "title": "《费曼学习法》图解版", "author": "小步快跑", "desc": "把复杂讲简单，才算真正学会", "price": "会员免费", "cover": 4 },
+      { "id": "yc6", "type": "盐选课程", "title": "论文写作从入门到顺畅", "author": "陈默", "desc": "选题、检索、成文、查重，全流程拆解", "price": "¥19.9", "cover": 5 }
+    ],
+    "categories": [
+      { "id": "c1", "name": "科学", "icon": "science", "desc": "理性、证据与好奇心", "follows": 1280000, "color": "#3ec9a7" },
+      { "id": "c2", "name": "编程", "icon": "code", "desc": "用代码改变世界", "follows": 960000, "color": "#4d6bfe" },
+      { "id": "c3", "name": "文学", "icon": "book", "desc": "在文字里遇见远方", "follows": 840000, "color": "#8a5cf6" },
+      { "id": "c4", "name": "音乐", "icon": "music", "desc": "耳机里的平行宇宙", "follows": 620000, "color": "#f05b8f" },
+      { "id": "c5", "name": "职场", "icon": "briefcase", "desc": "打怪升级的修炼场", "follows": 740000, "color": "#2ea6f2" },
+      { "id": "c6", "name": "数码", "icon": "smartphone", "desc": "科技产品的理性消费", "follows": 580000, "color": "#f5a623" },
+      { "id": "c7", "name": "心理", "icon": "heart", "desc": "认识自己，理解他人", "follows": 660000, "color": "#ff5d73" },
+      { "id": "c8", "name": "美食", "icon": "coffee", "desc": "人间烟火气，最抚凡人心", "follows": 450000, "color": "#f57b4a" }
+    ]
+  }
+}

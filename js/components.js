@@ -71,6 +71,7 @@ const ICONS = {
   coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/>',
   gamepad: '<path d="M6.5 7.5h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1-4.5 4.5h-11a4.5 4.5 0 0 1-4.5-4.5v0a4.5 4.5 0 0 1 4.5-4.5z"/><path d="M8 11v2M7 12h2M15.5 10.8h.01M17.8 13.1h.01"/>',
   activity: '<path d="M22 12h-4l-3 8-6-16-3 8H2"/>',
+  science: '<path d="M9.5 3h5"/><path d="M10.5 3v5.5L4.8 17.4A2 2 0 0 0 6.6 20.5h10.8a2 2 0 0 0 1.8-3.1L13.5 8.5V3"/><path d="M7.5 14.5h9"/>',
   smartphone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
 };
 
