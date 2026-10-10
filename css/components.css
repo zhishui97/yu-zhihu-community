@@ -842,10 +842,12 @@
   position: fixed;
   inset: 0;
   z-index: 120;
+  pointer-events: none;
 }
 .fan-modal-overlay {
   position: absolute;
   inset: 0;
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;
