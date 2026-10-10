@@ -1,0 +1,375 @@
+/* ============================================================
+   彧（yù）· 发现页样式
+   吸顶分类 Tab / 搜索过滤 / 推荐网格 / 热榜 / 圆桌 / 盐选 / 分类
+   ============================================================ */
+
+/* ---------- 吸顶分类 Tab（毛玻璃） ---------- */
+.fan-explore-tabs {
+  position: sticky;
+  top: var(--fan-header-h);
+  z-index: 45;
+  margin: -12px calc(var(--fan-page-pad) * -1) 12px;
+  padding: 0 6px;
+  background: var(--fan-header-bg);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid var(--fan-hairline);
+}
+
+/* ---------- 搜索过滤 ---------- */
+.fan-explore-filter {
+  margin-bottom: 12px;
+}
+.fan-explore-filter__input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.fan-explore-filter__icon {
+  position: absolute;
+  left: 14px;
+  width: 15px;
+  height: 15px;
+  color: var(--fan-text-3);
+  pointer-events: none;
+}
+.fan-explore-filter__input {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px 0 38px;
+  font-size: 13.5px;
+  color: var(--fan-text);
+  background: var(--fan-surface);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-full);
+  transition: border-color var(--fan-dur) var(--fan-ease), box-shadow var(--fan-dur) var(--fan-ease);
+}
+.fan-explore-filter__input:focus {
+  outline: none;
+  border-color: var(--fan-primary);
+  box-shadow: 0 0 0 3px var(--fan-primary-soft);
+}
+
+/* ---------- 通用入场动画容器 ---------- */
+.fan-explore-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fan-ex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 推荐卡片 ---------- */
+.fan-ex-card {
+  overflow: hidden;
+  cursor: pointer;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-ex-card__cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84px;
+  overflow: hidden;
+}
+.fan-ex-card__cover-deco {
+  position: absolute;
+  right: -12px;
+  width: 92px;
+  height: 92px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.fan-ex-card__type {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 9px;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--fan-radius-full);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.fan-ex-card__body {
+  padding: 12px;
+}
+.fan-ex-card__title {
+  display: -webkit-box;
+  margin-bottom: 4px;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fan-ex-card__desc {
+  display: -webkit-box;
+  margin-bottom: 10px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--fan-text-3);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fan-ex-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-ex-card__author {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+.fan-ex-card__likes {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+.fan-ex-card__likes .fan-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--fan-like);
+}
+
+/* ---------- 热榜 ---------- */
+.fan-ex-hotlist {
+  padding: 4px 16px;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-ex-hot {
+  display: flex;
+  gap: 12px;
+  padding: 13px 0;
+  cursor: pointer;
+  border-bottom: 1px solid var(--fan-divider);
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-ex-hot:last-child {
+  border-bottom: 0;
+}
+.fan-ex-hot__rank {
+  flex: none;
+  width: 26px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fan-text-3);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.fan-ex-hot__rank.is-top {
+  background: var(--fan-gradient-warm);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.fan-ex-hot__body {
+  flex: 1;
+  min-width: 0;
+}
+.fan-ex-hot__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.fan-ex-hot__excerpt {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--fan-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-ex-hot__heat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-ex-hot__heat .fan-icon {
+  width: 12px;
+  height: 12px;
+}
+.fan-ex-hot__heat.is-up {
+  color: var(--fan-danger);
+}
+.fan-ex-hot__heat.is-down {
+  color: var(--fan-success);
+}
+
+/* ---------- 圆桌 ---------- */
+.fan-ex-round {
+  padding: 16px;
+  cursor: pointer;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-ex-round__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.fan-ex-round__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #fff;
+  background: var(--theme, var(--fan-gradient));
+  border-radius: 11px;
+}
+.fan-ex-round__icon .fan-icon {
+  width: 18px;
+  height: 18px;
+}
+.fan-ex-round__title {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.fan-ex-round__desc {
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--fan-text-2);
+}
+.fan-ex-round__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fan-ex-round__hosts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fan-text-3);
+}
+.fan-ex-round__meta {
+  font-size: 12px;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 盐选 ---------- */
+.fan-ex-yx {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-ex-yx__cover {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: var(--fan-radius-md);
+}
+.fan-ex-yx__cover .fan-icon {
+  width: 24px;
+  height: 24px;
+}
+.fan-ex-yx__body {
+  flex: 1;
+  min-width: 0;
+}
+.fan-ex-yx__title {
+  margin: 4px 0 2px;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-ex-yx__desc {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--fan-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-ex-yx__price {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fan-primary);
+}
+.fan-ex-yx__price.is-free {
+  color: var(--fan-success);
+}
+
+/* ---------- 分类 ---------- */
+.fan-ex-cat {
+  padding: 14px;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-ex-cat__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+}
+.fan-ex-cat__icon .fan-icon {
+  width: 19px;
+  height: 19px;
+}
+.fan-ex-cat__name {
+  margin-bottom: 2px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.fan-ex-cat__desc {
+  margin-bottom: 10px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--fan-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-ex-cat__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fan-ex-cat__follows {
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 骨架屏 ---------- */
+.fan-explore-skeleton {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fan-ex-sk {
+  overflow: hidden;
+}
+.fan-ex-sk__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
