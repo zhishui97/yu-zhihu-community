@@ -201,7 +201,7 @@ yu/
 | `refactor` | 重构 |
 | `perf` | 性能优化 |
 
-**本项目实际提交历史示例**（`git log --oneline`，共 18 次）：
+**本项目实际提交历史示例**（`git log --oneline`，共 19 次）：
 
 ```bash
 feat: 初始化项目结构与设计 Token
@@ -222,6 +222,7 @@ feat: 完成搜索结果页
 feat: 完成用户主页
 feat: 完成后台管理页
 docs: 完善 README
+fix: 修复弹窗挂载层遮挡整页点击
 ```
 
 **提交时请使用 `git log --oneline` 查看完整提交历史（本项目不少于 10 次提交）。**
