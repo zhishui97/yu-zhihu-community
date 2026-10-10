@@ -1,0 +1,208 @@
+/* ============================================================
+   彧（yù）· 搜索页样式
+   头部搜索栏 / 历史与热门 / 实时结果 / 关键词高亮
+   ============================================================ */
+
+/* ---------- 头部搜索栏 ---------- */
+.fan-search-bar {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+.fan-search-bar__icon {
+  position: absolute;
+  left: 13px;
+  width: 15px;
+  height: 15px;
+  color: var(--fan-text-3);
+  pointer-events: none;
+}
+.fan-search-bar__input {
+  width: 100%;
+  height: 36px;
+  padding: 0 34px 0 36px;
+  font-size: 13.5px;
+  color: var(--fan-text);
+  background: var(--fan-surface-2);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-full);
+  transition: border-color var(--fan-dur) var(--fan-ease), box-shadow var(--fan-dur) var(--fan-ease);
+}
+.fan-search-bar__input:focus {
+  outline: none;
+  border-color: var(--fan-primary);
+  box-shadow: 0 0 0 3px var(--fan-primary-soft);
+}
+.fan-search-bar__clear {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--fan-text-3);
+  background: var(--fan-divider);
+  border-radius: 50%;
+}
+.fan-search-bar__clear .fan-icon {
+  width: 10px;
+  height: 10px;
+}
+.fan-search-go {
+  flex: none;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fan-primary);
+}
+
+/* ---------- 搜索面板 ---------- */
+.fan-search-panel__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 2px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fan-search-panel__title + .fan-search-panel__title {
+  margin-top: 22px;
+}
+.fan-search-panel__clear {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fan-text-3);
+}
+.fan-search-panel__clear .fan-icon {
+  width: 13px;
+  height: 13px;
+}
+.fan-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fan-search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  color: var(--fan-text-2);
+  background: var(--fan-surface);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-full);
+  animation: fan-pop 0.3s var(--fan-spring);
+  transition: color var(--fan-dur) var(--fan-ease), border-color var(--fan-dur) var(--fan-ease);
+}
+.fan-search-chip:active {
+  color: var(--fan-primary);
+  border-color: var(--fan-primary);
+}
+.fan-search-chip .fan-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 热门搜索 ---------- */
+.fan-search-hotlist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px;
+}
+.fan-search-hot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.fan-search-hot__rank {
+  flex: none;
+  width: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+  color: var(--fan-text-3);
+  font-variant-numeric: tabular-nums;
+}
+.fan-search-hot__rank.is-top {
+  background: var(--fan-gradient-warm);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.fan-search-hot__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  color: var(--fan-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-search-hot__heat {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 搜索结果 ---------- */
+.fan-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fan-search-result {
+  display: block;
+  padding: 13px 16px;
+  cursor: pointer;
+  animation: fan-rise 0.35s var(--fan-ease) both;
+}
+.fan-search-result__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.fan-search-result__excerpt {
+  display: -webkit-box;
+  margin: 6px 0 8px;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fan-text-3);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fan-search-result__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-search-result__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.fan-search-result__meta .fan-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- 关键词高亮 ---------- */
+.fan-search-mark {
+  padding: 0 1px;
+  color: var(--fan-primary);
+  font-weight: 700;
+  background: linear-gradient(transparent 58%, rgba(77, 107, 254, 0.22) 58%);
+  border-radius: 2px;
+}
