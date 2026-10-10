@@ -1,0 +1,164 @@
+/* ============================================================
+   彧（yù）· 后台管理页样式
+   权限门 / 数据统计卡 / 内容审核 / 用户管理
+   （全部使用卡片布局，无表格）
+   ============================================================ */
+
+/* ---------- 权限门 ---------- */
+.fan-admin-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px;
+  text-align: center;
+}
+.fan-admin-gate__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  color: var(--fan-primary);
+  background: var(--fan-primary-soft);
+  border-radius: 20px;
+}
+.fan-admin-gate__icon .fan-icon {
+  width: 30px;
+  height: 30px;
+}
+.fan-admin-gate__title {
+  font-size: 16.5px;
+  font-weight: 700;
+}
+.fan-admin-gate__desc {
+  margin: 8px 0 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 数据统计 ---------- */
+.fan-admin-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.fan-admin-stat {
+  padding: 14px 16px;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-admin-stat__label {
+  font-size: 12px;
+  color: var(--fan-text-3);
+}
+.fan-admin-stat__value {
+  margin: 6px 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fan-admin-stat__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-admin-stat__delta .fan-icon {
+  width: 12px;
+  height: 12px;
+}
+.fan-admin-stat__delta.is-up {
+  color: var(--fan-danger);
+}
+.fan-admin-stat__delta.is-down {
+  color: var(--fan-success);
+}
+
+/* ---------- 审核 / 用户 Tabs ---------- */
+.fan-admin-tabs {
+  margin-bottom: 12px;
+  padding: 0 8px;
+  background: var(--fan-surface);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-md);
+}
+
+/* ---------- 审核列表 ---------- */
+.fan-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fan-admin-review {
+  padding: 13px 16px;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+  transition: opacity 0.35s var(--fan-ease), transform 0.35s var(--fan-ease);
+}
+.fan-admin-review.is-leaving {
+  opacity: 0;
+  transform: translateX(24px);
+}
+.fan-admin-review__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.fan-admin-review__type {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  color: var(--fan-primary);
+  background: var(--fan-primary-soft);
+  border-radius: var(--fan-radius-sm);
+}
+.fan-admin-review__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-admin-review__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-admin-review__actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+/* ---------- 用户列表 ---------- */
+.fan-admin-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-admin-user__who {
+  flex: 1;
+  min-width: 0;
+}
+.fan-admin-user__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.fan-admin-user__meta {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
