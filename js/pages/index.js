@@ -12,8 +12,10 @@ import {
   bindShare,
   showToast,
   renderError,
+  renderLoading,
+  renderListEnd,
 } from '../components.js';
-import { storage, formatNumber, escapeHtml, getTheme } from '../utils.js';
+import { storage, formatNumber, escapeHtml, getTheme, sleep } from '../utils.js';
 
 /* ---------- 页面骨架：自定义头部（品牌 + 搜索 + 主题切换） ---------- */
 const { main } = initPage({
@@ -90,10 +92,25 @@ const SKELETON_CARD = `
     </div>
   </article>`;
 
+/* ---------- 分页状态 ---------- */
+const PAGE_SIZE = 5;
+let feedItems = [];
+let currentPage = 0;
+let isLoading = false;
+let hasMore = true;
+let isRefreshing = false;
+
 /* ---------- 页面结构 ---------- */
 main.innerHTML = `
   ${carouselHTML()}
-  <section class="fan-feed" id="feedList" aria-label="推荐内容"></section>`;
+  <div class="fan-refresh" id="fanRefresh" aria-hidden="true">
+    <div class="fan-refresh__inner">
+      <span class="fan-refresh__arrow">${svgOf('arrowDown')}</span>
+      <span data-refresh-text>下拉刷新</span>
+    </div>
+  </div>
+  <section class="fan-feed" id="feedList" aria-label="推荐内容"></section>
+  <div id="feedSentinel" aria-hidden="true"></div>`;
 
 /* ---------- 轮播图渲染 ---------- */
 function carouselHTML() {
@@ -248,17 +265,112 @@ function feedCardHTML(item, i) {
   </article>`;
 }
 
-/* ---------- 数据加载 ---------- */
-async function loadFeed({ force = false } = {}) {
+/* ---------- 数据加载：首页分页 ---------- */
+async function loadFirstPage({ force = false } = {}) {
   const listEl = document.getElementById('feedList');
-  listEl.innerHTML = SKELETON_CARD.repeat(4);
+  if (!force) listEl.innerHTML = SKELETON_CARD.repeat(4);
   try {
     const data = await fetchFeed({ force });
-    const items = data.list || [];
-    listEl.innerHTML = items.map((item, i) => feedCardHTML(item, i)).join('');
+    feedItems = data.list || [];
+    currentPage = 0;
+    hasMore = feedItems.length > PAGE_SIZE;
+    renderPage(0, false);
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderError(err.message, () => loadFeed()));
+    listEl.appendChild(renderError(err.message, () => loadFirstPage()));
+  }
+}
+
+function renderPage(pageIndex, append) {
+  const listEl = document.getElementById('feedList');
+  const start = pageIndex * PAGE_SIZE;
+  const items = feedItems.slice(start, start + PAGE_SIZE);
+  const html = items.map((item, i) => feedCardHTML(item, start + i)).join('');
+  if (append) listEl.insertAdjacentHTML('beforeend', html);
+  else listEl.innerHTML = html;
+}
+
+/* ---------- 无限滚动加载更多 ---------- */
+async function loadMore() {
+  if (isLoading || !hasMore || isRefreshing) return;
+  isLoading = true;
+  const listEl = document.getElementById('feedList');
+  listEl.appendChild(renderLoading('正在加载更多…'));
+  await sleep(600);
+  currentPage += 1;
+  renderPage(currentPage, true);
+  hasMore = (currentPage + 1) * PAGE_SIZE < feedItems.length;
+  listEl.querySelector('.fan-loading')?.remove();
+  if (!hasMore) listEl.appendChild(renderListEnd('已经到底啦 · 彧'));
+  isLoading = false;
+}
+
+function initInfiniteScroll() {
+  const sentinel = document.getElementById('feedSentinel');
+  if (!sentinel) return;
+  const io = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) loadMore();
+  }, { rootMargin: '200px 0px' });
+  io.observe(sentinel);
+}
+
+/* ---------- 下拉刷新 ---------- */
+function initPullRefresh() {
+  const refreshEl = document.getElementById('fanRefresh');
+  if (!refreshEl) return;
+  const textEl = refreshEl.querySelector('[data-refresh-text]');
+  let startY = 0;
+  let pulling = false;
+  let distance = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    if (window.scrollY <= 0 && !isRefreshing) {
+      startY = e.touches[0].clientY;
+      pulling = true;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!pulling || isRefreshing) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 0 && window.scrollY <= 0) {
+      distance = Math.min(dy * 0.45, 90);
+      refreshEl.style.transform = `translateY(${distance}px)`;
+      refreshEl.classList.toggle('is-pulling', distance > 56);
+      textEl.textContent = distance > 56 ? '释放立即刷新' : '下拉刷新';
+      if (e.cancelable) e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => {
+    if (!pulling) return;
+    pulling = false;
+    if (distance > 56) doRefresh();
+    else resetRefresh();
+  });
+
+  function doRefresh() {
+    isRefreshing = true;
+    refreshEl.style.transform = 'translateY(56px)';
+    refreshEl.classList.add('is-refreshing');
+    refreshEl.classList.remove('is-pulling');
+    textEl.textContent = '正在刷新…';
+    loadFirstPage({ force: true }).then(() => {
+      textEl.textContent = '刷新成功';
+      showToast('已为你更新推荐内容', { type: 'success' });
+      setTimeout(() => {
+        isRefreshing = false;
+        refreshEl.classList.remove('is-refreshing');
+        resetRefresh();
+      }, 700);
+    });
+  }
+
+  function resetRefresh() {
+    distance = 0;
+    refreshEl.style.transform = '';
+    refreshEl.classList.remove('is-pulling');
+    textEl.textContent = '下拉刷新';
   }
 }
 
@@ -274,4 +386,6 @@ bindShare(main);
 
 /* ---------- 启动 ---------- */
 initCarousel();
-loadFeed();
+initPullRefresh();
+initInfiniteScroll();
+loadFirstPage();
