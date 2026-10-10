@@ -1,0 +1,211 @@
+/* ============================================================
+   彧（yù）· 问题详情页样式
+   问题卡片 / 关注按钮 / 回答列表 / 富文本折叠 / 评论区
+   底部写回答操作栏 / 返回顶部适配
+   ============================================================ */
+
+/* 底部操作栏占用空间（无底部导航页） */
+.fan-main {
+  padding-bottom: calc(96px + var(--fan-safe-bottom));
+}
+
+/* ---------- 问题卡片 ---------- */
+.fan-qcard {
+  padding: 18px 16px;
+  margin-bottom: 14px;
+}
+.fan-qcard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.fan-qcard__title {
+  margin-bottom: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+}
+.fan-qcard__detail {
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--fan-text-2);
+}
+.fan-qcard__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fan-divider);
+}
+.fan-qcard__author {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.fan-qcard__author-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.fan-qcard__author-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 回答区 ---------- */
+.fan-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fan-answers__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+.fan-answers__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.fan-answers__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--fan-text-2);
+}
+.fan-answers__sort .fan-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- 回答卡片 ---------- */
+.fan-answer {
+  padding: 16px;
+  animation: fan-rise 0.45s var(--fan-ease) both;
+}
+.fan-answer__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.fan-answer__who {
+  flex: 1;
+  min-width: 0;
+}
+.fan-answer__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.fan-answer__bio {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-answer__time {
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-answer__acts {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fan-divider);
+}
+.fan-answer__comments {
+  margin-top: 12px;
+}
+.fan-answer__comments.is-hidden {
+  display: none;
+}
+
+/* ---------- 底部写回答操作栏 ---------- */
+.fan-qbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 80;
+  padding: 10px var(--fan-page-pad) calc(10px + var(--fan-safe-bottom));
+  background: var(--fan-header-bg);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-top: 1px solid var(--fan-hairline);
+}
+.fan-qbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 750px;
+  margin: 0 auto;
+}
+.fan-qbar__write {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  color: var(--fan-text-3);
+  text-align: left;
+  background: var(--fan-surface-2);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-full);
+}
+.fan-qbar__write:active {
+  background: var(--fan-divider);
+}
+.fan-qbar__write .fan-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.fan-qbar__act {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 40px;
+  height: 40px;
+  font-size: 10.5px;
+  color: var(--fan-text-2);
+  border-radius: 50%;
+  transition: color var(--fan-dur) var(--fan-ease), background-color var(--fan-dur) var(--fan-ease);
+}
+.fan-qbar__act:active {
+  background: var(--fan-divider);
+}
+.fan-qbar__act .fan-icon {
+  width: 19px;
+  height: 19px;
+}
+.fan-qbar__act [data-like-icon] svg {
+  width: 19px;
+  height: 19px;
+}
+.fan-qbar__act.is-liked {
+  color: var(--fan-like);
+}
+.fan-qbar__act.is-active {
+  color: var(--fan-primary);
+}
+
+/* 返回顶部按钮让位给底部操作栏 */
+.fan-backtop--no-nav {
+  bottom: calc(84px + var(--fan-safe-bottom));
+}
