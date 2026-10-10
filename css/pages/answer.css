@@ -1,0 +1,149 @@
+/* ============================================================
+   彧（yù）· 回答详情页样式
+   相关问题卡片 / 精选回答 / 我的回答列表 / 底部写回答面板
+   （底部操作栏 .fan-qbar 样式复用 question.css）
+   ============================================================ */
+
+/* ---------- 相关问题卡片 ---------- */
+.fan-relate {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+.fan-relate__bar {
+  flex: none;
+  width: 4px;
+  border-radius: var(--fan-radius-full);
+  background: var(--fan-gradient);
+}
+.fan-relate__body {
+  flex: 1;
+  min-width: 0;
+}
+.fan-relate__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 5px;
+  font-size: 11px;
+  color: var(--fan-primary);
+}
+.fan-relate__label .fan-icon {
+  width: 12px;
+  height: 12px;
+}
+.fan-relate__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.fan-relate__meta {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-relate__arrow {
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 精选回答与我的回答 ---------- */
+.fan-answer-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fan-myanswers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fan-myanswers__title {
+  padding: 2px 2px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.fan-myanswers__title span {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fan-text-3);
+}
+.fan-answer--mine .fan-answer__comments {
+  display: block;
+}
+
+/* ---------- 底部写回答面板 ---------- */
+.fan-write-panel {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 85;
+  background: var(--fan-surface);
+  border-top: 1px solid var(--fan-hairline);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 36px rgba(20, 24, 40, 0.16);
+  transform: translateY(105%);
+  transition: transform 0.32s var(--fan-ease);
+}
+.fan-write-panel.is-show {
+  transform: translateY(0);
+}
+.fan-write-panel__inner {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 14px var(--fan-page-pad) calc(78px + var(--fan-safe-bottom));
+}
+.fan-write-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.fan-write-panel__title {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.fan-write-panel__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fan-write-panel__counter {
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+  font-variant-numeric: tabular-nums;
+}
+.fan-write-panel__counter.is-warn {
+  color: var(--fan-warn);
+}
+.fan-write-panel__textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--fan-text);
+  resize: vertical;
+  background: var(--fan-surface-2);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-md);
+  transition: border-color var(--fan-dur) var(--fan-ease), box-shadow var(--fan-dur) var(--fan-ease);
+}
+.fan-write-panel__textarea:focus {
+  outline: none;
+  border-color: var(--fan-primary);
+  box-shadow: 0 0 0 3px var(--fan-primary-soft);
+}
+.fan-write-panel__tip {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
