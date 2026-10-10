@@ -78,10 +78,20 @@ python -m SimpleHTTPServer 8080
 
 > ⚠️ 请勿直接双击 HTML 文件（`file://` 协议）打开，页面会显示友好的错误提示引导你使用本地服务器。
 
-### 测试账号
+### 开源托管（GitHub / Gitee 公开仓库）
 
-- 登录页支持手机号/邮箱两种方式 + 正则校验；也可点击**「游客体验」**一键登录；
-- 后台管理页（`admin.html`）未登录时提供**「以管理员身份体验」**入口。
+```bash
+git remote add origin <你的仓库地址>
+git push -u origin main
+```
+
+托管后可通过 GitHub Pages / Gitee Pages 直接预览（纯静态站点，无需构建）。
+
+### 演示入口
+
+- 登录页支持验证码登录（演示验证码 **123456**）与密码登录（手机号 / 邮箱 + 正则校验），也可点击**「随便逛逛（游客模式）」**直接进入；
+- 后台管理页（`admin.html`）未登录时提供**「以管理员身份体验」**入口，一键进入后台；
+- 发布页的 **AI 润色** 为本地规则模拟（优化标点、替换口语词），提交后内容写入 `localStorage`，可在回答详情页「我的回答」中查看。
 
 ## 4. 目录结构
 
@@ -142,10 +152,10 @@ yu/
 | # | 接口 URL | 方法 | 说明 | 使用页面 |
 | --- | --- | --- | --- | --- |
 | 1 | `data/feed.json` | GET | 首页推荐流（12 条问题卡片） | index.html |
-| 2 | `data/categories.json` | GET | 栏目分类：推荐 / 热榜 / 圆桌 / 盐选 / 分类 | explore.html、publish.html |
+| 2 | `data/categories.json` | GET | 栏目分类：推荐 / 热榜 / 圆桌 / 盐选 / 分类 | explore.html |
 | 3 | `data/questions.json` | GET | 问题列表（14 条，搜索结果用） | search.html |
 | 4 | `data/question_detail.json` | GET | 问题详情（问题信息 + 3 条富文本回答 + 评论） | question.html、answer.html |
-| 5 | `data/user.json` | GET | 用户信息（我的资料 + 他人主页资料） | mine.html、settings.html、user.html、login.html |
+| 5 | `data/user.json` | GET | 用户信息（我的资料 + 他人主页资料） | mine.html、user.html |
 | 6 | `data/notifications.json` | GET | 消息通知（12 条，5 种类型） | notification.html |
 | 7 | `data/admin.json` | GET | 后台数据（统计 + 待审核内容 + 用户） | admin.html |
 
@@ -191,21 +201,27 @@ yu/
 | `refactor` | 重构 |
 | `perf` | 性能优化 |
 
-**示例**：
+**本项目实际提交历史示例**（`git log --oneline`，共 18 次）：
 
 ```bash
 feat: 初始化项目结构与设计 Token
-feat: 完成首页 feed 流布局
+feat: 公共组件库与工具函数
+feat: Mock 数据接口
+feat: 首页 feed 流布局与轮播图
 feat: 添加下拉刷新与无限滚动
-feat: 实现点赞动画与评论展开
 feat: 完成发现页分类 Tab
+fix: 修复点赞图标尺寸与切换渲染
 feat: 完成问题详情页
-feat: 完成个人中心与设置
-feat: 实现夜间模式
+feat: 完成回答详情与写回答页
+feat: 完成个人中心页
+feat: 完成个人设置与夜间模式
+feat: 完成登录注册与表单验证
+feat: 完成发布页与 AI 润色
+feat: 完成消息通知页
+feat: 完成搜索结果页
+feat: 完成用户主页
 feat: 完成后台管理页
-feat: 添加 Mock 数据接口
 docs: 完善 README
-fix: 修复移动端适配问题
 ```
 
 **提交时请使用 `git log --oneline` 查看完整提交历史（本项目不少于 10 次提交）。**
@@ -229,12 +245,12 @@ fix: 修复移动端适配问题
 2. **explore.html 发现**：推荐/热榜/圆桌/盐选/分类五个 Tab（切换动画）、搜索过滤、空状态；
 3. **question.html 问题详情**：问题标题/描述、关注按钮、回答列表、回答展开/折叠、点赞、评论展开、返回顶部；
 4. **answer.html 回答详情/写回答**：完整富文本（标题/段落/引用/代码块）、底部写回答输入框（可发布）；
-5. **mine.html 我的**：头像/昵称/简介/关注粉丝数、我的提问/回答/收藏/浏览历史入口、退出登录；
-6. **settings.html 个人设置**：修改昵称/头像/简介、夜间模式开关（localStorage 持久化）、清除缓存、退出登录；
+5. **mine.html 我的**：登录/游客双态资料卡、提问/回答/收藏三个 Tab、设置与后台管理入口、关于弹窗、退出登录确认；
+6. **settings.html 个人设置**：修改昵称/头像/简介、主题三档切换（浅色/深色/跟随系统，localStorage 持久化）、消息通知设置、清除缓存、退出登录；
 7. **admin.html 后台管理**：数据统计卡片、内容审核、用户管理（div + flex/grid 实现表格，无 `<table>`）、搜索、删除确认模态框；
 8. **login.html 登录/注册**：手机号/邮箱登录、正则表单验证、登录状态 localStorage 模拟；
 9. **publish.html 发布**：标题/内容/分类/话题、AI 润色（本地规则：优化标点、替换口语词）、发布确认模态框、写入 localStorage；
-10. **notification.html 消息通知**：赞与感谢/评论/关注/系统通知分类、全部已读；
+10. **notification.html 消息通知**：赞/评论/关注/系统四类 Tab、未读数与底部导航角标联动、单条标记已读、全部已读；
 11. **search.html 搜索结果**：实时过滤问题列表、关键词高亮、搜索历史、热门搜索；
 12. **user.html 用户主页**：其他用户动态、回答、提问、关注互动。
 
@@ -269,7 +285,7 @@ fix: 修复移动端适配问题
 
 本项目**零网络资源**：
 
-- **图标**：全部为手写内联 SVG（24×24 描边风格，约 40 个），无需图标字体；`images/icons/sprite.svg` 提供雪碧图版本，可通过 `<svg><use href="images/icons/sprite.svg#i-home"/></svg>` 引用；
+- **图标**：全部为手写内联 SVG（24×24 描边风格，共 54 个），无需图标字体；`images/icons/sprite.svg` 提供雪碧图版本，可通过 `<svg><use href="images/icons/sprite.svg#i-home"/></svg>` 引用；
 - **头像**：由 `js/components.js` 中的 `fanAvatar()` 动态生成——8 套低饱和渐变配色 + 姓名首字，确定性渲染，无需图片文件；
 - **插画**：轮播图、空状态、成功对勾等均为内联 SVG / 纯 CSS 绘制；
 - **字体**：使用系统字体栈（PingFang SC / HarmonyOS Sans SC / Microsoft YaHei），无网络字体请求。
