@@ -1,0 +1,138 @@
+/* ============================================================
+   彧（yù）· 消息通知页样式
+   类型筛选 Tabs / 通知卡片 / 未读高亮 / 全部已读
+   ============================================================ */
+
+/* ---------- 全部已读工具行 ---------- */
+.fan-notice-tool {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+.fan-notice-tool__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--fan-text-3);
+  transition: color var(--fan-dur) var(--fan-ease);
+}
+.fan-notice-tool__btn:active {
+  color: var(--fan-primary);
+}
+.fan-notice-tool__btn .fan-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- 类型筛选 Tabs ---------- */
+.fan-notice-tabs {
+  margin-bottom: 12px;
+  padding: 0 8px;
+  background: var(--fan-surface);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-md);
+}
+.fan-notice-tabs .fan-tabs__item {
+  padding: 9px 0;
+  font-size: 13px;
+}
+
+/* ---------- 通知卡片 ---------- */
+.fan-notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fan-notice {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+  transition: background-color var(--fan-dur) var(--fan-ease);
+}
+.fan-notice.is-unread {
+  background: linear-gradient(90deg, var(--fan-primary-soft), transparent 72%);
+}
+.fan-notice.is-unread::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--fan-gradient);
+  border-radius: 3px 0 0 3px;
+}
+.fan-notice__avatar {
+  flex: none;
+}
+.fan-notice__body {
+  flex: 1;
+  min-width: 0;
+}
+.fan-notice__text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fan-text-2);
+}
+.fan-notice__text b {
+  color: var(--fan-text);
+}
+.fan-notice__target {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 500;
+  color: var(--fan-text);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fan-notice__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-notice__type {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  border-radius: var(--fan-radius-full);
+}
+.fan-notice__type .fan-icon {
+  width: 10px;
+  height: 10px;
+}
+.fan-notice__type--like {
+  color: #f05b8f;
+  background: rgba(240, 91, 143, 0.1);
+}
+.fan-notice__type--comment {
+  color: var(--fan-primary);
+  background: var(--fan-primary-soft);
+}
+.fan-notice__type--follow {
+  color: #3ec9a7;
+  background: rgba(62, 201, 167, 0.12);
+}
+.fan-notice__type--system {
+  color: #8a5cf6;
+  background: rgba(138, 92, 246, 0.12);
+}
+.fan-notice__dot {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  background: var(--fan-danger);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 93, 115, 0.18);
+}
