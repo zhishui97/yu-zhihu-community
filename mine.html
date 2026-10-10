@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- 24002120314 樊博 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f8">
+  <meta name="description" content="彧 - 移动端知识问答社区 · 个人中心">
+  <title>彧 - 我的 - 24002120314 樊博</title>
+  <link rel="icon" href="images/icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/mine.css">
+  <script>
+    /* 首帧前确定主题，避免夜间模式闪烁 */
+    (function () {
+      try {
+        var raw = localStorage.getItem('fan_theme');
+        var t = raw ? JSON.parse(raw) : null;
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="fan-app" id="fan-app">
+    <header class="fan-header" id="fan-header"></header>
+    <main class="fan-main" id="fan-main"></main>
+    <nav class="fan-nav" id="fan-nav" aria-label="底部导航"></nav>
+  </div>
+  <div class="fan-toast-root" id="fan-toast-root" aria-live="polite"></div>
+  <div class="fan-modal-root" id="fan-modal-root"></div>
+  <script type="module" src="js/pages/mine.js"></script>
+</body>
+</html>

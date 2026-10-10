@@ -1,0 +1,224 @@
+/* ============================================================
+   彧（yù）· 个人中心页样式
+   用户资料卡（渐变封面 + 悬浮头像 + 数据统计）
+   内容 Tabs（提问 / 回答 / 收藏）/ 功能菜单 / 退出登录
+   ============================================================ */
+
+/* ---------- 用户资料卡 ---------- */
+.fan-profile {
+  position: relative;
+  padding: 0 16px 16px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.fan-profile__cover {
+  height: 86px;
+  margin: 0 -16px 0;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.35) 0 34px, transparent 35px),
+    radial-gradient(circle at 14% 80%, rgba(255, 255, 255, 0.18) 0 44px, transparent 45px),
+    var(--fan-gradient);
+}
+.fan-profile__main {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: -26px;
+}
+.fan-profile__avatar {
+  flex: none;
+  width: 66px;
+  height: 66px;
+  padding: 3px;
+  background: var(--fan-surface);
+  border-radius: 20px;
+  box-shadow: var(--fan-shadow-card);
+}
+.fan-profile__avatar .fan-avatar {
+  width: 100%;
+  height: 100%;
+}
+.fan-profile__who {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 2px;
+}
+.fan-profile__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.fan-profile__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--fan-primary);
+  background: var(--fan-primary-soft);
+  border-radius: var(--fan-radius-full);
+}
+.fan-profile__badge .fan-icon {
+  width: 10px;
+  height: 10px;
+}
+.fan-profile__bio {
+  margin-top: 5px;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fan-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-profile__edit {
+  flex: none;
+  align-self: center;
+}
+.fan-profile__stats {
+  display: flex;
+  margin-top: 14px;
+  padding: 12px 0;
+  background: var(--fan-surface-2);
+  border-radius: var(--fan-radius-md);
+}
+.fan-profile__stat {
+  flex: 1;
+  text-align: center;
+}
+.fan-profile__stat + .fan-profile__stat {
+  border-left: 1px solid var(--fan-divider);
+}
+.fan-profile__stat b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fan-profile__stat span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+
+/* 未登录引导 */
+.fan-profile--guest .fan-profile__main {
+  align-items: center;
+  margin-top: -28px;
+}
+.fan-profile--guest .fan-profile__name {
+  font-size: 16px;
+}
+.fan-profile--guest .fan-profile__bio {
+  white-space: normal;
+}
+
+/* ---------- 内容 Tabs ---------- */
+.fan-me-tabs {
+  margin-bottom: 12px;
+  padding: 0 8px;
+  background: var(--fan-surface);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-md);
+}
+
+/* ---------- 我的内容列表 ---------- */
+.fan-me-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fan-me-item {
+  display: block;
+  padding: 13px 16px;
+  cursor: pointer;
+  animation: fan-rise 0.4s var(--fan-ease) both;
+}
+.fan-me-item__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.fan-me-item__qtitle {
+  margin-bottom: 6px;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--fan-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-me-item__excerpt {
+  display: -webkit-box;
+  margin-bottom: 8px;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--fan-text-2);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fan-me-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-me-item__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.fan-me-item__meta .fan-icon {
+  width: 12px;
+  height: 12px;
+}
+.fan-me-item__likes {
+  margin-left: auto;
+  color: var(--fan-like);
+}
+
+/* ---------- 功能菜单 ---------- */
+.fan-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 14px;
+  margin-top: 14px;
+}
+.fan-list-item__icon {
+  color: #fff;
+  border-radius: 10px;
+}
+.fan-list-item__icon .fan-icon {
+  width: 16px;
+  height: 16px;
+}
+.fan-list-item__text {
+  flex: 1;
+}
+.fan-list-item__arrow {
+  width: 15px;
+  height: 15px;
+  color: var(--fan-text-3);
+}
+.fan-list-item--danger .fan-list-item__icon {
+  background: linear-gradient(135deg, #ff9a62, #ff5d73);
+}
+.fan-list-item--danger .fan-list-item__text {
+  color: var(--fan-danger);
+}
+
+/* ---------- 退出登录 ---------- */
+.fan-logout {
+  margin: 14px 0 4px;
+  width: 100%;
+  color: var(--fan-danger);
+  background: var(--fan-surface);
+  border: 1px solid var(--fan-border);
+}
