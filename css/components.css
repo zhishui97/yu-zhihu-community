@@ -281,6 +281,10 @@
   display: inline-flex;
   align-items: center;
 }
+.fan-act__icon svg {
+  width: 16.5px;
+  height: 16.5px;
+}
 .fan-act__count {
   font-variant-numeric: tabular-nums;
 }

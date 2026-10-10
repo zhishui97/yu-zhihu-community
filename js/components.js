@@ -355,7 +355,7 @@ function animateLike(btn, onChange) {
   btn.classList.toggle('is-liked', next);
   btn.setAttribute('aria-pressed', String(next));
   const iconEl = btn.querySelector('[data-like-icon]');
-  if (iconEl) iconEl.innerHTML = next ? ICONS.heartFill : ICONS.heart;
+  if (iconEl) iconEl.innerHTML = svgOf(next ? 'heartFill' : 'heart');
   const countEl = btn.querySelector('[data-like-count]');
   if (countEl) countEl.textContent = formatNumber(newCount);
   // 弹跳动画（移除后强制回流以重新触发）
