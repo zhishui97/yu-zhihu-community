@@ -1,0 +1,138 @@
+/* ============================================================
+   彧（yù）· 布局样式
+   移动端优先：最大宽度 750px 居中，模拟手机屏幕；
+   桌面端自动出现"手机边框"效果。
+   ============================================================ */
+
+/* 应用容器：模拟手机屏幕 */
+.fan-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 750px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--fan-bg);
+}
+
+/* 顶部导航栏：毛玻璃吸顶 */
+.fan-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex: none;
+  background: var(--fan-header-bg);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid var(--fan-hairline);
+  transition: background-color 0.3s var(--fan-ease);
+}
+
+.fan-header__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--fan-header-h);
+  padding: 0 var(--fan-page-pad);
+}
+
+/* 返回按钮 */
+.fan-header__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  border-radius: 50%;
+  color: var(--fan-text);
+  transition: background-color var(--fan-dur) var(--fan-ease);
+}
+.fan-header__back:active {
+  background: var(--fan-divider);
+}
+.fan-header__back .fan-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* 居中标题 */
+.fan-header__title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--fan-text);
+  white-space: nowrap;
+}
+
+/* 右侧操作区 */
+.fan-header__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 右侧圆形图标按钮 */
+.fan-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--fan-text-2);
+  transition: background-color var(--fan-dur) var(--fan-ease), color var(--fan-dur) var(--fan-ease);
+}
+.fan-icon-btn:active {
+  background: var(--fan-divider);
+}
+.fan-icon-btn .fan-icon {
+  width: 19px;
+  height: 19px;
+}
+
+/* 主体内容区（默认预留底部导航高度） */
+.fan-main {
+  position: relative;
+  flex: 1;
+  padding: 12px var(--fan-page-pad) calc(var(--fan-nav-h) + var(--fan-safe-bottom) + 28px);
+}
+
+/* 无底部导航的页面（详情页、设置页等） */
+.fan-main--no-nav {
+  padding-bottom: calc(28px + var(--fan-safe-bottom));
+}
+
+/* 区块标题 */
+.fan-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 4px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fan-text);
+}
+.fan-section-title::before {
+  content: "";
+  width: 4px;
+  height: 15px;
+  border-radius: var(--fan-radius-full);
+  background: var(--fan-gradient);
+}
+
+/* ---------- 桌面端：手机边框效果 ---------- */
+@media (min-width: 800px) {
+  body {
+    background: var(--fan-bg-deep);
+  }
+  .fan-app {
+    min-height: 100dvh;
+    box-shadow: 0 0 0 1px var(--fan-border), 0 24px 80px rgba(15, 17, 25, 0.14);
+  }
+}

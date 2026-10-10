@@ -1,0 +1,28 @@
+# ============================================
+# 彧（yu）项目 Git 忽略规则
+# ============================================
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.min.js
+
+# 系统文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 编辑器与 IDE
+.vscode/
+.idea/
+*.swp
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+
+# 操作系统缓存
+$RECYCLE.BIN/
