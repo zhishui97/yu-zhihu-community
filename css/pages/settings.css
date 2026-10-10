@@ -1,0 +1,137 @@
+/* ============================================================
+   彧（yù）· 设置页样式
+   个人资料表单 / 头像选择弹层 / 主题模式与夜间开关
+   通知开关 / 通用操作 / 开发者信息
+   ============================================================ */
+
+.fan-settings-section {
+  margin-bottom: 12px;
+}
+.fan-settings-section__title {
+  margin: 0 2px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fan-text-2);
+}
+
+/* ---------- 设置行 ---------- */
+.fan-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
+}
+.fan-setting-row + .fan-setting-row {
+  border-top: 1px solid var(--fan-divider);
+}
+.fan-setting-row__label {
+  flex: none;
+  font-size: 14px;
+  color: var(--fan-text);
+}
+.fan-setting-row__desc {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-setting-row__control {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fan-setting-row__hint {
+  font-size: 12px;
+  color: var(--fan-text-3);
+}
+
+/* ---------- 头像行 ---------- */
+.fan-avatar-row {
+  align-items: center;
+}
+.fan-avatar-row__preview {
+  flex: none;
+}
+.fan-avatar-row__preview .fan-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+/* ---------- 头像选择弹层 ---------- */
+.fan-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  justify-items: center;
+  padding: 6px 2px;
+}
+.fan-avatar-cell {
+  padding: 4px;
+  border-radius: var(--fan-radius-md);
+  border: 2px solid transparent;
+  transition: border-color var(--fan-dur) var(--fan-ease), transform var(--fan-dur) var(--fan-spring);
+}
+.fan-avatar-cell:active {
+  transform: scale(0.92);
+}
+.fan-avatar-cell.is-active {
+  border-color: var(--fan-primary);
+  box-shadow: 0 0 0 3px var(--fan-primary-soft);
+}
+
+/* ---------- 主题模式 Tabs ---------- */
+.fan-theme-tabs {
+  width: 218px;
+  padding: 4px;
+  background: var(--fan-surface-2);
+  border: 1px solid var(--fan-border);
+  border-radius: var(--fan-radius-md);
+}
+.fan-theme-tabs .fan-tabs__item {
+  flex: 1;
+  padding: 7px 0;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+.fan-theme-tabs .fan-tabs__item.is-active {
+  color: var(--fan-primary);
+  background: var(--fan-surface);
+  box-shadow: var(--fan-shadow-xs);
+}
+.fan-theme-tabs .fan-tabs__indicator {
+  display: none;
+}
+
+/* ---------- 个人资料表单 ---------- */
+.fan-profile-form {
+  padding: 4px 16px 16px;
+}
+.fan-profile-form .fan-field:last-of-type {
+  margin-bottom: 18px;
+}
+
+/* ---------- 开发者信息 ---------- */
+.fan-dev {
+  padding: 4px 16px;
+}
+.fan-dev__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--fan-divider);
+}
+.fan-dev__row:last-child {
+  border-bottom: 0;
+}
+.fan-dev__row span {
+  color: var(--fan-text-3);
+}
+.fan-dev__row b {
+  font-weight: 600;
+  color: var(--fan-text);
+}
