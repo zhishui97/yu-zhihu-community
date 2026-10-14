@@ -116,7 +116,7 @@ export function fanAvatar(name = '彧', seed = 0, size = 40, cls = '') {
    ============================================================ */
 const NAV_ITEMS = [
   { key: 'index', href: 'index.html', label: '首页', icon: 'home' },
-  { key: 'explore', href: 'explore.html', label: '发现', icon: 'compass' },
+  { key: 'ai', href: 'ai.html', label: '直答', icon: 'sparkle' },
   { key: 'publish', href: 'publish.html', label: '发布', icon: 'plus', center: true },
   { key: 'notification', href: 'notification.html', label: '消息', icon: 'bell', badge: true },
   { key: 'mine', href: 'mine.html', label: '我的', icon: 'user' },

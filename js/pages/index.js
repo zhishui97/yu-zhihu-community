@@ -30,6 +30,9 @@ const { main } = initPage({
         ${svgOf('search', 'fan-search-entry__icon')}
         <span>搜索感兴趣的内容…</span>
       </button>
+      <button type="button" class="fan-icon-btn" data-goto="explore.html" aria-label="前往发现页">
+        ${svgOf('compass')}
+      </button>
       <button type="button" class="fan-icon-btn" data-toggle-theme aria-label="切换夜间模式">
         ${svgOf(getTheme() === 'dark' ? 'sun' : 'moon')}
       </button>
