@@ -63,3 +63,6 @@ export const fetchNotifications = (opts) => fetchJSON('notifications.json', opts
 
 /** 后台管理数据 */
 export const fetchAdmin = (opts) => fetchJSON('admin.json', opts);
+
+/** AI 直答（欢迎语 + 猜你想问 + 问答库） */
+export const fetchAI = (opts) => fetchJSON('ai.json', opts);
