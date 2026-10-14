@@ -1,6 +1,6 @@
 /* ============================================================
    彧（yù）· 首页
-   搜索入口 / 轮播图 / 推荐流卡片 / 点赞动画 / 骨架屏
+   搜索入口 / 推荐流卡片 / 点赞动画 / 下拉刷新 / 骨架屏
    ============================================================ */
 
 import { fetchFeed } from '../api.js';
@@ -36,48 +36,6 @@ const { main } = initPage({
     </div>`,
 });
 
-/* ---------- 轮播图数据（纯 CSS/SVG 绘制，零图片资源） ---------- */
-const BANNERS = [
-  {
-    chip: '每日一问 · 圆桌',
-    title: '今天，你有什么新发现？',
-    sub: '与 320 万人一起讨论',
-    bg: 'linear-gradient(135deg, #5b7cfa 0%, #8a5cf6 100%)',
-    deco: `<svg class="fan-carousel__deco" viewBox="0 0 140 140" aria-hidden="true">
-      <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
-      <circle cx="70" cy="70" r="38" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-dasharray="4 7"/>
-      <circle cx="70" cy="32" r="7" fill="rgba(255,255,255,.9)"/>
-      <circle cx="70" cy="70" r="4" fill="rgba(255,255,255,.7)"/>
-      <circle cx="97" cy="88" r="10" fill="rgba(255,255,255,.16)"/>
-      <circle cx="43" cy="94" r="6" fill="rgba(255,255,255,.22)"/>
-    </svg>`,
-  },
-  {
-    chip: '热榜 TOP 1',
-    title: 'AI 时代，我们如何学习？',
-    sub: '2.4 万人在看 · 随时加入讨论',
-    bg: 'linear-gradient(135deg, #ff9a62 0%, #ff5d73 100%)',
-    deco: `<svg class="fan-carousel__deco" viewBox="0 0 140 140" aria-hidden="true">
-      <rect x="30" y="30" width="64" height="64" rx="18" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/>
-      <rect x="48" y="48" width="64" height="64" rx="18" fill="rgba(255,255,255,.12)"/>
-      <circle cx="108" cy="38" r="8" fill="rgba(255,255,255,.85)"/>
-      <circle cx="36" cy="104" r="5" fill="rgba(255,255,255,.4)"/>
-    </svg>`,
-  },
-  {
-    chip: '盐选专栏上新',
-    title: '高效学习法：像学霸一样思考',
-    sub: '会员免费读 · 点击查看',
-    bg: 'linear-gradient(135deg, #3ec9a7 0%, #2ea6f2 100%)',
-    deco: `<svg class="fan-carousel__deco" viewBox="0 0 140 140" aria-hidden="true">
-      <path d="M10 70c20-26 40 26 60 0s40 26 60 0" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-linecap="round"/>
-      <path d="M10 92c20-26 40 26 60 0s40 26 60 0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>
-      <path d="M10 48c20-26 40 26 60 0s40 26 60 0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="112" cy="22" r="6" fill="rgba(255,255,255,.8)"/>
-    </svg>`,
-  },
-];
-
 /* ---------- 骨架屏卡片 ---------- */
 const SKELETON_CARD = `
   <article class="fan-card fan-feed-card fan-feed-skeleton" aria-hidden="true">
@@ -102,7 +60,6 @@ let isRefreshing = false;
 
 /* ---------- 页面结构 ---------- */
 main.innerHTML = `
-  ${carouselHTML()}
   <div class="fan-refresh" id="fanRefresh" aria-hidden="true">
     <div class="fan-refresh__inner">
       <span class="fan-refresh__arrow">${svgOf('arrowDown')}</span>
@@ -111,123 +68,6 @@ main.innerHTML = `
   </div>
   <section class="fan-feed" id="feedList" aria-label="推荐内容"></section>
   <div id="feedSentinel" aria-hidden="true"></div>`;
-
-/* ---------- 轮播图渲染 ---------- */
-function carouselHTML() {
-  const slides = BANNERS.map((b, i) => `
-    <div class="fan-carousel__slide" style="background:${b.bg}" role="group" aria-label="轮播图第 ${i + 1} 张">
-      ${b.deco}
-      <span class="fan-carousel__chip">${b.chip}</span>
-      <h2 class="fan-carousel__title">${b.title}</h2>
-      <p class="fan-carousel__sub">${b.sub}</p>
-    </div>`).join('');
-  const clone = BANNERS[0] ? `
-    <div class="fan-carousel__slide" style="background:${BANNERS[0].bg}" aria-hidden="true">
-      ${BANNERS[0].deco}
-      <span class="fan-carousel__chip">${BANNERS[0].chip}</span>
-      <h2 class="fan-carousel__title">${BANNERS[0].title}</h2>
-      <p class="fan-carousel__sub">${BANNERS[0].sub}</p>
-    </div>` : '';
-  const dots = BANNERS.map((_, i) => `
-    <button type="button" class="fan-carousel__dot${i === 0 ? ' is-active' : ''}" data-dot="${i}" aria-label="切换到第 ${i + 1} 张"></button>`).join('');
-  return `
-    <div class="fan-carousel" id="fanCarousel" aria-label="活动轮播图">
-      <div class="fan-carousel__track" id="carouselTrack">${slides}${clone}</div>
-      <div class="fan-carousel__dots">${dots}</div>
-    </div>`;
-}
-
-/* ---------- 轮播图交互：自动播放 + 手动滑动 ---------- */
-function initCarousel() {
-  const carousel = document.getElementById('fanCarousel');
-  if (!carousel) return;
-  const track = document.getElementById('carouselTrack');
-  const dots = Array.from(carousel.querySelectorAll('[data-dot]'));
-  const realCount = BANNERS.length;
-  let index = 0;
-  let timer = null;
-  let startX = 0;
-  let startY = 0;
-  let dragging = false;
-  let moved = false;
-  let offset = 0;
-
-  const goTo = (i, animate = true) => {
-    index = i;
-    track.style.transition = animate ? '' : 'none';
-    track.style.transform = `translateX(${-index * 100}%)`;
-    dots.forEach((d, di) => d.classList.toggle('is-active', di === index % realCount));
-  };
-  const nextSlide = () => goTo(index + 1);
-  const prevSlide = () => {
-    if (index === 0) {
-      // 从第 0 页瞬移到克隆页，再动画回到最后一页
-      goTo(realCount, false);
-      requestAnimationFrame(() => requestAnimationFrame(() => goTo(realCount - 1)));
-    } else {
-      goTo(index - 1);
-    }
-  };
-  /* 到达克隆页后瞬移回真实第 0 页，实现无缝循环 */
-  track.addEventListener('transitionend', () => {
-    if (index === realCount) goTo(0, false);
-  });
-
-  const startAuto = () => {
-    stopAuto();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    timer = setInterval(nextSlide, 4000);
-  };
-  const stopAuto = () => {
-    if (timer) clearInterval(timer);
-  };
-
-  /* 触摸滑动 */
-  const onTouchStart = (e) => {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    dragging = true;
-    moved = false;
-    stopAuto();
-    track.style.transition = 'none';
-  };
-  const onTouchMove = (e) => {
-    if (!dragging) return;
-    const dx = e.touches[0].clientX - startX;
-    const dy = e.touches[0].clientY - startY;
-    if (!moved) {
-      if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx)) return; // 纵向手势交还给页面滚动
-      moved = true;
-    }
-    if (moved && e.cancelable) e.preventDefault();
-    offset = dx;
-    track.style.transform = `translateX(calc(${-index * 100}% + ${dx}px))`;
-  };
-  const onTouchEnd = () => {
-    if (!dragging) return;
-    dragging = false;
-    track.style.transition = '';
-    if (moved) {
-      if (offset < -60) nextSlide();
-      else if (offset > 60) prevSlide();
-      else track.style.transform = `translateX(${-index * 100}%)`;
-    }
-    startAuto();
-  };
-
-  carousel.addEventListener('touchstart', onTouchStart, { passive: true });
-  carousel.addEventListener('touchmove', onTouchMove, { passive: false });
-  carousel.addEventListener('touchend', onTouchEnd);
-  dots.forEach((d) => d.addEventListener('click', () => {
-    goTo(Number(d.dataset.dot));
-    startAuto();
-  }));
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAuto();
-    else startAuto();
-  });
-  startAuto();
-}
 
 /* ---------- 推荐流卡片 ---------- */
 function isLiked(id) {
@@ -385,7 +225,6 @@ bindLike(main, (liked, btn) => {
 bindShare(main);
 
 /* ---------- 启动 ---------- */
-initCarousel();
 initPullRefresh();
 initInfiniteScroll();
 loadFirstPage();
