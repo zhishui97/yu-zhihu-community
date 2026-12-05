@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
    彧（yù）· 公共组件库
    内联 SVG 图标 / SVG 头像 / 页面骨架（头部 + 底部导航）/
@@ -73,11 +74,45 @@ const ICONS = {
   activity: '<path d="M22 12h-4l-3 8-6-16-3 8H2"/>',
   science: '<path d="M9.5 3h5"/><path d="M10.5 3v5.5L4.8 17.4A2 2 0 0 0 6.6 20.5h10.8a2 2 0 0 0 1.8-3.1L13.5 8.5V3"/><path d="M7.5 14.5h9"/>',
   smartphone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+
+  /* ---------- 知乎暗色页面新增图标 ---------- */
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  foxFace: '<path fill="currentColor" stroke="none" d="M4 4.6l3.6 2.1h8.8L20 4.6v8.1c0 4.3-3.6 7.5-8 7.5s-8-3.2-8-7.5z"/><circle cx="9.3" cy="12.4" r="1.5" fill="var(--fan-nav-bg, #1a1b1f)" stroke="none"/><circle cx="14.7" cy="12.4" r="1.5" fill="var(--fan-nav-bg, #1a1b1f)" stroke="none"/>',
+  messageSquare: '<rect x="3" y="4" width="18" height="16" rx="5"/><circle cx="8.6" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.4" cy="12" r="1.25" fill="currentColor" stroke="none"/>',
+  archive: '<rect x="3" y="4" width="18" height="5" rx="1.6"/><path d="M5 9v8.4A2.6 2.6 0 0 0 7.6 20h8.8a2.6 2.6 0 0 0 2.6-2.6V9"/><path d="M10 13h4"/>',
+  smilePlus: '<circle cx="11" cy="12" r="8"/><path d="M7.7 9.7h.01M14.3 9.7h.01"/><path d="M8 14.3c.9 1.1 2 1.7 3.4 1.7s2.5-.6 3.4-1.7"/><path d="M19.5 3.5v4M17.5 5.5h4"/>',
+  upTriangle: '<path d="M12 4.5 3.8 19.5h16.4z"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.8" cy="9.8" r="1.7"/><path d="m21 15-4.6-4.6L6.8 20"/>',
+  hash: '<path d="M9.5 3 7 21M17 3l-2.5 18M4 9h16M3 15h16"/>',
+  at: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.4 7.5"/>',
+  magic: '<path d="m4 20 9.5-9.5"/><path d="m14 4 .9 2.1L17 7l-2.1.9L14 10l-.9-2.1L11 7l2.1-.9z"/><path d="m19 12 .7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/>',
+  location: '<path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.7"/>',
+  poll: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  bookOpen: '<path d="M12 6.5C10 4.8 7.5 4 4.5 4v14c3 0 5.5.8 7.5 2.5 2-1.7 4.5-2.5 7.5-2.5V4c-3 0-5.5.8-7.5 2.5z"/><path d="M12 6.5v14"/>',
+  arrowUpRight: '<path d="M7 17 17 7M8 7h9v9"/>',
+  crown: '<path d="m3 8 4.2 3L12 4l4.8 7L21 8l-2.1 10H5.1z"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9.5 12h5M9.5 16h5"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M8.5 14.5A6 6 0 1 1 15.5 14.5c-.8.7-1.3 1.5-1.5 2.5h-4c-.2-1-.7-1.8-1.5-2.5z"/>',
+  gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M2.5 9h19v4h-19zM12 9v11"/><path d="M12 9C10 9 7.5 8 7.5 5.5A2.5 2.5 0 0 1 12 4a2.5 2.5 0 0 1 4.5 1.5C16.5 8 14 9 12 9z"/>',
+  headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7v.5"/><path d="M12 17h.01"/>',
+  scroll: '<path d="M6 4h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 8h7M8 12h7M8 16h4"/>',
+  sparklePlus: '<path d="M12 3.2l1.9 5.5 5.5 1.9-5.5 1.9L12 18l-1.9-5.5-5.5-1.9 5.5-1.9z"/><path d="M19 3.5v3M17.5 5h3"/>',
+  sunSmall: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
+  sailboat: '<path d="M4.5 17 12 3.5 19.5 17z"/><path d="M3 20.5h18"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8.2 9.6h.01M15.8 9.6h.01"/><path d="M8.3 14.2c.9 1.2 2.2 1.8 3.7 1.8s2.8-.6 3.7-1.8"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+  bellOff: '<path d="M18 8.6a6 6 0 0 0-9.4-5M6 9v-.4c0-.6.1-1.2.3-1.7M18 14.6c0 2.8 1.1 4.6 2 5.4H6"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="m3 3 18 18"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  arrowRight: '<path d="M4 12h16"/><path d="m14 6 6 6-6 6"/>',
 };
 
-/** 将图标名渲染为完整的内联 SVG */
+/** 将图标名渲染为完整的内联 SVG（始终带 fan-icon，避免无尺寸 SVG 撑破布局） */
 export function svgOf(name, cls = '') {
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  const classes = `fan-icon${cls ? ` ${cls}` : ''}`;
+  return `<svg class="${classes}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
 /* ============================================================
@@ -116,40 +151,47 @@ export function fanAvatar(name = '彧', seed = 0, size = 40, cls = '') {
    ============================================================ */
 const NAV_ITEMS = [
   { key: 'index', href: 'index.html', label: '首页', icon: 'home' },
-  { key: 'ai', href: 'ai.html', label: '直答', icon: 'sparkle' },
-  { key: 'publish', href: 'publish.html', label: '发布', icon: 'plus', center: true },
-  { key: 'notification', href: 'notification.html', label: '消息', icon: 'bell', badge: true },
-  { key: 'mine', href: 'mine.html', label: '我的', icon: 'user' },
+  { key: 'ai', href: 'ai.html', label: '看山', icon: 'foxFace' },
+  { key: 'publish', href: 'publish.html', center: true },
+  { key: 'notification', href: 'notification.html', label: '消息', icon: 'messageSquare', dot: true },
+  { key: 'mine', href: 'mine.html', label: '我的', avatar: true },
 ];
+
+/** 当前用户头像（我的页与底栏保持一致） */
+export function meAvatarURL() {
+  const profile = storage.get('fan_profile', {}) || {};
+  return profile.avatarUrl || 'images/avatars/me.svg';
+}
 
 /** 构建底部导航 HTML */
 function buildNav(active) {
   const unread = storage.get('fan_unread', 3);
   return NAV_ITEMS.map((it) => {
     const activeCls = it.key === active ? ' is-active' : '';
-    const badge = it.badge && unread > 0
-      ? `<span class="fan-nav__badge">${unread > 99 ? '99+' : unread}</span>`
-      : '';
+    const dot = it.dot && unread > 0 ? '<span class="fan-nav__dot" aria-hidden="true"></span>' : '';
     if (it.center) {
-      return `<a class="fan-nav__item fan-nav__item--center${activeCls}" href="${it.href}" aria-label="${it.label}">
+      return `<a class="fan-nav__item fan-nav__item--center${activeCls}" href="${it.href}" aria-label="发布">
         <span class="fan-nav__center">${svgOf('plus', 'fan-nav__center-icon')}</span>
-        <span class="fan-nav__label">${it.label}</span>
       </a>`;
     }
+    const icon = it.avatar
+      ? `<img class="fan-nav__avatar" src="${meAvatarURL()}" alt="" width="24" height="24">`
+      : `<span class="fan-nav__icon">${svgOf(it.icon)}</span>`;
     return `<a class="fan-nav__item${activeCls}" href="${it.href}" aria-label="${it.label}">
-      <span class="fan-nav__icon">${svgOf(it.icon)}</span>
-      <span class="fan-nav__label">${it.label}</span>${badge}
+      ${icon}
+      <span class="fan-nav__label">${it.label}</span>${dot}
     </a>`;
   }).join('');
 }
 
-/** 更新消息角标 */
+/** 更新消息红点（截图只显示红点，不显示数字） */
 export function updateNavBadge(count) {
   storage.set('fan_unread', count);
-  const badge = document.querySelector('.fan-nav__badge');
-  if (!badge) return;
-  if (count <= 0) badge.remove();
-  else badge.textContent = count > 99 ? '99+' : String(count);
+  const item = document.querySelector('.fan-nav [href="notification.html"]');
+  if (!item) return;
+  const dot = item.querySelector('.fan-nav__dot');
+  if (count > 0 && !dot) item.insertAdjacentHTML('beforeend', '<span class="fan-nav__dot" aria-hidden="true"></span>');
+  if (count <= 0 && dot) dot.remove();
 }
 
 /** 返回上一页（跨域或直接打开时兜底回首页） */
@@ -243,6 +285,51 @@ export function initPage({
     mainEl.addEventListener('keydown', handleMainKeydown);
   }
   return { main: mainEl, header: headerEl };
+}
+
+/* ============================================================
+   三·五、侧边抽屉（首页 / 看山共用）
+   ============================================================ */
+export function mountDrawer() {
+  const drawer = document.createElement('div');
+  drawer.className = 'fan-drawer';
+  drawer.hidden = true;
+  drawer.innerHTML = `
+    <div class="fan-drawer__mask" data-drawer-close></div>
+    <aside class="fan-drawer__panel" aria-label="侧边菜单">
+      <p class="fan-drawer__brand">彧</p>
+      <p class="fan-drawer__sub">有问题，就会有答案</p>
+      <nav class="fan-drawer__nav">
+        <a class="fan-drawer__item" href="index.html">${svgOf('home')}首页</a>
+        <a class="fan-drawer__item" href="explore.html">${svgOf('compass')}发现</a>
+        <a class="fan-drawer__item" href="search.html">${svgOf('search')}搜索</a>
+        <a class="fan-drawer__item" href="notification.html">${svgOf('messageSquare')}消息</a>
+        <a class="fan-drawer__item" href="mine.html">${svgOf('user')}我的</a>
+        <a class="fan-drawer__item" href="settings.html">${svgOf('settings')}设置</a>
+      </nav>
+    </aside>`;
+  document.body.appendChild(drawer);
+
+  let open = false;
+  const toggle = (next) => {
+    const shouldOpen = typeof next === 'boolean' ? next : !open;
+    if (shouldOpen === open) return;
+    open = shouldOpen;
+    if (open) {
+      drawer.hidden = false;
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
+    } else {
+      drawer.classList.remove('is-open');
+      setTimeout(() => { if (!open) drawer.hidden = true; }, 280);
+    }
+  };
+  drawer.addEventListener('click', (e) => {
+    if (e.target.closest('[data-drawer-close]') || e.target.closest('a')) toggle(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggle(false);
+  });
+  return toggle;
 }
 
 /* ============================================================
@@ -556,7 +643,7 @@ export function mountBackTop({ noNav = false } = {}) {
   btn.className = `fan-backtop${noNav ? ' fan-backtop--no-nav' : ''}`;
   btn.setAttribute('aria-label', '返回顶部');
   btn.setAttribute('aria-hidden', 'true');
-  btn.innerHTML = svgOf('arrowUp');
+  btn.innerHTML = svgOf('arrowUp', 'fan-icon');
   btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   const toggle = throttle(() => {
     const show = window.scrollY > 480;

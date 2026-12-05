@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="在办公桌前工作的人">
+  <defs>
+    <radialGradient id="ring" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f4f0e8"/>
+      <stop offset=".6" stop-color="#cfc8bc"/>
+      <stop offset="1" stop-color="#3a3937"/>
+    </radialGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b3a3c"/>
+      <stop offset="1" stop-color="#262528"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b6a7a"/>
+      <stop offset="1" stop-color="#16191e"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#wall)"/>
+  <g opacity=".7" stroke="#5a585c" stroke-width="3" fill="none">
+    <path d="M20 80h240M20 110h180M20 140h220M400 70h160M420 100h140"/>
+  </g>
+  <circle cx="470" cy="210" r="116" fill="url(#ring)"/>
+  <circle cx="470" cy="210" r="116" fill="none" stroke="#17171a" stroke-width="12"/>
+  <g stroke="#2a2a2d" stroke-width="4" opacity=".8" fill="none">
+    <path d="M354 210h-40M586 210h-8M470 94V54M470 326v20M390 130l-24-24M550 290l18 18M550 130l18-18M390 290l-24 24"/>
+  </g>
+  <rect x="0" y="470" width="600" height="130" fill="#2a2624"/>
+  <rect x="40" y="360" width="250" height="150" rx="6" fill="#1b1b1e"/>
+  <rect x="52" y="372" width="226" height="118" rx="3" fill="url(#screen)"/>
+  <g stroke="#9aa5b4" stroke-width="3" opacity=".5" fill="none">
+    <path d="M70 400h120M70 420h160M70 440h90"/>
+  </g>
+  <rect x="286" y="430" width="80" height="12" rx="4" fill="#1a1a1d"/>
+  <path d="M330 470c-40-4-78-2-112 6l8 44h140l10-44c-14-4-30-6-46-6z" fill="#cfcac0"/>
+  <path d="M230 402c18-48 52-72 94-66 44 6 68 40 70 92l-20 34h-96l-30-30z" fill="#b9b7ae"/>
+  <circle cx="330" cy="315" r="38" fill="#e3c0a4"/>
+  <path d="M292 312c0-28 16-46 40-46s40 18 40 46c0 8-2 14-6 20 0-24-12-34-34-34s-34 10-34 34c-4-6-6-12-6-20z" fill="#202024"/>
+  <path d="M310 318c6-4 12-4 18 0M338 318c6-4 12-4 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M318 342c8 4 18 4 26 0" stroke="#a97763" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M292 402c-20-6-34 4-40 24" stroke="#b9b7ae" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <path d="M400 400c26-10 44 0 50 26" stroke="#b9b7ae" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <rect x="370" y="470" width="120" height="12" rx="4" fill="#19191c"/>
+  <rect x="450" y="392" width="110" height="76" rx="4" fill="#17171a"/>
+  <rect x="458" y="400" width="94" height="60" rx="2" fill="#383c42"/>
+  <rect x="506" y="466" width="10" height="34" fill="#111"/>
+  <circle cx="510" cy="506" r="22" fill="#1f1f22"/>
+  <path d="M60 500h160M40 530h200" stroke="#534d46" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+  <g fill="#6f6a61" opacity=".8">
+    <rect x="80" y="430" width="18" height="40" rx="3"/>
+    <rect x="106" y="440" width="14" height="30" rx="3"/>
+  </g>
+</svg>

@@ -2,26 +2,347 @@
   "code": 0,
   "message": "ok",
   "data": {
-    "stats": [
-      { "key": "question", "label": "今日新增问题", "value": 128, "delta": "12.4%", "up": true },
-      { "key": "answer", "label": "今日新增回答", "value": 342, "delta": "8.1%", "up": true },
-      { "key": "user", "label": "今日新增用户", "value": 96, "delta": "3.2%", "up": false },
-      { "key": "pending", "label": "待审核内容", "value": 12, "delta": "2 条", "up": false }
+    "questions": [
+      {
+        "id": "q1",
+        "title": "人要怎样才能过好这一生？又能给这个世界留下什么？",
+        "category": "人生",
+        "author": "青夜",
+        "excerpt": "先讲一个故事。一位百岁老人被问到：这一生最后悔的是什么？",
+        "likes": 253,
+        "comments": 25,
+        "status": "published"
+      },
+      {
+        "id": "q2",
+        "title": "为什么英语表达不了汉语中「良揪」、「Q弹」、「筋道」等高级概念？",
+        "category": "语言",
+        "author": "一派西山千古秀",
+        "excerpt": "因为语言不是词对词的映射，而是经验对经验的映射。",
+        "likes": 986,
+        "comments": 88,
+        "status": "published"
+      },
+      {
+        "id": "q3",
+        "title": "长期熬夜的人，后来都怎么样了？",
+        "category": "健康",
+        "author": "睡前研究所",
+        "excerpt": "长期熬夜的人，最后大多会变成两种样子。",
+        "likes": 3421,
+        "comments": 236,
+        "status": "published"
+      },
+      {
+        "id": "q4",
+        "title": "如何评价小米 15 Ultra 的影像系统？",
+        "category": "数码",
+        "author": "数码小王子",
+        "excerpt": "这一代的长焦终于从能拍到变成了愿意用。",
+        "likes": 2108,
+        "comments": 154,
+        "status": "published"
+      },
+      {
+        "id": "q5",
+        "title": "有哪些适合大学生的高质量免费学习资源？",
+        "category": "学习",
+        "author": "学习委员",
+        "excerpt": "免费资源从来不缺，缺的是用起来的路径。",
+        "likes": 1786,
+        "comments": 91,
+        "status": "published"
+      },
+      {
+        "id": "q6",
+        "title": "为什么越来越多的人开始选择「极简生活」？",
+        "category": "生活",
+        "author": "麦子",
+        "excerpt": "极简不是把东西扔光，而是把注意力转向使用。",
+        "likes": 963,
+        "comments": 72,
+        "status": "published"
+      },
+      {
+        "id": "q7",
+        "title": "普通人如何建立自己的知识管理体系？",
+        "category": "效率",
+        "author": "白板先生",
+        "excerpt": "先别急着选工具，核心是取和用。",
+        "likes": 1520,
+        "comments": 63,
+        "status": "published"
+      },
+      {
+        "id": "q8",
+        "title": "旅行真的能让人找到自我吗？",
+        "category": "旅行",
+        "author": "阿澈",
+        "excerpt": "旅行不会自动改变一个人，它只是把你拎出来。",
+        "likes": 2680,
+        "comments": 187,
+        "status": "published"
+      },
+      {
+        "id": "q9",
+        "title": "有哪些适合通勤路上听的高质量播客？",
+        "category": "推荐",
+        "author": "林深",
+        "excerpt": "通勤是一天里少有的不被打扰的时间。",
+        "likes": 432,
+        "comments": 18,
+        "status": "published"
+      },
+      {
+        "id": "q10",
+        "title": "如何在大学期间建立稳定的作息？",
+        "category": "校园",
+        "author": "苏黎",
+        "excerpt": "固定起床时间比固定睡觉时间更重要。",
+        "likes": 657,
+        "comments": 34,
+        "status": "published"
+      },
+      {
+        "id": "q11",
+        "title": "为什么有些人对咖啡因特别敏感？",
+        "category": "科学",
+        "author": "山海",
+        "excerpt": "咖啡因的代谢速度和基因有关。",
+        "likes": 892,
+        "comments": 41,
+        "status": "published"
+      },
+      {
+        "id": "q12",
+        "title": "有哪些低成本提升幸福感的小事？",
+        "category": "生活",
+        "author": "阿暖",
+        "excerpt": "晒太阳、散步、认真吃一顿饭。",
+        "likes": 1204,
+        "comments": 76,
+        "status": "published"
+      },
+      {
+        "id": "q13",
+        "title": "如何评价「数字游民」这种生活方式？",
+        "category": "职场",
+        "author": "沈一舟",
+        "excerpt": "数字游民不是旅行，而是换一种方式工作。",
+        "likes": 318,
+        "comments": 12,
+        "status": "pending"
+      },
+      {
+        "id": "q14",
+        "title": "普通人如何开始第一次力量训练？",
+        "category": "健身",
+        "author": "顾学长",
+        "excerpt": "从每天一个俯卧撑开始，比办卡更重要。",
+        "likes": 274,
+        "comments": 9,
+        "status": "pending"
+      },
+      {
+        "id": "q15",
+        "title": "为什么越长大越觉得时间过得快？",
+        "category": "心理",
+        "author": "小满",
+        "excerpt": "新鲜感变少，记忆的密度就变低了。",
+        "likes": 506,
+        "comments": 22,
+        "status": "pending"
+      }
     ],
-    "reviews": [
-      { "id": "r1", "type": "问题", "title": "有哪些靠谱的兼职渠道推荐？", "author": "匿名用户", "time": "2026-10-10T08:12:00", "status": "pending" },
-      { "id": "r2", "type": "回答", "title": "关于「如何评价大连东软信息学院的图书馆」的回答", "author": "小城故事", "time": "2026-10-10T07:40:00", "status": "pending" },
-      { "id": "r3", "type": "问题", "title": "求推荐性价比高的笔记本电脑", "author": "数码小白", "time": "2026-10-09T23:18:00", "status": "pending" },
-      { "id": "r4", "type": "回答", "title": "关于「大学生如何理财」的回答", "author": "钱多多", "time": "2026-10-09T21:05:00", "status": "pending" },
-      { "id": "r5", "type": "问题", "title": "考研还是就业，大三了很迷茫", "author": "迷茫的大三", "time": "2026-10-09T19:32:00", "status": "pending" }
+    "answers": [
+      {
+        "id": "a1",
+        "questionTitle": "人要怎样才能过好这一生？又能给这个世界留下什么？",
+        "author": "青夜",
+        "excerpt": "先讲一个故事。一位百岁老人被问到：这一生最后悔的是什么？",
+        "likes": 253,
+        "status": "published"
+      },
+      {
+        "id": "a2",
+        "questionTitle": "为什么英语表达不了汉语中「良揪」、「Q弹」、「筋道」等高级概念？",
+        "author": "一派西山千古秀",
+        "excerpt": "因为语言不是词对词的映射，而是经验对经验的映射。",
+        "likes": 986,
+        "status": "published"
+      },
+      {
+        "id": "a3",
+        "questionTitle": "长期熬夜的人，后来都怎么样了？",
+        "author": "睡前研究所",
+        "excerpt": "长期熬夜的人，最后大多会变成两种样子。",
+        "likes": 3421,
+        "status": "published"
+      },
+      {
+        "id": "a4",
+        "questionTitle": "如何评价小米 15 Ultra 的影像系统？",
+        "author": "数码小王子",
+        "excerpt": "这一代的长焦终于从能拍到变成了愿意用。",
+        "likes": 2108,
+        "status": "published"
+      },
+      {
+        "id": "a5",
+        "questionTitle": "有哪些适合大学生的高质量免费学习资源？",
+        "author": "学习委员",
+        "excerpt": "免费资源从来不缺，缺的是用起来的路径。",
+        "likes": 1786,
+        "status": "published"
+      },
+      {
+        "id": "a6",
+        "questionTitle": "为什么越来越多的人开始选择「极简生活」？",
+        "author": "麦子",
+        "excerpt": "极简不是把东西扔光，而是把注意力转向使用。",
+        "likes": 963,
+        "status": "published"
+      },
+      {
+        "id": "a7",
+        "questionTitle": "普通人如何建立自己的知识管理体系？",
+        "author": "白板先生",
+        "excerpt": "先别急着选工具，核心是取和用。",
+        "likes": 1520,
+        "status": "published"
+      },
+      {
+        "id": "a8",
+        "questionTitle": "旅行真的能让人找到自我吗？",
+        "author": "阿澈",
+        "excerpt": "旅行不会自动改变一个人，它只是把你拎出来。",
+        "likes": 2680,
+        "status": "published"
+      },
+      {
+        "id": "a9",
+        "questionTitle": "有哪些适合通勤路上听的高质量播客？",
+        "author": "林深",
+        "excerpt": "通勤是一天里少有的不被打扰的时间。",
+        "likes": 432,
+        "status": "published"
+      },
+      {
+        "id": "a10",
+        "questionTitle": "如何在大学期间建立稳定的作息？",
+        "author": "苏黎",
+        "excerpt": "固定起床时间比固定睡觉时间更重要。",
+        "likes": 657,
+        "status": "published"
+      },
+      {
+        "id": "a11",
+        "questionTitle": "为什么有些人对咖啡因特别敏感？",
+        "author": "山海",
+        "excerpt": "咖啡因的代谢速度和基因有关。",
+        "likes": 892,
+        "status": "pending"
+      },
+      {
+        "id": "a12",
+        "questionTitle": "有哪些低成本提升幸福感的小事？",
+        "author": "阿暖",
+        "excerpt": "晒太阳、散步、认真吃一顿饭。",
+        "likes": 1204,
+        "status": "pending"
+      }
     ],
     "users": [
-      { "id": "u1", "name": "林深", "seed": 2, "regTime": "2025-03-12", "posts": 86, "status": "normal" },
-      { "id": "u2", "name": "王盐", "seed": 0, "regTime": "2024-11-03", "posts": 124, "status": "normal" },
-      { "id": "u3", "name": "匿名用户", "seed": 6, "regTime": "2026-09-01", "posts": 3, "status": "normal" },
-      { "id": "u4", "name": "广告投放小号", "seed": 3, "regTime": "2026-08-15", "posts": 12, "status": "banned" },
-      { "id": "u5", "name": "阿暖", "seed": 4, "regTime": "2025-06-20", "posts": 45, "status": "normal" },
-      { "id": "u6", "name": "灌水机器人", "seed": 1, "regTime": "2026-07-28", "posts": 27, "status": "banned" }
+      {
+        "id": "u1",
+        "name": "林深",
+        "bio": "心理学硕士 · 专注自我成长",
+        "posts": 86,
+        "followers": 2048,
+        "status": "normal",
+        "regTime": "2025-03-12"
+      },
+      {
+        "id": "u2",
+        "name": "王盐",
+        "bio": "互联网从业者 · 高赞答主",
+        "posts": 124,
+        "followers": 5320,
+        "status": "normal",
+        "regTime": "2024-11-03"
+      },
+      {
+        "id": "u3",
+        "name": "青夜",
+        "bio": "清风烈阳秋，谁人道我忧。",
+        "posts": 12,
+        "followers": 980,
+        "status": "normal",
+        "regTime": "2026-01-18"
+      },
+      {
+        "id": "u4",
+        "name": "一派西山千古秀",
+        "bio": "语言爱好者 · 琢磨词与词之间的缝隙",
+        "posts": 34,
+        "followers": 1270,
+        "status": "normal",
+        "regTime": "2025-09-05"
+      },
+      {
+        "id": "u5",
+        "name": "睡前研究所",
+        "bio": "睡眠与健康科普",
+        "posts": 57,
+        "followers": 3012,
+        "status": "normal",
+        "regTime": "2025-06-21"
+      },
+      {
+        "id": "u6",
+        "name": "数码小王子",
+        "bio": "数码评测编辑",
+        "posts": 45,
+        "followers": 1880,
+        "status": "normal",
+        "regTime": "2024-12-14"
+      },
+      {
+        "id": "u7",
+        "name": "广告投放小号",
+        "bio": "批量发布广告内容",
+        "posts": 12,
+        "followers": 3,
+        "status": "banned",
+        "regTime": "2026-08-15"
+      },
+      {
+        "id": "u8",
+        "name": "灌水机器人",
+        "bio": "自动回复与刷屏",
+        "posts": 27,
+        "followers": 1,
+        "status": "banned",
+        "regTime": "2026-07-28"
+      },
+      {
+        "id": "u9",
+        "name": "阿澈",
+        "bio": "旅行写作 · 自由职业",
+        "posts": 23,
+        "followers": 760,
+        "status": "normal",
+        "regTime": "2026-02-09"
+      },
+      {
+        "id": "u10",
+        "name": "顾学长",
+        "bio": "健身教练 · 力量训练入门",
+        "posts": 31,
+        "followers": 1420,
+        "status": "normal",
+        "regTime": "2025-10-30"
+      }
     ]
   }
 }

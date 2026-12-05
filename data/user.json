@@ -3,27 +3,40 @@
   "message": "ok",
   "data": {
     "me": {
-      "name": "樊博",
+      "name": "水亦未止",
       "studentId": "24002120314",
-      "bio": "软件工程在读 · 正在用原生三件套重构认知 | 保持好奇，保持热爱",
-      "avatarSeed": 5,
+      "bio": "我与旧事皆无憾，来年依旧迎花来.",
+      "avatarUrl": "images/avatars/me.svg",
+      "avatarSeed": 0,
+      "age": 22,
+      "gender": "male",
+      "verified": true,
       "school": "大连东软信息学院",
       "major": "软件工程",
       "role": "admin",
-      "following": 128,
-      "followers": 56,
-      "likes": 2034,
-      "collects": 86
+      "following": 7,
+      "followers": 2,
+      "likes": 0,
+      "collects": 0
     },
     "myQuestions": [
-      { "id": "q5", "title": "新手学习前端开发，HTML/CSS/JS 的学习路线是什么？", "answers": 317, "time": "2026-10-08T18:26:00" },
-      { "id": "q15", "title": "做一个课程设计项目，如何规划页面结构与提交节奏？", "answers": 23, "time": "2026-10-02T11:04:00" },
-      { "id": "q16", "title": "有哪些适合课间 10 分钟的高效休息方式？", "answers": 41, "time": "2026-09-25T09:48:00" }
+      {
+        "id": "q1",
+        "title": "高中生活中有哪些值得注意的方面？",
+        "answers": 0,
+        "reads": 18,
+        "time": "2020-08-15T20:00:00",
+        "author": "水亦未止"
+      }
     ],
     "myAnswers": [
-      { "id": "a3", "questionTitle": "有哪些值得长期坚持的习惯，能让人悄悄变好？", "excerpt": "说得对，亲测有效！", "likes": 21, "time": "2026-10-09T19:20:00" },
-      { "id": "a4", "questionTitle": "如何评价大连东软信息学院的图书馆？", "excerpt": "期末周一定要早点去占座，靠窗的位置视野无敌。", "likes": 68, "time": "2026-10-06T15:33:00" },
-      { "id": "a5", "questionTitle": "为什么程序员大多钟爱深色模式？", "excerpt": "深色模式 + 等宽字体 + 一杯咖啡，写代码的仪式感拉满。", "likes": 132, "time": "2026-10-05T22:10:00" }
+      {
+        "id": "a1",
+        "questionTitle": "高中生活中有哪些值得注意的方面？",
+        "excerpt": "把时间花在真正重要的事情上：睡眠、基础学科和一两项长期爱好。",
+        "likes": 0,
+        "time": "2020-08-16T09:30:00"
+      }
     ],
     "myFavorites": [
       { "id": "q7", "title": "人是怎么一步步废掉的？", "author": "王盐", "time": "2026-10-07T20:55:00" },

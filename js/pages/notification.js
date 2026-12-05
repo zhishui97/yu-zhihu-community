@@ -1,7 +1,7 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
-   彧（yù）· 消息通知页
-   类型筛选 Tabs / 未读高亮与红点 / 点击已读
-   全部已读 / 底部导航角标联动 / 系统公告弹层
+   彧（yù）· 消息页（知乎暗色还原）
+   四个分类入口 / 富图标消息列表 / 未读红点 / 全部已读 / 角标联动
    ============================================================ */
 
 import { fetchNotifications } from '../api.js';
@@ -18,57 +18,59 @@ import {
 import { storage, formatTime, escapeHtml } from '../utils.js';
 
 /* ---------- 页面骨架 ---------- */
-const { main } = initPage({ back: true, navActive: 'notification', title: '消息通知' });
+const { main, header } = initPage({
+  navActive: 'notification',
+  headerCustom: `
+    <div class="fan-zh-bar fan-msg-bar">
+      <h1 class="fan-zh-bar__title fan-zh-bar__title--center">消息</h1>
+      <div class="fan-zh-bar__actions">
+        <button type="button" class="fan-zh-icon-btn" data-act="archive" aria-label="消息归档">
+          ${svgOf('archive')}
+        </button>
+        <button type="button" class="fan-zh-icon-btn" data-act="new-chat" aria-label="发起新消息">
+          ${svgOf('smilePlus')}
+        </button>
+      </div>
+    </div>`,
+});
+main.classList.add('fan-main--flush');
 
-const TABS = [
-  { key: 'all', label: '全部' },
-  { key: 'like', label: '赞' },
-  { key: 'comment', label: '评论' },
-  { key: 'follow', label: '关注' },
-  { key: 'system', label: '系统' },
+/* ---------- 分类 ---------- */
+const CATS = [
+  { key: 'comment', label: '评论转发@', icon: 'comment', types: ['comment', 'invite', 'answer'] },
+  { key: 'like', label: '赞同喜欢', icon: 'heart', types: ['like', 'answer'] },
+  { key: 'collect', label: '收藏了我', icon: 'star', types: ['collect'] },
+  { key: 'follow', label: '关注订阅', icon: 'bell', types: ['follow', 'activity', 'creator', 'official', 'system', 'research'] },
 ];
+let currentCat = '';
 
-const TYPE_META = {
-  like: { label: '赞', icon: 'heartFill', cls: 'like' },
-  comment: { label: '评论', icon: 'comment', cls: 'comment' },
-  follow: { label: '关注', icon: 'user', cls: 'follow' },
-  system: { label: '系统', icon: 'bell', cls: 'system' },
-};
-
-let notices = [];
-let currentTab = 'all';
-let unreadCount = 0;
-
+/* ---------- 页面结构 ---------- */
 main.innerHTML = `
-  <div class="fan-notice-tool">
-    <button type="button" class="fan-notice-tool__btn" data-act="read-all">${svgOf('check')}全部已读</button>
+  <div class="fan-msg-cats" id="msgCats" role="tablist" aria-label="消息分类">
+    ${CATS.map((c) => `
+      <button type="button" class="fan-msg-cat" data-cat="${c.key}" role="tab" aria-selected="false">
+        <span class="fan-msg-cat__icon">${svgOf(c.icon)}</span>
+        <span class="fan-msg-cat__label">${c.label}</span>
+      </button>`).join('')}
   </div>
-  <div class="fan-tabs fan-notice-tabs" id="noticeTabs" role="tablist" aria-label="消息类型">
-    ${TABS.map((t, i) => `
-      <button type="button" class="fan-tabs__item${i === 0 ? ' is-active' : ''}" role="tab"
-        data-tab="${t.key}" aria-selected="${i === 0}">${t.label}</button>`).join('')}
-    <span class="fan-tabs__indicator" style="--tab-count:${TABS.length};--tab-index:0" aria-hidden="true"></span>
-  </div>
-  <div class="fan-notice-list" id="noticeList" aria-live="polite"></div>`;
+  <div class="fan-msg-list" id="msgList" aria-live="polite"></div>`;
+
+/* ---------- 状态 ---------- */
+let notices = [];
 
 /* ---------- 数据加载 ---------- */
 async function loadNotices() {
-  const listEl = document.getElementById('noticeList');
+  const listEl = document.getElementById('msgList');
   listEl.innerHTML = `
-    <article class="fan-card fan-notice" aria-hidden="true">
-      <div class="fan-skeleton fan-skeleton--circle" style="width:42px;height:42px"></div>
-      <div style="flex:1">
-        <div class="fan-skeleton" style="width:92%;height:13px"></div>
-        <div class="fan-skeleton" style="width:60%;height:13px;margin-top:8px"></div>
-        <div class="fan-skeleton" style="width:120px;height:11px;margin-top:8px"></div>
-      </div>
-    </article>`.repeat(5);
+    <div class="fan-msg-skeleton" aria-hidden="true">
+      ${'<div class="fan-msg-skeleton__row"><span class="fan-skeleton fan-skeleton--circle" style="width:48px;height:48px"></span><div><div class="fan-skeleton" style="width:220px;height:18px"></div><div class="fan-skeleton" style="width:280px;height:14px;margin-top:10px"></div></div></div>'.repeat(6)}
+    </div>`;
   try {
     const data = await fetchNotifications();
     notices = data.list || [];
-    unreadCount = notices.filter((n) => n.unread).length;
-    storage.set('fan_unread', unreadCount);
-    updateNavBadge(unreadCount);
+    const unread = notices.filter((n) => n.unread).length;
+    storage.set('fan_unread', unread);
+    updateNavBadge(unread);
     renderList();
   } catch (err) {
     listEl.innerHTML = '';
@@ -76,104 +78,120 @@ async function loadNotices() {
   }
 }
 
-/* ---------- 类型筛选 ---------- */
-document.getElementById('noticeTabs').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-tab]');
-  if (!btn || btn.dataset.tab === currentTab) return;
-  currentTab = btn.dataset.tab;
-  const idx = TABS.findIndex((t) => t.key === currentTab);
-  document.querySelector('.fan-notice-tabs .fan-tabs__indicator')
-    .style.setProperty('--tab-index', idx);
-  document.querySelectorAll('.fan-notice-tabs [data-tab]').forEach((b) => {
-    const active = b === btn;
+/* ---------- 分类筛选 ---------- */
+document.getElementById('msgCats').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-cat]');
+  if (!btn) return;
+  currentCat = currentCat === btn.dataset.cat ? '' : btn.dataset.cat;
+  document.querySelectorAll('.fan-msg-cat').forEach((b) => {
+    const active = b.dataset.cat === currentCat;
     b.classList.toggle('is-active', active);
     b.setAttribute('aria-selected', String(active));
   });
   renderList();
 });
 
-/* ---------- 列表渲染 ---------- */
+/* ---------- 列表 ---------- */
+function visibleNotices() {
+  if (!currentCat) return notices;
+  const cat = CATS.find((c) => c.key === currentCat);
+  return notices.filter((n) => cat.types.includes(n.type));
+}
+
+function avatarsHTML(n) {
+  if (!n.avatars || !n.avatars.length) return '';
+  return `<span class="fan-msg-avatars">${n.avatars
+    .map((a) => fanAvatar(a.name, a.seed, 20, 'fan-msg-avatars__item'))
+    .join('')}</span>`;
+}
+
+function noticeHTML(n) {
+  const both = n.date && n.badge;
+  return `
+  <article class="fan-msg-item${n.unread ? ' is-unread' : ''}" data-id="${n.id}" role="link" tabindex="0">
+    <span class="fan-msg-item__icon fan-msg-item__icon--${n.tone}">${svgOf(n.icon)}</span>
+    <div class="fan-msg-item__body">
+      <div class="fan-msg-item__titleline">
+        <h3 class="fan-msg-item__title">${escapeHtml(n.title)}</h3>
+        ${n.muted ? `<span class="fan-msg-item__muted" aria-label="已静音">${svgOf('bellOff')}</span>` : ''}
+      </div>
+      <p class="fan-msg-item__sub">
+        ${avatarsHTML(n)}
+        <span class="fan-msg-item__text">${escapeHtml(n.text)}</span>
+      </p>
+    </div>
+    <div class="fan-msg-item__meta${both ? ' fan-msg-item__meta--spread' : ''}">
+      ${n.date ? `<span class="fan-msg-item__date">${escapeHtml(n.date)}</span>` : ''}
+      ${n.badge ? `<span class="fan-msg-item__badge">${escapeHtml(n.badge)}</span>` : ''}
+      ${n.dot ? '<span class="fan-msg-item__dot" aria-label="未读"></span>' : ''}
+    </div>
+  </article>`;
+}
+
 function renderList() {
-  const listEl = document.getElementById('noticeList');
-  const items = currentTab === 'all' ? notices : notices.filter((n) => n.type === currentTab);
+  const listEl = document.getElementById('msgList');
+  const items = visibleNotices();
   if (!items.length) {
     listEl.innerHTML = '';
     listEl.appendChild(renderEmpty({
       title: '暂无该类型的消息',
-      desc: '多去发现页逛逛，很快就会有新消息啦',
+      desc: '去首页逛逛，很快就会有新消息啦',
     }));
     return;
   }
-  listEl.innerHTML = items.map(noticeHTML).join('');
+  listEl.innerHTML = `<div class="fan-msg-gap"></div>${items.map((n, i) => (
+    noticeHTML(n) + (i === 1 && !currentCat ? '<div class="fan-msg-gap fan-msg-gap--thin"></div>' : '')
+  )).join('')}`;
 }
 
-function noticeHTML(n) {
-  const meta = TYPE_META[n.type] || TYPE_META.system;
-  return `
-  <article class="fan-card fan-notice${n.unread ? ' is-unread' : ''}" data-id="${n.id}" role="link" tabindex="0">
-    ${fanAvatar(n.actor.name, n.actor.seed, 42, 'fan-notice__avatar')}
-    <div class="fan-notice__body">
-      <p class="fan-notice__text">
-        <b>${escapeHtml(n.actor.name)}</b> ${escapeHtml(n.action)}
-        <span class="fan-notice__target">${escapeHtml(n.target)}</span>
-      </p>
-      <p class="fan-notice__meta">
-        <span class="fan-notice__type fan-notice__type--${meta.cls}">${svgOf(meta.icon)}${meta.label}</span>
-        <span>${formatTime(n.time)}</span>
-      </p>
-    </div>
-    ${n.unread ? '<span class="fan-notice__dot" aria-label="未读"></span>' : ''}
-  </article>`;
-}
-
-/* ---------- 点击已读 + 跳转 ---------- */
-function markRead(id) {
-  const n = notices.find((x) => x.id === id);
-  if (n && n.unread) {
-    n.unread = false;
-    unreadCount = Math.max(0, unreadCount - 1);
-    storage.set('fan_unread', unreadCount);
-    updateNavBadge(unreadCount);
-  }
+/* ---------- 点击消息 ---------- */
+function clearBadge(item) {
+  item.classList.remove('is-unread');
+  item.querySelector('.fan-msg-item__badge')?.remove();
+  item.querySelector('.fan-msg-item__dot')?.remove();
 }
 
 main.addEventListener('click', async (e) => {
-  /* 全部已读 */
-  if (e.target.closest('[data-act="read-all"]')) {
-    if (!unreadCount) {
-      showToast('没有未读消息', { type: 'info' });
-      return;
-    }
-    notices.forEach((n) => { n.unread = false; });
-    unreadCount = 0;
-    storage.set('fan_unread', 0);
-    updateNavBadge(0);
-    renderList();
-    showToast('已全部标记为已读', { type: 'success' });
-    return;
+  const item = e.target.closest('.fan-msg-item');
+  if (!item) return;
+  const n = notices.find((x) => x.id === item.dataset.id);
+  if (!n) return;
+  if (n.unread) {
+    n.unread = false;
+    clearBadge(item);
+    const unread = notices.filter((x) => x.unread).length;
+    storage.set('fan_unread', unread);
+    updateNavBadge(unread);
   }
-  /* 通知卡片 */
-  const card = e.target.closest('.fan-notice');
-  if (!card) return;
-  const notice = notices.find((n) => n.id === card.dataset.id);
-  if (!notice) return;
-  markRead(notice.id);
-  card.classList.remove('is-unread');
-  card.querySelector('.fan-notice__dot')?.remove();
-  if (notice.type === 'system') {
+  if (n.type === 'system' || n.type === 'research' || n.type === 'official') {
     await showModal({
-      title: '系统公告',
-      content: `<p style="font-size:13.5px;line-height:1.8;color:var(--fan-text-2)">${escapeHtml(notice.target)}</p>`,
+      title: n.title,
+      content: `<p style="font-size:13.5px;line-height:1.8;color:var(--fan-text-2)">${escapeHtml(n.text)}</p>`,
       showCancel: false,
       confirmText: '知道了',
     });
     return;
   }
-  if (notice.type === 'follow') {
-    window.location.href = 'user.html';
+  if (n.type === 'invite' || n.type === 'answer') {
+    location.href = 'question.html?id=q1';
     return;
   }
-  window.location.href = notice.targetType === '回答' ? 'answer.html' : 'question.html';
+  if (n.type === 'follow') {
+    location.href = 'user.html';
+    return;
+  }
+  showToast('已读', { type: 'success' });
+});
+
+/* ---------- 顶栏 ---------- */
+header.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-act="archive"]')) {
+    showToast('暂无需要归档的消息', { type: 'info' });
+    return;
+  }
+  if (e.target.closest('[data-act="new-chat"]')) {
+    showToast('发起新消息功能即将上线', { type: 'info' });
+  }
 });
 
 /* ---------- 启动 ---------- */

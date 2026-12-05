@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-04 */
 /* ============================================================
    彧（yù）· 问题详情页
    问题卡片 / 关注问题与作者 / 回答富文本折叠 / 评论展开
@@ -36,16 +37,16 @@ qbar.className = 'fan-qbar';
 qbar.innerHTML = `
   <div class="fan-qbar__inner">
     <button type="button" class="fan-qbar__write" data-goto="answer.html" aria-label="写下你的回答">
-      ${svgOf('edit')}<span>写下你的回答…</span>
+      ${svgOf('edit', 'fan-icon')}<span>写下你的回答…</span>
     </button>
     <button type="button" class="fan-qbar__act" data-act="like" data-id="${qid}" data-liked="0" data-count="1268" aria-pressed="false" aria-label="赞同问题">
       <span data-like-icon>${svgOf('heart')}</span><span data-like-count>1268</span>
     </button>
     <button type="button" class="fan-qbar__act${bookmarked ? ' is-active' : ''}" data-act="bookmark" aria-label="收藏问题">
-      ${svgOf('bookmark')}<span>${bookmarked ? '已收藏' : '收藏'}</span>
+      ${svgOf('bookmark', 'fan-icon')}<span>${bookmarked ? '已收藏' : '收藏'}</span>
     </button>
     <button type="button" class="fan-qbar__act" data-act="share" aria-label="分享问题">
-      ${svgOf('share')}<span>分享</span>
+      ${svgOf('share', 'fan-icon')}<span>分享</span>
     </button>
   </div>`;
 document.body.appendChild(qbar);
@@ -96,7 +97,7 @@ async function loadQuestion() {
   cardEl.innerHTML = QUESTION_SKELETON;
   listEl.innerHTML = ANSWER_SKELETON.repeat(3);
   try {
-    const data = await fetchQuestionDetail();
+    const data = await fetchQuestionDetail(qid);
     renderQuestion(data.question);
     renderAnswers(data.answers);
     afterRender();
@@ -134,7 +135,7 @@ function renderAnswers(answers) {
     <div class="fan-answers__head">
       <h2 class="fan-answers__title">${answers.length} 个回答</h2>
       <button type="button" class="fan-answers__sort" data-act="sort" aria-label="排序方式">
-        ${svgOf('trendingUp')}默认排序${svgOf('chevronDown')}
+        ${svgOf('trendingUp', 'fan-icon')}默认排序${svgOf('chevronDown', 'fan-icon')}
       </button>
     </div>
     ${answers.map(answerCardHTML).join('')}`;
@@ -155,7 +156,7 @@ function answerCardHTML(a, i) {
     <div class="fan-rich-wrap">
       <div class="fan-rich">${a.content}</div>
       <button type="button" class="fan-fold-btn" data-fold hidden aria-expanded="false">
-        <span data-fold-text>展开全文</span>${svgOf('chevronDown', 'fan-fold-btn__icon')}
+        <span data-fold-text>展开全文</span>${svgOf('chevronDown', 'fan-icon')}
       </button>
     </div>
     <p class="fan-answer__time">发布于 ${formatTime(a.time)}</p>
@@ -165,15 +166,15 @@ function answerCardHTML(a, i) {
         <span class="fan-act__count" data-like-count>${formatNumber(a.likes)}</span>
       </button>
       <button type="button" class="fan-act" data-act="toggle-comments" aria-expanded="false" aria-label="查看评论">
-        ${svgOf('comment', 'fan-act__icon')}<span>${a.comments.length} 条评论</span>
+        ${svgOf('comment', 'fan-icon')}<span>${a.comments.length} 条评论</span>
       </button>
-      <button type="button" class="fan-act" data-act="share" aria-label="分享这个回答">${svgOf('share', 'fan-act__icon')}</button>
+      <button type="button" class="fan-act" data-act="share" aria-label="分享这个回答">${svgOf('share', 'fan-icon')}</button>
     </div>
     <div class="fan-answer__comments is-hidden" aria-label="评论区">
       ${renderComments(a.comments)}
       <div class="fan-comment-form">
         <input type="text" class="fan-comment-form__input" data-comment-input placeholder="友善评论，理性发言" aria-label="写下你的评论" maxlength="200" autocomplete="off">
-        <button type="button" class="fan-comment-form__send" data-comment-send aria-label="发送评论">${svgOf('send')}</button>
+        <button type="button" class="fan-comment-form__send" data-comment-send aria-label="发送评论">${svgOf('send', 'fan-icon')}</button>
       </div>
     </div>
   </article>`;

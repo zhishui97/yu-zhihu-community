@@ -1,0 +1,264 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "hot": {
+      "topics": [
+        {
+          "tag": "#重新认识细胞",
+          "heat": "485 万热度",
+          "avatars": [
+            {
+              "name": "林深",
+              "seed": 2
+            },
+            {
+              "name": "阿澈",
+              "seed": 6
+            },
+            {
+              "name": "麦子",
+              "seed": 3
+            }
+          ]
+        },
+        {
+          "tag": "#什么更值钱了？",
+          "heat": "259 万热度",
+          "avatars": [
+            {
+              "name": "沈一舟",
+              "seed": 1
+            },
+            {
+              "name": "山海",
+              "seed": 7
+            }
+          ]
+        },
+        {
+          "tag": "#冬日自然观察",
+          "heat": "200 万热度",
+          "avatars": [
+            {
+              "name": "顾学长",
+              "seed": 1
+            },
+            {
+              "name": "苏黎",
+              "seed": 4
+            }
+          ]
+        }
+      ],
+      "section": {
+        "badge": "辟谣",
+        "title": "辟谣专区"
+      },
+      "list": [
+        {
+          "id": "hot1",
+          "rank": 1,
+          "badge": "沸",
+          "title": "科学家在深海热泉发现全新微生物群落，它们如何在无光环境中生存？",
+          "heat": "2808 万热度",
+          "image": "images/illustrations/hot-1.svg",
+          "discussText": "深海热泉微生物新发现",
+          "discussCount": "525 万人正在热议"
+        },
+        {
+          "id": "hot2",
+          "rank": 2,
+          "badge": "沸",
+          "title": "如何评价「候鸟能感知地球磁场」的最新研究？这对动物导航研究意味着什么？",
+          "heat": "2245 万热度",
+          "image": "images/illustrations/hot-2.svg",
+          "discussText": "候鸟磁场导航研究",
+          "discussCount": "584 万人正在热议"
+        },
+        {
+          "id": "hot3",
+          "rank": 3,
+          "title": "实验室培育出可自我修复的生物材料，距离临床应用还有多远？",
+          "heat": "541 万热度",
+          "tag": "新发现",
+          "image": "images/illustrations/hot-3.svg",
+          "discussText": "可自我修复生物材料",
+          "discussCount": "65.2 万人正在热议"
+        },
+        {
+          "id": "hot4",
+          "rank": 4,
+          "title": "如果人类真的能实现光合作用，城市和身体会变成什么样？",
+          "heat": "486 万热度",
+          "image": "images/illustrations/hot-4.svg",
+          "discussText": "人类光合作用设想",
+          "discussCount": "302 万人正在热议"
+        },
+        {
+          "id": "hot5",
+          "rank": 5,
+          "title": "为什么说睡眠是大脑的「夜间清洁工」？最新研究给出了什么证据？",
+          "heat": "392 万热度",
+          "image": "images/illustrations/hot-5.svg",
+          "discussText": "睡眠与大脑清理",
+          "discussCount": "276 万人正在热议"
+        },
+        {
+          "id": "hot6",
+          "rank": 6,
+          "title": "去海边捡到的贝壳，为什么越来越少了？",
+          "heat": "318 万热度",
+          "image": "images/illustrations/hot-6.svg",
+          "discussText": "海岸生态变化",
+          "discussCount": "198 万人正在热议"
+        }
+      ]
+    },
+    "story": {
+      "membership": {
+        "title": "续费盐选会员",
+        "sub": "已过期，平均为每位会员省 ¥1100...",
+        "cta": "最低 0.5 元/天"
+      },
+      "entries": [
+        {
+          "icon": "book",
+          "label": "书架"
+        },
+        {
+          "icon": "grid",
+          "label": "分类"
+        }
+      ],
+      "rankingTabs": [
+        "推荐榜",
+        "热度榜",
+        "口碑榜",
+        "新书榜",
+        "长篇榜全部"
+      ],
+      "ranking": [
+        {
+          "rank": 1,
+          "title": "雾港来信",
+          "likes": "77.8 万赞",
+          "tags": "悬疑 · 推理",
+          "cover": "images/illustrations/covers/cover-1.svg",
+          "sideCover": "images/illustrations/covers/cover-4.svg",
+          "sideRank": 4
+        },
+        {
+          "rank": 2,
+          "title": "荒原上的观察者",
+          "likes": "3441 赞",
+          "tags": "科幻 · 生存",
+          "cover": "images/illustrations/covers/cover-2.svg",
+          "sideCover": "images/illustrations/covers/cover-5.svg",
+          "sideRank": 5
+        },
+        {
+          "rank": 3,
+          "title": "夜班便利店的秘密",
+          "likes": "2.2 万赞",
+          "tags": "现实情感 · 治愈",
+          "cover": "images/illustrations/covers/cover-3.svg",
+          "sideCover": "images/illustrations/covers/cover-6.svg",
+          "sideRank": 6
+        }
+      ],
+      "daily": {
+        "title": "今日必读",
+        "action": "换一换",
+        "items": [
+          {
+            "image": "images/illustrations/covers/cover-16.svg",
+            "title": "深林里的灯"
+          },
+          {
+            "image": "images/illustrations/covers/cover-17.svg",
+            "title": "炉火与长夜"
+          },
+          {
+            "image": "images/illustrations/covers/cover-18.svg",
+            "title": "凌晨三点的便利店"
+          },
+          {
+            "image": "images/illustrations/covers/cover-19.svg",
+            "title": "雾港来信"
+          }
+        ]
+      }
+    },
+    "knowledge": {
+      "entries": [
+        {
+          "icon": "book",
+          "label": "我的书架"
+        },
+        {
+          "icon": "grid",
+          "label": "全部分类"
+        }
+      ],
+      "rankingTabs": [
+        "口碑榜",
+        "畅销榜",
+        "新鲜榜"
+      ],
+      "ranking": [
+        {
+          "rank": 1,
+          "title": "生命是什么",
+          "rating": "8.6",
+          "category": "生物学",
+          "cover": "images/illustrations/covers/cover-7.svg",
+          "sideCover": "images/illustrations/covers/cover-10.svg",
+          "sideRank": 4
+        },
+        {
+          "rank": 2,
+          "title": "兴衰与变局：生生不息的古代中国",
+          "rating": "8.6",
+          "category": "中国史",
+          "cover": "images/illustrations/covers/cover-8.svg",
+          "sideCover": "images/illustrations/covers/cover-11.svg",
+          "sideRank": 5
+        },
+        {
+          "rank": 3,
+          "title": "传染科档案：预防，抢占健康先机",
+          "rating": "9.2",
+          "category": "医学科普",
+          "cover": "images/illustrations/covers/cover-9.svg",
+          "sideCover": "images/illustrations/covers/cover-12.svg",
+          "sideRank": 6
+        }
+      ],
+      "booklist": {
+        "title": "精品书单",
+        "action": "更多",
+        "items": [
+          {
+            "title": "能量满格计划：高效管理你的精力",
+            "count": "6本 · 1.2万加书架",
+            "cover": "images/illustrations/covers/cover-13.svg",
+            "tone": "blue"
+          },
+          {
+            "title": "拒绝内耗：给青年的社交调适指南",
+            "count": "9本 · 4.3万加书架",
+            "cover": "images/illustrations/covers/cover-14.svg",
+            "tone": "gray"
+          },
+          {
+            "title": "东方草木志：一花一叶里的自然史",
+            "count": "7本 · 2.8万加书架",
+            "cover": "images/illustrations/covers/cover-15.svg",
+            "tone": "brown"
+          }
+        ]
+      }
+    }
+  }
+}

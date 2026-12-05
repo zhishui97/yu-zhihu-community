@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-04 */
 /* ============================================================
    彧（yù）· 登录 / 注册页
    分段控件（登录 / 注册）/ 验证码与密码两种登录方式
@@ -6,7 +7,8 @@
    ============================================================ */
 
 import { initPage, svgOf, showModal, showToast } from '../components.js';
-import { storage } from '../utils.js';
+import { storage, getQueryParam } from '../utils.js';
+import { loginAccount, registerAccount } from '../api.js';
 
 /* ---------- 页面骨架：无头部、无底部导航 ---------- */
 const { main } = initPage({ header: false, nav: false });
@@ -73,6 +75,13 @@ function renderLoginForm() {
       <label class="fan-field__label" for="loginPassword">密码</label>
       <input type="password" id="loginPassword" class="fan-input" maxlength="20" placeholder="6-20 位密码" autocomplete="current-password">
     </div>
+    <div class="fan-field">
+      <label class="fan-field__label" for="loginCaptcha">图形验证码</label>
+      <div class="fan-captcha-row">
+        <input type="text" id="loginCaptcha" class="fan-input" maxlength="4" placeholder="4 位字符" autocomplete="off">
+        <canvas class="fan-captcha-canvas" id="loginCaptchaCanvas" width="96" height="38" data-captcha title="点击刷新验证码"></canvas>
+      </div>
+    </div>
     <button type="submit" class="fan-btn fan-btn--primary fan-btn--block fan-btn--lg">登录</button>
   </form>`;
 }
@@ -96,10 +105,17 @@ function renderRegisterForm() {
       <label class="fan-field__label" for="regConfirm">确认密码</label>
       <input type="password" id="regConfirm" class="fan-input" maxlength="20" placeholder="请再次输入密码" autocomplete="new-password">
     </div>
+    <div class="fan-field">
+      <label class="fan-field__label" for="regCaptcha">图形验证码</label>
+      <div class="fan-captcha-row">
+        <input type="text" id="regCaptcha" class="fan-input" maxlength="4" placeholder="4 位字符" autocomplete="off">
+        <canvas class="fan-captcha-canvas" id="regCaptchaCanvas" width="96" height="38" data-captcha title="点击刷新验证码"></canvas>
+      </div>
+    </div>
     <div class="fan-agree">
       <label class="fan-checkbox">
         <input type="checkbox" id="regAgree">
-        <span class="fan-checkbox__box">${svgOf('check', 'fan-checkbox__check')}</span>
+        <span class="fan-checkbox__box">${svgOf('check', 'fan-icon')}</span>
       </label>
       <span>我已阅读并同意<button type="button" class="fan-agree__link" data-act="agreement">《用户协议》</button></span>
     </div>
@@ -145,6 +161,77 @@ function clearInvalid(input) {
   field.querySelector('.fan-field__error')?.remove();
 }
 
+/* ---------- 图形验证码（canvas） ---------- */
+const CAPTCHA_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function randomCaptcha(length = 4) {
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    out += CAPTCHA_CHARS[Math.floor(Math.random() * CAPTCHA_CHARS.length)];
+  }
+  return out;
+}
+
+function drawCaptcha(canvas) {
+  if (!canvas) return;
+  const code = randomCaptcha();
+  const w = 96;
+  const h = 38;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#26262c';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5; i++) {
+    ctx.strokeStyle = `rgba(255,255,255,${0.06 + Math.random() * 0.06})`;
+    ctx.beginPath();
+    ctx.moveTo(Math.random() * w, Math.random() * h);
+    ctx.lineTo(Math.random() * w, Math.random() * h);
+    ctx.stroke();
+  }
+  const colors = ['#8fa9ff', '#f0c46a', '#8fe0c0', '#f0a6b5'];
+  code.split('').forEach((ch, i) => {
+    ctx.save();
+    ctx.translate(13 + i * 21, h / 2 + 1);
+    ctx.rotate((Math.random() - 0.5) * 0.5);
+    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+  });
+  canvas.dataset.code = code;
+}
+
+function setupCaptcha(canvas) {
+  if (!canvas) return;
+  drawCaptcha(canvas);
+  canvas.addEventListener('click', () => drawCaptcha(canvas));
+}
+
+function checkCaptcha(inputId, canvasId) {
+  const input = document.getElementById(inputId);
+  const canvas = document.getElementById(canvasId);
+  if (!input || !canvas) return true;
+  const expected = String(canvas.dataset.code || '').toUpperCase();
+  const value = input.value.trim().toUpperCase();
+  if (!value || value !== expected) {
+    markInvalid(input, '图形验证码错误');
+    showToast('图形验证码错误，请重新输入', { type: 'error' });
+    drawCaptcha(canvas);
+    input.value = '';
+    return false;
+  }
+  clearInvalid(input);
+  return true;
+}
+
 /* ---------- 验证码倒计时 ---------- */
 function stopCodeTimer() {
   if (codeTimer) {
@@ -171,8 +258,8 @@ function startCodeCountdown(btn) {
 }
 
 /* ---------- 登录成功 ---------- */
-function loginSuccess(name, greeting) {
-  storage.set('fan_user', { name, loginTime: new Date().toISOString() });
+function loginSuccess(name, greeting, token = '') {
+  storage.set('fan_user', { name, token, loginTime: new Date().toISOString() });
   showToast(greeting, { type: 'success' });
   window.setTimeout(() => { window.location.href = 'index.html'; }, 800);
 }
@@ -180,6 +267,7 @@ function loginSuccess(name, greeting) {
 /* ---------- 表单事件 ---------- */
 function bindFormEvents(mode) {
   if (mode === 'login') {
+    setupCaptcha(document.getElementById('loginCaptchaCanvas'));
     /* 登录子 Tab 切换 */
     document.getElementById('loginTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-lt]');
@@ -211,7 +299,7 @@ function bindFormEvents(mode) {
     });
 
     /* 验证码登录 */
-    document.getElementById('loginCodeForm').addEventListener('submit', (e) => {
+    document.getElementById('loginCodeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const phoneInput = document.getElementById('loginPhone');
       const codeInput = document.getElementById('loginCode');
@@ -236,11 +324,21 @@ function bindFormEvents(mode) {
         showToast('验证码错误', { type: 'error' });
         return;
       }
-      loginSuccess(`用户${phone.slice(-4)}`, `欢迎回来，${phone.slice(-4)}`);
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = '登录中…';
+      try {
+        const data = await loginAccount({ mode: 'code', account: phone, code });
+        loginSuccess(data.name, `欢迎回来，${data.name}`, data.token);
+      } catch (err) {
+        showToast(err.message || '登录失败', { type: 'error' });
+        btn.disabled = false;
+        btn.textContent = '登录';
+      }
     });
 
     /* 密码登录 */
-    document.getElementById('loginPwdForm').addEventListener('submit', (e) => {
+    document.getElementById('loginPwdForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const accountInput = document.getElementById('loginAccount');
       const pwdInput = document.getElementById('loginPassword');
@@ -260,11 +358,23 @@ function bindFormEvents(mode) {
         clearInvalid(pwdInput);
       }
       if (!ok) return;
-      loginSuccess(REGEX.email.test(account) ? account.split('@')[0] : `用户${account.slice(-4)}`, '登录成功，欢迎回来');
+      if (!checkCaptcha('loginCaptcha', 'loginCaptchaCanvas')) return;
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = '登录中…';
+      try {
+        const data = await loginAccount({ mode: 'password', account, password: pwd });
+        loginSuccess(data.name, '登录成功，欢迎回来', data.token);
+      } catch (err) {
+        showToast(err.message || '登录失败', { type: 'error' });
+        btn.disabled = false;
+        btn.textContent = '登录';
+      }
     });
   } else {
+    setupCaptcha(document.getElementById('regCaptchaCanvas'));
     /* 注册 */
-    document.getElementById('registerForm').addEventListener('submit', (e) => {
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const nameInput = document.getElementById('regName');
       const accountInput = document.getElementById('regAccount');
@@ -306,7 +416,18 @@ function bindFormEvents(mode) {
         ok = false;
       }
       if (!ok) return;
-      loginSuccess(name, `注册成功，欢迎加入彧，${name}`);
+      if (!checkCaptcha('regCaptcha', 'regCaptchaCanvas')) return;
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = '注册中…';
+      try {
+        const data = await registerAccount({ name, account, password: pwd });
+        loginSuccess(data.name, `注册成功，欢迎加入彧，${data.name}`, data.token);
+      } catch (err) {
+        showToast(err.message || '注册失败', { type: 'error' });
+        btn.disabled = false;
+        btn.textContent = '注册并登录';
+      }
     });
   }
 
@@ -332,5 +453,17 @@ function bindFormEvents(mode) {
   });
 }
 
-/* ---------- 启动 ---------- */
-switchForm('login');
+/* ---------- 启动：register.html 或 ?mode=register 直接进入注册 ---------- */
+const initialMode = (location.pathname.endsWith('register.html') || getQueryParam('mode') === 'register')
+  ? 'register'
+  : 'login';
+if (initialMode === 'register') {
+  const seg = document.getElementById('authSegment');
+  seg.classList.add('is-second');
+  seg.querySelectorAll('[data-seg]').forEach((b) => {
+    const active = b.dataset.seg === 'register';
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+}
+switchForm(initialMode);

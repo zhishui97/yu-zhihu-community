@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-04 */
 /* ============================================================
    彧（yù）· 搜索页
    头部内联搜索栏 / 搜索历史与热门搜索
@@ -13,7 +14,7 @@ import {
   renderEmpty,
   renderError,
 } from '../components.js';
-import { storage, formatNumber, escapeHtml, escapeRegExp, debounce } from '../utils.js';
+import { storage, formatNumber, escapeHtml, escapeRegExp, debounce, getQueryParam } from '../utils.js';
 
 /* ---------- 页面骨架：返回 + 内联搜索栏 ---------- */
 const { main } = initPage({
@@ -26,7 +27,7 @@ const { main } = initPage({
         ${svgOf('search', 'fan-search-bar__icon')}
         <input type="search" id="searchInput" class="fan-search-bar__input"
           placeholder="搜索问题、话题、关键词" aria-label="搜索内容" autocomplete="off">
-        <button type="button" class="fan-search-bar__clear" id="searchClear" data-act="clear-input" hidden aria-label="清空输入">${svgOf('close')}</button>
+        <button type="button" class="fan-search-bar__clear" id="searchClear" data-act="clear-input" hidden aria-label="清空输入">${svgOf('close', 'fan-icon')}</button>
       </div>
       <button type="button" class="fan-search-go" id="searchGo" data-act="go">搜索</button>
     </div>`,
@@ -226,6 +227,15 @@ input.addEventListener('keydown', (e) => {
   }
 });
 
-/* ---------- 启动 ---------- */
-renderInitial();
-input.focus();
+/* ---------- 启动：支持首页搜索栏通过 ?q= 直达结果 ---------- */
+const initialKw = (getQueryParam('q') || '').trim();
+if (initialKw) {
+  input.value = initialKw;
+  clearBtn.hidden = false;
+  currentKw = initialKw;
+  saveHistory(initialKw);
+  performSearch(initialKw);
+} else {
+  renderInitial();
+  input.focus();
+}

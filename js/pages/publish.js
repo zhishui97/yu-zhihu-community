@@ -1,170 +1,176 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
-   彧（yù）· 发布页
-   提问 / 回答分段 / 分类单选 / 话题标签添加删除
-   AI 润色（Mock 规则改写 + 前后对比弹层）/ 字数统计
-   表单校验 / 发布成功动画 / 内容本地持久化
+   彧（yù）· 发布页（知乎暗色还原）
+   全屏编辑器 / 发布到圈子 / 图片·文字转图 / 工具栏 /
+   标记地点·发起投票·更多设置 / 底部三入口 / 草稿与 AI 润色
    ============================================================ */
 
 import { initPage, svgOf, showModal, showToast } from '../components.js';
 import { storage, escapeHtml } from '../utils.js';
 
 /* ---------- 页面骨架 ---------- */
-const { main } = initPage({ back: true, nav: false, title: '发布' });
+const { main, header } = initPage({
+  nav: false,
+  headerCustom: `
+    <div class="fan-pub-top">
+      <button type="button" class="fan-zh-icon-btn" data-act="close" aria-label="关闭">
+        ${svgOf('close')}
+      </button>
+      <button type="button" class="fan-pub-draft" data-act="draft">
+        ${svgOf('doc')}<span>草稿</span>
+      </button>
+    </div>`,
+});
+main.classList.add('fan-main--flush');
 
-const CATEGORIES = ['前端开发', '学习成长', '校园生活', '科技数码', '健康生活', '职场经验'];
-
-let pubType = 'question';
-let selectedCat = '';
-let topics = [];
+/* ---------- 内容 ---------- */
+const CIRCLES = ['发布到圈子', '前端开发圈子', '校园生活圈子', '知识分享圈子'];
+let circleIndex = 0;
+let hasMedia = false;
 
 main.innerHTML = `
-  <div class="fan-card fan-publish-card">
-    <div class="fan-segment" id="pubSegment" role="tablist" aria-label="发布类型">
-      <button type="button" class="fan-segment__item is-active" data-pub="question" role="tab" aria-selected="true">提问</button>
-      <button type="button" class="fan-segment__item" data-pub="answer" role="tab" aria-selected="false">回答</button>
-      <span class="fan-segment__thumb" aria-hidden="true"></span>
+  <div class="fan-pub-compose">
+    <button type="button" class="fan-pub-circle" data-act="circle">
+      ${svgOf('target')}<span data-circle-text>发布到圈子</span>${svgOf('chevronDown')}
+    </button>
+
+    <label class="fan-pub-label" for="pubTitle">标题</label>
+    <input id="pubTitle" class="fan-pub-title" type="text" maxlength="60"
+      placeholder="用 1 图分享你的鲜活生活..." autocomplete="off">
+    <textarea id="pubBody" class="fan-pub-body" maxlength="2000" aria-label="正文"></textarea>
+
+    <div class="fan-pub-media" id="pubMedia">
+      <button type="button" class="fan-pub-media__tile" data-act="add-media">
+        ${svgOf('plus')}<span>图片/视频</span>
+      </button>
+      <button type="button" class="fan-pub-media__tile fan-pub-media__tile--ai" data-act="text-image">
+        ${svgOf('image')}<span>文字转图</span>
+      </button>
     </div>
 
-    <div class="fan-field" id="titleField">
-      <label class="fan-field__label" for="pubTitle">问题标题</label>
-      <input type="text" id="pubTitle" class="fan-input" maxlength="50" placeholder="一句话描述你的问题（5-50 字）">
-      <div class="fan-field__counter" data-counter-for="pubTitle">0/50</div>
-    </div>
-    <div class="fan-field" id="qtitleField" hidden>
-      <label class="fan-field__label" for="pubQtitle">关联问题</label>
-      <input type="text" id="pubQtitle" class="fan-input" maxlength="50" placeholder="你要回答的问题标题（5-50 字）">
-      <div class="fan-field__counter" data-counter-for="pubQtitle">0/50</div>
-    </div>
-
-    <p class="fan-pub-title">选择分类<span class="fan-pub-title__meta">单选 · ${svgOf('info', 'fan-pub-meta-icon')}</span></p>
-    <div class="fan-pub-cats" id="pubCats" role="radiogroup" aria-label="选择分类">
-      ${CATEGORIES.map((c) => `
-        <button type="button" class="fan-pub-cat" data-cat="${c}" role="radio" aria-checked="false">${c}</button>`).join('')}
+    <div class="fan-pub-toolbar">
+      <button type="button" class="fan-pub-tool" data-act="voice" aria-label="语音">${svgOf('mic')}</button>
+      <button type="button" class="fan-pub-tool" data-act="add-media" aria-label="图片">${svgOf('image')}</button>
+      <button type="button" class="fan-pub-tool" data-act="hash" aria-label="话题">${svgOf('hash')}</button>
+      <button type="button" class="fan-pub-tool" data-act="emoji" aria-label="表情">${svgOf('smile')}</button>
+      <button type="button" class="fan-pub-tool" data-act="mention" aria-label="提及">${svgOf('at')}</button>
+      <button type="button" class="fan-pub-tool" data-act="more" aria-label="更多">${svgOf('more')}</button>
+      <span class="fan-pub-toolbar__divider" aria-hidden="true"></span>
+      <button type="button" class="fan-pub-tool fan-pub-tool--magic" data-act="polish" aria-label="AI 润色">${svgOf('magic')}</button>
     </div>
 
-    <p class="fan-pub-title" style="margin-top:18px">添加话题<span class="fan-pub-title__meta">回车添加 · 最多 3 个</span></p>
-    <div class="fan-pub-topics" id="pubTopics"></div>
-    <input type="text" id="pubTopicAdd" class="fan-pub-topic-add" placeholder="+ 输入话题，按回车添加" maxlength="12" aria-label="添加话题">
+    <div class="fan-pub-hr"></div>
 
-    <div class="fan-field" id="detailField" style="margin-top:18px">
-      <label class="fan-field__label" for="pubDetail">问题补充说明（选填）</label>
-      <textarea id="pubDetail" class="fan-textarea" rows="4" maxlength="500" placeholder="补充问题背景，让回答者更了解你的处境…"></textarea>
-      <div class="fan-field__counter" data-counter-for="pubDetail">0/500</div>
-    </div>
-    <div class="fan-field" id="contentField" hidden style="margin-top:18px">
-      <div class="fan-pub-title">
-        <span>回答内容</span>
-        <span class="fan-pub-title__meta">
-          <span data-counter-for="pubContent">0/1000</span>
-          <button type="button" class="fan-btn fan-btn--sm fan-btn--soft" data-act="polish">${svgOf('sparkle')}AI 润色</button>
-        </span>
+    <div class="fan-pub-rows">
+      <button type="button" class="fan-pub-row" data-act="location">
+        <span class="fan-pub-row__icon">${svgOf('location')}</span>
+        <span class="fan-pub-row__text" data-location-text>标记地点</span>
+        ${svgOf('chevronRight', 'fan-pub-row__arrow')}
+      </button>
+      <button type="button" class="fan-pub-row" data-act="poll">
+        <span class="fan-pub-row__icon">${svgOf('poll')}</span>
+        <span class="fan-pub-row__text">发起投票</span>
+        ${svgOf('chevronRight', 'fan-pub-row__arrow')}
+      </button>
+      <button type="button" class="fan-pub-row" data-act="settings" aria-expanded="false">
+        <span class="fan-pub-row__icon">${svgOf('chevronDown')}</span>
+        <span class="fan-pub-row__text">更多设置</span>
+      </button>
+      <div class="fan-pub-settings" id="pubSettings" hidden>
+        <label class="fan-pub-setting">
+          <span>允许评论</span>
+          <span class="fan-switch"><input type="checkbox" checked><span class="fan-switch__track"><span class="fan-switch__thumb"></span></span></span>
+        </label>
+        <label class="fan-pub-setting">
+          <span>公开可见</span>
+          <span class="fan-switch"><input type="checkbox" checked><span class="fan-switch__track"><span class="fan-switch__thumb"></span></span></span>
+        </label>
       </div>
-      <textarea id="pubContent" class="fan-textarea" rows="7" maxlength="1000" placeholder="认真分享你的经验与见解…"></textarea>
     </div>
   </div>
-  <button type="button" class="fan-btn fan-btn--primary fan-btn--block fan-btn--lg fan-publish-submit" id="pubSubmit" data-act="publish">发布提问</button>`;
 
-const segment = document.getElementById('pubSegment');
-const submitBtn = document.getElementById('pubSubmit');
+  <div class="fan-pub-actions">
+    <button type="button" class="fan-pub-action fan-pub-action--question" data-publish="question">
+      <span class="fan-pub-action__icon">${svgOf('question')}</span><span>提问题</span>
+    </button>
+    <button type="button" class="fan-pub-action fan-pub-action--answer" data-publish="answer">
+      <span class="fan-pub-action__icon">${svgOf('doc')}</span><span>写回答</span>
+    </button>
+    <button type="button" class="fan-pub-action fan-pub-action--article" data-publish="article">
+      <span class="fan-pub-action__icon">${svgOf('edit')}</span><span>发文章</span>
+    </button>
+  </div>`;
 
-/* ---------- 发布类型切换 ---------- */
-segment.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-pub]');
-  if (!btn || btn.dataset.pub === pubType) return;
-  pubType = btn.dataset.pub;
-  segment.classList.toggle('is-second', pubType === 'answer');
-  segment.querySelectorAll('[data-pub]').forEach((b) => {
-    const active = b === btn;
-    b.classList.toggle('is-active', active);
-    b.setAttribute('aria-selected', String(active));
-  });
-  const isQ = pubType === 'question';
-  document.getElementById('titleField').hidden = !isQ;
-  document.getElementById('detailField').hidden = !isQ;
-  document.getElementById('qtitleField').hidden = isQ;
-  document.getElementById('contentField').hidden = isQ;
-  submitBtn.textContent = isQ ? '发布提问' : '发布回答';
-});
+const titleEl = document.getElementById('pubTitle');
+const bodyEl = document.getElementById('pubBody');
+const circleTextEl = document.querySelector('[data-circle-text]');
+const locationTextEl = document.querySelector('[data-location-text]');
+const settingsEl = document.getElementById('pubSettings');
+const mediaEl = document.getElementById('pubMedia');
 
-/* ---------- 分类单选 ---------- */
-document.getElementById('pubCats').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-cat]');
-  if (!btn) return;
-  selectedCat = btn.dataset.cat === selectedCat ? '' : btn.dataset.cat;
-  document.querySelectorAll('[data-cat]').forEach((b) => {
-    const active = b.dataset.cat === selectedCat;
-    b.classList.toggle('is-active', active);
-    b.setAttribute('aria-checked', String(active));
-  });
-});
-
-/* ---------- 话题添加 / 删除 ---------- */
-const topicsEl = document.getElementById('pubTopics');
-const topicAddInput = document.getElementById('pubTopicAdd');
-
-function renderTopics() {
-  topicsEl.innerHTML = topics.map((t) => `
-    <span class="fan-pub-topic">${escapeHtml(t)}
-      <button type="button" class="fan-pub-topic__del" data-del-topic="${escapeHtml(t)}" aria-label="删除话题 ${escapeHtml(t)}">${svgOf('close')}</button>
-    </span>`).join('');
+/* ---------- 草稿恢复 ---------- */
+const draft = storage.get('fan_publish_draft', null);
+if (draft) {
+  titleEl.value = draft.title || '';
+  bodyEl.value = draft.body || '';
 }
 
-topicAddInput.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' && e.key !== ',') return;
-  e.preventDefault();
-  const val = topicAddInput.value.trim().replace(/^#/, '');
-  if (!val) return;
-  if (topics.length >= 3) {
-    showToast('最多添加 3 个话题', { type: 'error' });
+/* ---------- 顶栏：关闭 / 草稿 ---------- */
+header.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="close"]')) {
+    if (document.referrer && document.referrer.startsWith(location.origin)) history.back();
+    else location.href = 'index.html';
     return;
   }
-  if (topics.includes(val)) {
-    showToast('话题已存在', { type: 'info' });
+  if (e.target.closest('[data-act="draft"]')) {
+    storage.set('fan_publish_draft', { title: titleEl.value, body: bodyEl.value, time: new Date().toISOString() });
+    showToast('草稿已保存', { type: 'success' });
+  }
+});
+
+/* ---------- 发布到圈子（循环切换） ---------- */
+function syncCircle() {
+  circleTextEl.textContent = CIRCLES[circleIndex];
+}
+
+/* ---------- 媒体区 ---------- */
+function renderMedia() {
+  const addTile = `
+    <button type="button" class="fan-pub-media__tile" data-act="add-media">
+      ${svgOf('plus')}<span>图片/视频</span>
+    </button>`;
+  const aiTile = `
+    <button type="button" class="fan-pub-media__tile fan-pub-media__tile--ai" data-act="text-image">
+      ${svgOf('image')}<span>文字转图</span>
+    </button>`;
+  const preview = hasMedia
+    ? `<span class="fan-pub-media__preview">
+        <img src="images/illustrations/feed-1.svg" alt="已添加的图片">
+        <button type="button" class="fan-pub-media__remove" data-act="remove-media" aria-label="移除图片">${svgOf('close')}</button>
+      </span>`
+    : '';
+  mediaEl.innerHTML = preview + addTile + aiTile;
+}
+
+function toggleMedia() {
+  if (hasMedia) {
+    showToast('示例图片已添加，可点击右上角移除', { type: 'info' });
     return;
   }
-  topics.push(val);
-  topicAddInput.value = '';
-  renderTopics();
-});
-
-topicsEl.addEventListener('click', (e) => {
-  const del = e.target.closest('[data-del-topic]');
-  if (!del) return;
-  topics = topics.filter((t) => t !== del.dataset.delTopic);
-  renderTopics();
-});
-
-/* ---------- 字数统计 ---------- */
-document.querySelectorAll('[data-counter-for]').forEach((counter) => {
-  const targetId = counter.dataset.counterFor;
-  const input = document.getElementById(targetId);
-  if (!input) return;
-  const update = () => { counter.textContent = `${input.value.length}/${input.maxLength}`; };
-  input.addEventListener('input', update);
-  update();
-});
-
-/* ---------- 校验辅助 ---------- */
-function markInvalid(input, msg) {
-  const field = input.closest('.fan-field');
-  input.classList.add('fan-input--invalid', 'fan-textarea--invalid');
-  if (!field.querySelector('.fan-field__error')) {
-    const err = document.createElement('p');
-    err.className = 'fan-field__error';
-    err.textContent = msg;
-    field.appendChild(err);
-  }
+  hasMedia = true;
+  renderMedia();
+  showToast('已添加一张示例图片', { type: 'success' });
 }
-function clearInvalid(input) {
-  const field = input.closest('.fan-field');
-  input.classList.remove('fan-input--invalid', 'fan-textarea--invalid');
-  field.querySelector('.fan-field__error')?.remove();
-}
-document.querySelectorAll('.fan-input, .fan-textarea').forEach((input) => {
-  input.addEventListener('input', () => clearInvalid(input));
-});
 
-/* ---------- AI 润色（Mock 规则改写） ---------- */
+/* ---------- 工具栏 / 行 ---------- */
+function insertAtCursor(text) {
+  const start = bodyEl.selectionStart || bodyEl.value.length;
+  bodyEl.value = bodyEl.value.slice(0, start) + text + bodyEl.value.slice(bodyEl.selectionEnd || start);
+  bodyEl.focus();
+  bodyEl.setSelectionRange(start + text.length, start + text.length);
+}
+
+/* ---------- AI 润色 ---------- */
 const POLISH_RULES = [
   [/我觉得/g, '个人认为'],
   [/其实/g, '实际上'],
@@ -184,8 +190,7 @@ function polishText(text) {
 }
 
 async function openPolish() {
-  const contentInput = document.getElementById('pubContent');
-  const text = contentInput.value.trim();
+  const text = bodyEl.value.trim();
   if (text.length < 10) {
     showToast('先写点内容（至少 10 字）再润色', { type: 'error' });
     return;
@@ -208,8 +213,7 @@ async function openPolish() {
     cancelText: '保留原文',
   });
   if (ok) {
-    contentInput.value = polished;
-    contentInput.dispatchEvent(new Event('input'));
+    bodyEl.value = polished;
     showToast('已采用 AI 润色', { type: 'success' });
   } else {
     showToast('已保留原文', { type: 'info' });
@@ -217,7 +221,7 @@ async function openPolish() {
 }
 
 /* ---------- 发布成功动画 ---------- */
-function showSuccessModal(onClose) {
+function showSuccessModal(desc, onClose) {
   const root = document.getElementById('fan-modal-root');
   const overlay = document.createElement('div');
   overlay.className = 'fan-modal-overlay';
@@ -227,83 +231,152 @@ function showSuccessModal(onClose) {
         <div class="fan-success">
           <div class="fan-success__icon">${svgOf('check')}</div>
           <h3 class="fan-success__title">发布成功</h3>
-          <p class="fan-success__desc">感谢分享，内容已保存到本地</p>
+          <p class="fan-success__desc">${escapeHtml(desc)}</p>
         </div>
       </div>
     </div>`;
   root.appendChild(overlay);
-  window.setTimeout(() => {
+  requestAnimationFrame(() => overlay.classList.add('is-show'));
+  setTimeout(() => {
     overlay.classList.add('is-leaving');
-    window.setTimeout(() => {
+    setTimeout(() => {
       overlay.remove();
       if (onClose) onClose();
     }, 200);
-  }, 1400);
+  }, 1300);
 }
 
-/* ---------- 发布 ---------- */
-function publish() {
-  const isQ = pubType === 'question';
-  let ok = true;
-
-  if (!selectedCat) {
-    showToast('请先选择一个分类', { type: 'error' });
-    ok = false;
-  }
-  if (isQ) {
-    const titleInput = document.getElementById('pubTitle');
-    const title = titleInput.value.trim();
-    if (title.length < 5 || title.length > 50) {
-      markInvalid(titleInput, '问题标题需为 5-50 字');
-      ok = false;
+/* ---------- 发布校验 ---------- */
+function publish(kind) {
+  const title = titleEl.value.trim();
+  const body = bodyEl.value.trim();
+  if (kind === 'question') {
+    if (title.length < 5) {
+      showToast('问题标题需为 5-60 字', { type: 'error' });
+      titleEl.focus();
+      return;
     }
-    if (!ok) return;
     const item = {
       id: `q-${Date.now()}`,
       title,
-      category: selectedCat,
-      topics: [...topics],
+      body,
       answers: 0,
+      reads: 0,
       time: new Date().toISOString(),
+      author: storage.get('fan_profile', {}).name || '水亦未止',
     };
-    const list = storage.get('fan_my_questions', []);
-    storage.set('fan_my_questions', [item, ...list]);
-    showSuccessModal(() => { window.location.href = 'question.html?id=q1'; });
-  } else {
-    const qtitleInput = document.getElementById('pubQtitle');
-    const contentInput = document.getElementById('pubContent');
-    const qtitle = qtitleInput.value.trim();
-    const content = contentInput.value.trim();
-    if (qtitle.length < 5 || qtitle.length > 50) {
-      markInvalid(qtitleInput, '关联问题需为 5-50 字');
-      ok = false;
-    } else {
-      clearInvalid(qtitleInput);
+    storage.set('fan_my_questions', [item, ...storage.get('fan_my_questions', [])]);
+    storage.remove('fan_publish_draft');
+    showSuccessModal('问题已保存到本地，可在问题详情页查看', () => {
+      location.href = 'question.html?id=q1';
+    });
+    return;
+  }
+  if (kind === 'answer') {
+    if (title.length < 5) {
+      showToast('关联问题需为 5-60 字', { type: 'error' });
+      titleEl.focus();
+      return;
     }
-    if (content.length < 10) {
-      markInvalid(contentInput, '回答内容至少 10 字，认真一点嘛');
-      ok = false;
-    } else {
-      clearInvalid(contentInput);
+    if (body.length < 10) {
+      showToast('回答内容至少 10 字，认真一点嘛', { type: 'error' });
+      bodyEl.focus();
+      return;
     }
-    if (!ok) return;
-    const profile = storage.get('fan_profile', {});
-    const user = storage.get('fan_user', null);
     const item = {
       id: `a-${Date.now()}`,
-      author: profile.name || (user && user.name) || '樊博',
-      seed: profile.avatarSeed ?? 5,
-      text: content,
+      questionTitle: title,
+      text: body,
+      author: storage.get('fan_profile', {}).name || '水亦未止',
       time: new Date().toISOString(),
     };
-    const list = storage.get('fan_my_posts', []);
-    storage.set('fan_my_posts', [item, ...list]);
-    showSuccessModal(() => { window.location.href = 'answer.html'; });
+    storage.set('fan_my_posts', [item, ...storage.get('fan_my_posts', [])]);
+    storage.remove('fan_publish_draft');
+    showSuccessModal('回答已保存到本地', () => { location.href = 'answer.html'; });
+    return;
   }
+  if (title.length < 2) {
+    showToast('文章标题至少 2 个字', { type: 'error' });
+    titleEl.focus();
+    return;
+  }
+  if (body.length < 10) {
+    showToast('文章内容至少 10 字', { type: 'error' });
+    bodyEl.focus();
+    return;
+  }
+  const item = {
+    id: `art-${Date.now()}`,
+    title,
+    text: body,
+    author: storage.get('fan_profile', {}).name || '水亦未止',
+    time: new Date().toISOString(),
+  };
+  storage.set('fan_my_articles', [item, ...storage.get('fan_my_articles', [])]);
+  storage.remove('fan_publish_draft');
+  showSuccessModal('文章已保存到本地', () => { location.href = 'mine.html'; });
 }
 
-main.addEventListener('click', (e) => {
-  if (e.target.closest('[data-act="polish"]')) openPolish();
+/* ---------- 点击委托 ---------- */
+main.addEventListener('click', async (e) => {
+  const action = e.target.closest('[data-act]');
+  if (action) {
+    const act = action.dataset.act;
+    if (act === 'circle') {
+      circleIndex = (circleIndex + 1) % CIRCLES.length;
+      syncCircle();
+      showToast(`已选择：${CIRCLES[circleIndex]}`, { type: 'info' });
+    } else if (act === 'add-media') {
+      toggleMedia();
+    } else if (act === 'remove-media') {
+      hasMedia = false;
+      renderMedia();
+      showToast('已移除图片', { type: 'info' });
+    } else if (act === 'text-image') {
+      showModal({
+        title: '文字转图',
+        content: '<p style="font-size:13.5px;line-height:1.8;color:var(--fan-text-2)">把正文转换成一张分享卡片。演示版暂未接入真实生成服务，可以先在正文里写下想分享的句子。</p>',
+        showCancel: false,
+        confirmText: '知道了',
+      });
+    } else if (act === 'voice') {
+      showToast('语音输入即将上线', { type: 'info' });
+    } else if (act === 'hash') {
+      insertAtCursor('#');
+    } else if (act === 'emoji') {
+      insertAtCursor('😊');
+    } else if (act === 'mention') {
+      insertAtCursor('@');
+    } else if (act === 'more') {
+      showToast('更多编辑功能即将上线', { type: 'info' });
+    } else if (act === 'polish') {
+      openPolish();
+    } else if (act === 'location') {
+      locationTextEl.textContent = '标记地点 · 大连';
+      showToast('已添加地点：大连', { type: 'success' });
+    } else if (act === 'poll') {
+      showModal({
+        title: '发起投票',
+        content: `
+          <div class="fan-poll-form">
+            <input class="fan-input" placeholder="选项一" aria-label="选项一">
+            <input class="fan-input" placeholder="选项二" aria-label="选项二" style="margin-top:8px">
+          </div>`,
+        confirmText: '创建投票',
+      }).then((ok) => {
+        if (ok) showToast('投票已创建（演示）', { type: 'success' });
+      });
+    } else if (act === 'settings') {
+      const open = settingsEl.hidden;
+      settingsEl.hidden = !open;
+      action.setAttribute('aria-expanded', String(open));
+      action.querySelector('.fan-pub-row__icon').innerHTML = svgOf(open ? 'chevronUp' : 'chevronDown');
+    }
+    return;
+  }
+  const publishBtn = e.target.closest('[data-publish]');
+  if (publishBtn) publish(publishBtn.dataset.publish);
 });
 
-submitBtn.addEventListener('click', publish);
+/* ---------- 启动 ---------- */
+renderMedia();

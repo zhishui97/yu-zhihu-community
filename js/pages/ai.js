@@ -1,79 +1,110 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
-   彧（yù）· AI 直答页（24002120314 樊博）
-   猜你想问 / 对话气泡 / 正在检索动画 / 参考来源 /
-   回答操作（复制 · 赞同 · 重新生成 · 追问）/ 对话记录 localStorage 持久化
+   彧（yù）· 看山（知乎 AI 助手暗色还原）
+   狐狸欢迎态 / 猜你想问 / 对话气泡 / 参考来源 /
+   正在思考动画 / 新对话 / 对话持久化
    ============================================================ */
 
-import { fetchAI } from '../api.js';
+import { fetchAI, fetchAIChat } from '../api.js';
 import {
   initPage,
   svgOf,
+  mountDrawer,
   showToast,
   showModal,
   renderError,
 } from '../components.js';
-import { storage, escapeHtml, copyText } from '../utils.js';
+import { storage, escapeHtml, copyText, sleep } from '../utils.js';
 
-/* ---------- 页面骨架：默认头部 + 右侧「清空对话」 ---------- */
+/* ---------- 页面骨架 ---------- */
 const { main, header } = initPage({
   navActive: 'ai',
-  title: '直答',
-  headerRight: `<button type="button" class="fan-icon-btn" data-act="clear" aria-label="清空对话记录">${svgOf('trash')}</button>`,
+  headerCustom: `
+    <div class="fan-zh-bar fan-ai-bar">
+      <button type="button" class="fan-zh-icon-btn" data-act="menu" aria-label="打开菜单">
+        ${svgOf('menu')}
+      </button>
+      <button type="button" class="fan-ai-bar__title" data-act="about">
+        看山${svgOf('chevronRight')}
+      </button>
+      <div class="fan-zh-bar__actions">
+        <button type="button" class="fan-zh-icon-btn" data-act="history" aria-label="历史对话">
+          ${svgOf('bookOpen')}
+        </button>
+        <button type="button" class="fan-zh-icon-btn" data-act="new" aria-label="开始新对话">
+          ${svgOf('smilePlus')}
+        </button>
+      </div>
+    </div>`,
 });
+main.classList.add('fan-main--flush', 'fan-ai-main');
+header.classList.add('fan-header--plain');
 
+const toggleDrawer = mountDrawer();
+
+/* ---------- 页面结构 ---------- */
 main.innerHTML = `
-  <section class="fan-ai-welcome is-hidden" aria-label="直答欢迎区"></section>
-  <section class="fan-ai-list" aria-label="对话记录"></section>`;
-
-/* ---------- 底部提问栏（悬浮于底部导航之上） ---------- */
-const bar = document.createElement('div');
-bar.className = 'fan-ai-bar';
-bar.innerHTML = `
-  <div class="fan-ai-bar__inner">
-    <input type="text" class="fan-ai-bar__input" placeholder="向直答提问…" aria-label="向直答提问" maxlength="120" autocomplete="off">
-    <button type="button" class="fan-ai-bar__send" aria-label="发送问题" disabled>${svgOf('send', 'fan-icon')}</button>
+  <section class="fan-ai-welcome" id="aiWelcome" aria-label="看山欢迎区">
+    <img class="fan-ai-mascot" src="images/illustrations/fox.svg" alt="看山北极狐">
+    <div class="fan-ai-greeting" id="aiGreeting"></div>
+    <div class="fan-ai-suggests" id="aiSuggests"></div>
+  </section>
+  <section class="fan-ai-chat" id="aiChat" aria-live="polite"></section>
+  <div class="fan-ai-bottom">
+    <div class="fan-ai-quick" aria-label="快捷指令">
+      <button type="button" class="fan-ai-quick__chip" data-prompt="推荐一些今天值得看的内容">${svgOf('sailboat')}逛一逛</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="陪我聊聊天吧">${svgOf('comment')}聊一聊</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="给我讲一个短故事">${svgOf('book')}来篇故事</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="给我一些创作灵感">${svgOf('bulb')}创作灵感</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="今日热榜有哪些">${svgOf('fire')}看热榜</button>
+    </div>
+    <form class="fan-ai-inputbar" id="aiForm">
+      <input class="fan-ai-inputbar__input" id="aiInput" type="text"
+        placeholder="发消息或按住说话..." autocomplete="off" aria-label="给看山发消息" maxlength="120">
+      <button type="button" class="fan-ai-inputbar__mic" data-act="voice" aria-label="语音输入">
+        ${svgOf('mic', 'fan-icon')}
+      </button>
+    </form>
   </div>`;
-document.body.appendChild(bar);
-
-const welcomeEl = main.querySelector('.fan-ai-welcome');
-const listEl = main.querySelector('.fan-ai-list');
-const inputEl = bar.querySelector('.fan-ai-bar__input');
-const sendBtn = bar.querySelector('.fan-ai-bar__send');
 
 /* ---------- 状态 ---------- */
-let AI = null;                                  /* 接口数据（欢迎语 / 猜你想问 / 问答库） */
-let history = storage.get('fan_ai_chat', []);   /* 对话记录（localStorage 持久化） */
-let waiting = false;                            /* 是否正在生成回答 */
-let typingEl = null;                            /* 正在检索的占位节点 */
+const welcomeEl = document.getElementById('aiWelcome');
+const greetingEl = document.getElementById('aiGreeting');
+const suggestsEl = document.getElementById('aiSuggests');
+const chatEl = document.getElementById('aiChat');
+const formEl = document.getElementById('aiForm');
+const inputEl = document.getElementById('aiInput');
 
-/* ============================================================
-   一、渲染
-   ============================================================ */
+let AI = null;
+let history = storage.get('fan_ai_chat', []);
+let waiting = false;
+let typingEl = null;
 
-/* ---------- 欢迎区：渐变光球 + 猜你想问 ---------- */
+/* ---------- 欢迎区 ---------- */
 function renderWelcome() {
-  welcomeEl.innerHTML = `
-    <div class="fan-ai-orb">${svgOf('sparkle', 'fan-icon')}</div>
-    <h2 class="fan-ai-welcome__title">${escapeHtml(AI.greeting.title)}</h2>
-    <p class="fan-ai-welcome__sub">${escapeHtml(AI.greeting.sub)}</p>
-    <div class="fan-ai-suggests">
-      ${AI.suggests.map((s, i) => `
-        <button type="button" class="fan-ai-suggest" style="animation-delay:${i * 45}ms" data-act="suggest" data-index="${i}">
-          <span class="fan-ai-suggest__icon">${svgOf('sparkle', 'fan-icon')}</span>
-          <span class="fan-ai-suggest__tag">${escapeHtml(s.tag)}</span>
-          <span class="fan-ai-suggest__text">${escapeHtml(s.text)}</span>
-          ${svgOf('chevronRight', 'fan-icon')}
-        </button>`).join('')}
-    </div>
-    <p class="fan-ai-welcome__note">${escapeHtml(AI.greeting.note)}</p>`;
+  greetingEl.textContent = AI.greeting.title;
+  suggestsEl.innerHTML = AI.suggests.map((s) => `
+    <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${escapeHtml(s.text)}">
+      <span>${escapeHtml(s.text)}</span>${svgOf('arrowUpRight')}
+    </button>`).join('');
 }
 
-/* ---------- 参考来源（点击跳转问题详情） ---------- */
+/* ---------- LLM 返回的轻量 Markdown 只保留安全格式 ---------- */
+function formatText(text) {
+  let out = escapeHtml(text);
+  out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/^#{1,4}\s+/, '');
+  out = out.replace(/^[-*]\s+/, '• ');
+  return out;
+}
+
+/* ---------- 参考来源 ---------- */
 function refsHTML(refs = []) {
   if (!refs.length) return '';
   return `
     <div class="fan-ai-refs">
-      <p class="fan-ai-refs__title">${svgOf('search', 'fan-icon')}参考了 ${refs.length} 条社区回答</p>
+      <p class="fan-ai-refs__title">${svgOf('search')}参考了 ${refs.length} 条社区回答</p>
       ${refs.map((r, i) => `
         <div class="fan-ai-ref" data-goto="question.html" role="link" tabindex="0">
           <span class="fan-ai-ref__num">${i + 1}</span>
@@ -85,60 +116,50 @@ function refsHTML(refs = []) {
     </div>`;
 }
 
-/* ---------- 单条消息 ---------- */
+/* ---------- 消息渲染 ---------- */
 function msgHTML(msg, index) {
   if (msg.role === 'user') {
     return `<div class="fan-ai-msg fan-ai-msg--user">
-      <div class="fan-ai-bubble">${escapeHtml(msg.text)}</div>
+      <div class="fan-ai-msg__bubble">${escapeHtml(msg.text)}</div>
     </div>`;
   }
   return `
     <div class="fan-ai-msg fan-ai-msg--ai" data-index="${index}">
-      <span class="fan-ai-avatar">${svgOf('sparkle', 'fan-icon')}</span>
-      <div class="fan-ai-body">
-        <div class="fan-ai-name">直答<span class="fan-ai-badge">AI</span></div>
-        <div class="fan-ai-bubble">
-          ${msg.paras.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
-          ${refsHTML(msg.refs)}
-        </div>
-        <div class="fan-ai-acts">
-          <button type="button" class="fan-ai-act" data-act="copy">${svgOf('edit', 'fan-icon')}复制</button>
-          <button type="button" class="fan-ai-act${msg.liked ? ' is-liked' : ''}" data-act="agree" aria-pressed="${msg.liked}">${svgOf(msg.liked ? 'heartFill' : 'heart', 'fan-icon')}<span data-agree-count>${msg.likes}</span></button>
-          <button type="button" class="fan-ai-act" data-act="regen">${svgOf('refresh', 'fan-icon')}重新生成</button>
-          <button type="button" class="fan-ai-act" data-act="followup">${svgOf('comment', 'fan-icon')}追问</button>
-        </div>
-        <p class="fan-ai-disclaimer">内容由 AI 生成，仅供参考</p>
+      <p class="fan-ai-msg__name">看山</p>
+      <div class="fan-ai-msg__bubble">
+        ${msg.paras.map((p) => `<p>${formatText(p)}</p>`).join('')}
+        ${refsHTML(msg.refs)}
       </div>
+      <div class="fan-ai-msg__acts">
+        <button type="button" class="fan-ai-act" data-act="copy">${svgOf('edit')}复制</button>
+        <button type="button" class="fan-ai-act${msg.liked ? ' is-liked' : ''}" data-act="agree" aria-pressed="${msg.liked}">${svgOf(msg.liked ? 'heartFill' : 'heart')}<span data-agree-count>${msg.likes}</span></button>
+        <button type="button" class="fan-ai-act" data-act="regen">${svgOf('refresh')}重新生成</button>
+      </div>
+      <p class="fan-ai-disclaimer">内容由 AI 生成，仅供参考</p>
     </div>`;
 }
 
-/** 全量渲染（首次进入 / 清空 / 重新生成后） */
-function renderList() {
-  listEl.innerHTML = history.map((m, i) => msgHTML(m, i)).join('');
+function renderChat() {
+  chatEl.innerHTML = history.map((m, i) => msgHTML(m, i)).join('');
   welcomeEl.classList.toggle('is-hidden', history.length > 0);
 }
 
-/** 追加单条（避免整列表重播入场动画） */
 function appendMsg(msg, index) {
-  listEl.insertAdjacentHTML('beforeend', msgHTML(msg, index));
+  chatEl.insertAdjacentHTML('beforeend', msgHTML(msg, index));
   welcomeEl.classList.add('is-hidden');
 }
 
-/* ---------- 正在检索动画 ---------- */
 function showTyping() {
   hideTyping();
   typingEl = document.createElement('div');
-  typingEl.className = 'fan-ai-msg fan-ai-msg--ai';
+  typingEl.className = 'fan-ai-msg fan-ai-msg--ai fan-ai-typing';
   typingEl.innerHTML = `
-    <span class="fan-ai-avatar">${svgOf('sparkle', 'fan-icon')}</span>
-    <div class="fan-ai-body">
-      <div class="fan-ai-name">直答<span class="fan-ai-badge">AI</span></div>
-      <div class="fan-ai-bubble">
-        <p class="fan-ai-typing__text">正在检索社区回答…</p>
-        <div class="fan-ai-dots"><span></span><span></span><span></span></div>
-      </div>
+    <p class="fan-ai-msg__name">看山</p>
+    <div class="fan-ai-msg__bubble">
+      <span class="fan-ai-typing__text">正在检索社区回答</span>
+      <span class="fan-ai-dots"><i></i><i></i><i></i></span>
     </div>`;
-  listEl.appendChild(typingEl);
+  chatEl.appendChild(typingEl);
   scrollToEnd();
 }
 
@@ -153,18 +174,13 @@ function scrollToEnd(smooth = true) {
   window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
 }
 
-/* ============================================================
-   二、问答匹配（本地规则：关键词命中数最高者胜出）
-   ============================================================ */
+/* ---------- 本地问答匹配 ---------- */
 function matchAnswer(question) {
   const q = question.toLowerCase();
   let best = null;
   let bestScore = 0;
   AI.qa.forEach((item) => {
-    const score = item.keywords.reduce(
-      (n, k) => n + (q.includes(String(k).toLowerCase()) ? 1 : 0),
-      0,
-    );
+    const score = item.keywords.reduce((n, k) => n + (q.includes(String(k).toLowerCase()) ? 1 : 0), 0);
     if (score > bestScore) {
       bestScore = score;
       best = item;
@@ -175,41 +191,60 @@ function matchAnswer(question) {
 }
 
 function save() {
-  if (history.length > 40) history = history.slice(-40);   /* 只保留最近 40 条 */
+  if (history.length > 40) history = history.slice(-40);
   storage.set('fan_ai_chat', history);
 }
 
-/* ============================================================
-   三、发送 / 重新生成
-   ============================================================ */
-function send(text) {
+/* ---------- 优先真实 LLM，失败回退本地规则 ---------- */
+let fallbackNotified = false;
+
+async function requestAnswer(question) {
+  const started = Date.now();
+  try {
+    const result = await fetchAIChat(question);
+    const paras = String(result.answer || '')
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (!paras.length) throw new Error('LLM 返回为空');
+    return { paras, refs: [], source: 'llm' };
+  } catch (err) {
+    const local = matchAnswer(question);
+    const remain = Math.max(0, 550 - (Date.now() - started));
+    if (remain) await sleep(remain);
+    if (!fallbackNotified) {
+      fallbackNotified = true;
+      showToast('LLM 暂不可用，本次使用本地检索回答', { type: 'info' });
+    }
+    return { ...local, source: 'local' };
+  }
+}
+
+/* ---------- 发送 / 重新生成 ---------- */
+async function send(text) {
   const question = String(text || '').trim();
   if (!question || waiting) return;
   if (!AI) {
-    showToast('直答数据未就绪，请刷新页面重试', { type: 'error' });
+    showToast('看山数据未就绪，请刷新页面重试', { type: 'error' });
     return;
   }
   history.push({ role: 'user', text: question });
   appendMsg(history[history.length - 1], history.length - 1);
   inputEl.value = '';
-  syncSend();
   scrollToEnd();
 
-  const { paras, refs } = matchAnswer(question);
   waiting = true;
   showTyping();
-  setTimeout(() => {
-    hideTyping();
-    history.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
-    save();
-    appendMsg(history[history.length - 1], history.length - 1);
-    scrollToEnd();
-    waiting = false;
-    syncSend();
-  }, 900 + Math.random() * 600);
+  const { paras, refs } = await requestAnswer(question);
+  hideTyping();
+  history.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
+  save();
+  appendMsg(history[history.length - 1], history.length - 1);
+  scrollToEnd();
+  waiting = false;
 }
 
-function regenerate(index) {
+async function regenerate(index) {
   if (waiting) return;
   let question = '';
   for (let i = index - 1; i >= 0; i--) {
@@ -220,32 +255,29 @@ function regenerate(index) {
   }
   if (!question) return;
   history.splice(index, 1);
-  renderList();
-  const { paras, refs } = matchAnswer(question);
+  renderChat();
   waiting = true;
   showTyping();
-  setTimeout(() => {
-    hideTyping();
-    history.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
-    save();
-    renderList();
-    scrollToEnd();
-    waiting = false;
-    syncSend();
-    showToast('已重新生成回答', { type: 'success' });
-  }, 800 + Math.random() * 500);
+  const { paras, refs } = await requestAnswer(question);
+  hideTyping();
+  history.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
+  save();
+  renderChat();
+  scrollToEnd();
+  waiting = false;
+  showToast('已重新生成回答', { type: 'success' });
 }
 
-/* ============================================================
-   四、事件绑定
-   ============================================================ */
-
-/* 猜你想问 / 回答操作栏 */
+/* ---------- 事件：欢迎区 & 对话操作 ---------- */
 main.addEventListener('click', (e) => {
-  const suggestBtn = e.target.closest('[data-act="suggest"]');
-  if (suggestBtn) {
-    const item = AI && AI.suggests[Number(suggestBtn.dataset.index)];
-    if (item) send(item.text);
+  const suggest = e.target.closest('[data-act="suggest"]');
+  if (suggest) {
+    send(suggest.dataset.text);
+    return;
+  }
+  const quick = e.target.closest('[data-prompt]');
+  if (quick) {
+    send(quick.dataset.prompt);
     return;
   }
   const actBtn = e.target.closest('.fan-ai-act');
@@ -254,7 +286,6 @@ main.addEventListener('click', (e) => {
   const msg = history[Number(msgEl.dataset.index)];
   if (!msg) return;
   const act = actBtn.dataset.act;
-
   if (act === 'copy') {
     copyText(msg.paras.join('\n')).then(() => showToast('回答已复制到剪贴板', { type: 'success' }));
   } else if (act === 'agree') {
@@ -262,61 +293,85 @@ main.addEventListener('click', (e) => {
     msg.likes += msg.liked ? 1 : -1;
     actBtn.classList.toggle('is-liked', msg.liked);
     actBtn.setAttribute('aria-pressed', String(msg.liked));
-    actBtn.innerHTML = `${svgOf(msg.liked ? 'heartFill' : 'heart', 'fan-icon')}<span data-agree-count>${msg.likes}</span>`;
+    actBtn.innerHTML = `${svgOf(msg.liked ? 'heartFill' : 'heart')}<span data-agree-count>${msg.likes}</span>`;
     save();
-    showToast(msg.liked ? '感谢你的赞同' : '已取消赞同', { type: msg.liked ? 'success' : 'info' });
   } else if (act === 'regen') {
     regenerate(Number(msgEl.dataset.index));
-  } else if (act === 'followup') {
-    inputEl.focus();
-    showToast('继续输入你的追问，直答会记得上文', { type: 'info' });
   }
 });
 
-/* 底部提问栏 */
-function syncSend() {
-  sendBtn.disabled = !inputEl.value.trim() || waiting;
-}
-inputEl.addEventListener('input', syncSend);
-inputEl.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || e.isComposing) return;
+/* ---------- 输入 ---------- */
+formEl.addEventListener('submit', (e) => {
   e.preventDefault();
-  send(inputEl.value);
-});
-sendBtn.addEventListener('click', () => {
   send(inputEl.value);
   inputEl.focus();
 });
-
-/* 头部「清空对话」 */
-header.addEventListener('click', async (e) => {
-  if (!e.target.closest('[data-act="clear"]')) return;
-  if (!history.length) {
-    showToast('当前还没有对话记录', { type: 'info' });
-    return;
+inputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    send(inputEl.value);
   }
-  const ok = await showModal({
-    title: '清空对话记录',
-    content: '<p>清空后，保存在本机的全部直答对话将被删除，且无法恢复。</p>',
-    confirmText: '清空',
-    danger: true,
-  });
-  if (!ok) return;
-  history = [];
-  storage.set('fan_ai_chat', []);
-  renderList();
-  showToast('已清空对话记录', { type: 'success' });
+});
+document.querySelector('.fan-ai-inputbar__mic').addEventListener('click', () => {
+  showToast('语音输入即将上线，先打字和我聊聊吧', { type: 'info' });
 });
 
-/* ============================================================
-   五、启动
-   ============================================================ */
+/* ---------- 顶栏 ---------- */
+header.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-act="menu"]')) {
+    toggleDrawer(true);
+    return;
+  }
+  if (e.target.closest('[data-act="about"]')) {
+    await showModal({
+      title: '看山',
+      content: `<div class="fan-ai-about"><p>看山是彧里的 AI 助手，喜欢听你脑子里冒出来的新念头。</p><p>它会先检索社区里的回答，再给出有参考来源的回复。回答由本地规则生成，仅供学习参考。</p></div>`,
+      showCancel: false,
+      confirmText: '知道了',
+    });
+    return;
+  }
+  if (e.target.closest('[data-act="history"]')) {
+    showToast('暂时没有更多历史对话', { type: 'info' });
+    return;
+  }
+  if (e.target.closest('[data-act="new"]')) {
+    if (!history.length) {
+      showToast('当前已经是新对话', { type: 'info' });
+      return;
+    }
+    const ok = await showModal({
+      title: '开始新对话',
+      content: '<p>当前对话记录将被清空，确定开始新对话吗？</p>',
+      confirmText: '开始新对话',
+      cancelText: '继续当前对话',
+    });
+    if (!ok) return;
+    history = [];
+    storage.set('fan_ai_chat', []);
+    renderChat();
+    renderingWelcomeFallback();
+    showToast('已开始新对话', { type: 'success' });
+  }
+});
+
+function renderingWelcomeFallback() {
+  if (AI) {
+    greetingEl.textContent = AI.greeting.title;
+    suggestsEl.innerHTML = AI.suggests.map((s) => `
+      <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${escapeHtml(s.text)}">
+        <span>${escapeHtml(s.text)}</span>${svgOf('arrowUpRight')}
+      </button>`).join('');
+  }
+}
+
+/* ---------- 启动 ---------- */
 async function init() {
-  renderList();                       /* 先还原上次的对话（若有） */
+  renderChat();
   try {
     AI = await fetchAI();
   } catch (err) {
-    listEl.appendChild(renderError('直答数据加载失败', init));
+    chatEl.appendChild(renderError('看山数据加载失败', init));
     return;
   }
   renderWelcome();

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560"><defs>
+<linearGradient id="bg17" x1="0" y1="0" x2="0.75" y2="1">
+<stop offset="0" stop-color="#14241a"/><stop offset="1" stop-color="#050a06"/>
+</linearGradient>
+<radialGradient id="glow17" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#a8e0a0" stop-opacity=".7"/><stop offset="1" stop-color="#a8e0a0" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="vign17" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>
+<stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/>
+</linearGradient>
+</defs><rect width="400" height="560" fill="url(#bg17)"/><g fill="#ffffff" opacity=".5"><circle cx="36" cy="64" r="1.4"/><circle cx="92" cy="118" r="1"/><circle cx="330" cy="80" r="1.3"/><circle cx="360" cy="200" r="1"/><circle cx="60" cy="300" r="1.2"/><circle cx="340" cy="330" r="1.4"/><circle cx="150" cy="40" r="1"/><circle cx="260" cy="52" r="1.2"/></g><path d="M180 0l-40 560h70L230 0z" fill="#a8e0a0" opacity=".08"/><path d="M300 0l-30 560h40L340 0z" fill="#a8e0a0" opacity=".06"/><rect x="60" y="230" width="44" height="330" fill="#060b07" opacity=".8"/><path d="M26 260L82.0 160L138 260z" fill="#0a120c" opacity=".9"/><path d="M40 330L82.0 230L124 330z" fill="#0a120c" opacity=".85"/><rect x="140" y="160" width="56" height="400" fill="#060b07" opacity=".8"/><path d="M106 190L168.0 90L230 190z" fill="#0a120c" opacity=".9"/><path d="M120 260L168.0 160L216 260z" fill="#0a120c" opacity=".85"/><rect x="240" y="260" width="38" height="300" fill="#060b07" opacity=".8"/><path d="M206 290L259.0 190L312 290z" fill="#0a120c" opacity=".9"/><path d="M220 360L259.0 260L298 360z" fill="#0a120c" opacity=".85"/><rect x="320" y="180" width="54" height="380" fill="#060b07" opacity=".8"/><path d="M286 210L347.0 110L408 210z" fill="#0a120c" opacity=".9"/><path d="M300 280L347.0 180L394 280z" fill="#0a120c" opacity=".85"/><circle cx="90" cy="220" r="3" fill="#a8e0a0" opacity=".65"/><circle cx="130" cy="280" r="3" fill="#a8e0a0" opacity=".65"/><circle cx="300" cy="230" r="3" fill="#a8e0a0" opacity=".65"/><circle cx="340" cy="330" r="3" fill="#a8e0a0" opacity=".65"/><circle cx="70" cy="390" r="3" fill="#a8e0a0" opacity=".65"/><rect width="400" height="560" fill="url(#vign17)"/></svg>

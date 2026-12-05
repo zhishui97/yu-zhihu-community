@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560"><defs>
+<linearGradient id="bg15" x1="0" y1="0" x2="0.75" y2="1">
+<stop offset="0" stop-color="#141a26"/><stop offset="1" stop-color="#06080c"/>
+</linearGradient>
+<radialGradient id="glow15" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#88b7ff" stop-opacity=".7"/><stop offset="1" stop-color="#88b7ff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="vign15" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>
+<stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/>
+</linearGradient>
+</defs><rect width="400" height="560" fill="url(#bg15)"/><g fill="#ffffff" opacity=".5"><circle cx="36" cy="64" r="1.4"/><circle cx="92" cy="118" r="1"/><circle cx="330" cy="80" r="1.3"/><circle cx="360" cy="200" r="1"/><circle cx="60" cy="300" r="1.2"/><circle cx="340" cy="330" r="1.4"/><circle cx="150" cy="40" r="1"/><circle cx="260" cy="52" r="1.2"/></g><circle cx="210" cy="240" r="150" fill="url(#glow15)" opacity=".45"/><circle cx="210" cy="240" r="110" fill="none" stroke="#88b7ff" stroke-width="2" opacity=".5"/><circle cx="210" cy="240" r="72" fill="#88b7ff" opacity=".14"/><ellipse cx="210" cy="240" rx="150" ry="58" fill="none" stroke="#88b7ff" stroke-width="1.4" opacity=".28" transform="rotate(0 210 240)"/><ellipse cx="210" cy="240" rx="150" ry="58" fill="none" stroke="#88b7ff" stroke-width="1.4" opacity=".28" transform="rotate(40 210 240)"/><ellipse cx="210" cy="240" rx="150" ry="58" fill="none" stroke="#88b7ff" stroke-width="1.4" opacity=".28" transform="rotate(80 210 240)"/><ellipse cx="210" cy="240" rx="150" ry="58" fill="none" stroke="#88b7ff" stroke-width="1.4" opacity=".28" transform="rotate(120 210 240)"/><path d="M60 460c60-50 120-50 180-20s100 24 100 24" stroke="#88b7ff" stroke-width="2" fill="none" opacity=".4"/><rect width="400" height="560" fill="url(#vign15)"/></svg>

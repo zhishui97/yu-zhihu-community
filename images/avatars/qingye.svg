@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="青夜">
+  <defs>
+    <clipPath id="qyClip"><circle cx="48" cy="48" r="48"/></clipPath>
+    <linearGradient id="qyBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b3742"/>
+      <stop offset="1" stop-color="#1b1a20"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#qyClip)">
+    <rect width="96" height="96" fill="url(#qyBg)"/>
+    <!-- witch hat -->
+    <path d="M48 8 33 36h30z" fill="#1b1a20"/>
+    <path d="M30 36h36l6 7H24z" fill="#25232a"/>
+    <path d="M34 33h28l2 5H32z" fill="#d8789a" opacity=".85"/>
+    <!-- ears -->
+    <path d="M24 43 28 25l16 14z" fill="#f3efe7"/>
+    <path d="M72 43 68 25 52 39z" fill="#f3efe7"/>
+    <path d="M30 39 33 31l8 8z" fill="#e8a8bc"/>
+    <path d="M66 39 63 31l-8 8z" fill="#e8a8bc"/>
+    <!-- head -->
+    <path d="M24 52c0-11 10-19 24-19s24 8 24 19v8c0 12-10 20-24 20s-24-8-24-20z" fill="#f6f2ea"/>
+    <path d="M28 45c6-8 13-12 20-12s14 4 20 12" fill="#fffdf8" opacity=".8"/>
+    <!-- eyes -->
+    <ellipse cx="38" cy="54" rx="4" ry="5" fill="#3f5a46"/>
+    <ellipse cx="58" cy="54" rx="4" ry="5" fill="#3f5a46"/>
+    <circle cx="38" cy="53" r="1.4" fill="#161616"/>
+    <circle cx="58" cy="53" r="1.4" fill="#161616"/>
+    <path d="M33 46c3-2 7-2 10 0M53 46c3-2 7-2 10 0" stroke="#4a4640" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <!-- nose and mouth -->
+    <path d="M46 63h4l-2 3z" fill="#e08aa4"/>
+    <path d="M48 66v3M48 69c-2 2-5 2-7 0M48 69c2 2 5 2 7 0" stroke="#a89488" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M26 58h10M26 63l10-2M70 58H60M70 63l-10-2" stroke="#cfc7ba" stroke-width="1.1" opacity=".8"/>
+    <!-- collar -->
+    <path d="M30 78c5-4 12-6 18-6s13 2 18 6l-4 7c-4-3-9-4-14-4s-10 1-14 4z" fill="#3b5e4d"/>
+    <circle cx="48" cy="83" r="3" fill="#e0c27a"/>
+  </g>
+</svg>

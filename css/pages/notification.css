@@ -1,138 +1,222 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
-   彧（yù）· 消息通知页样式
-   类型筛选 Tabs / 通知卡片 / 未读高亮 / 全部已读
+   彧（yù）· 消息页样式（知乎暗色还原）
+   分类入口 / 富图标消息行 / 日期与红色角标
    ============================================================ */
 
-/* ---------- 全部已读工具行 ---------- */
-.fan-notice-tool {
+.fan-msg-bar {
+  background: var(--fan-bg);
+}
+
+/* ---------- 四个分类入口 ---------- */
+.fan-msg-cats {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 10px;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 20px 6px 24px;
 }
-.fan-notice-tool__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--fan-text-3);
-  transition: color var(--fan-dur) var(--fan-ease);
-}
-.fan-notice-tool__btn:active {
-  color: var(--fan-primary);
-}
-.fan-notice-tool__btn .fan-icon {
-  width: 13px;
-  height: 13px;
-}
-
-/* ---------- 类型筛选 Tabs ---------- */
-.fan-notice-tabs {
-  margin-bottom: 12px;
-  padding: 0 8px;
-  background: var(--fan-surface);
-  border: 1px solid var(--fan-border);
-  border-radius: var(--fan-radius-md);
-}
-.fan-notice-tabs .fan-tabs__item {
-  padding: 9px 0;
-  font-size: 13px;
-}
-
-/* ---------- 通知卡片 ---------- */
-.fan-notice-list {
+.fan-msg-cat {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 0 2px;
+  color: #f2f3f5;
 }
-.fan-notice {
-  position: relative;
+.fan-msg-cat__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: transform var(--fan-dur) var(--fan-spring), color var(--fan-dur) var(--fan-ease);
+}
+.fan-msg-cat__icon .fan-icon {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.7;
+}
+.fan-msg-cat__label {
+  font-size: 15.5px;
+  line-height: 1.2;
+  color: #f2f3f5;
+  white-space: nowrap;
+}
+.fan-msg-cat.is-active .fan-msg-cat__icon {
+  color: #558eff;
+  transform: translateY(-2px);
+}
+.fan-msg-cat:active .fan-msg-cat__icon {
+  transform: scale(0.92);
+}
+
+/* ---------- 列表之间的黑色分组带 ---------- */
+.fan-msg-gap {
+  height: 12px;
+  background: #101114;
+}
+.fan-msg-gap--thin {
+  height: 12px;
+}
+.fan-msg-list {
+  padding-bottom: 20px;
+}
+
+/* ---------- 单条消息 ---------- */
+.fan-msg-item {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
   padding: 14px 16px;
+  background: var(--fan-bg);
+  border-bottom: 1px solid var(--fan-hairline);
   cursor: pointer;
-  animation: fan-rise 0.4s var(--fan-ease) both;
   transition: background-color var(--fan-dur) var(--fan-ease);
 }
-.fan-notice.is-unread {
-  background: linear-gradient(90deg, var(--fan-primary-soft), transparent 72%);
+.fan-msg-item:active {
+  background: #202127;
 }
-.fan-notice.is-unread::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 3px;
-  background: var(--fan-gradient);
-  border-radius: 3px 0 0 3px;
-}
-.fan-notice__avatar {
+.fan-msg-item__icon {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+  border-radius: 50%;
 }
-.fan-notice__body {
+.fan-msg-item__icon .fan-icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+.fan-msg-item__icon--blue {
+  background: #3b6cff;
+}
+.fan-msg-item__icon--orange {
+  background: #c9772f;
+}
+.fan-msg-item__icon--purple {
+  background: #8b6cd9;
+}
+.fan-msg-item__icon--gold {
+  background: #c9a05a;
+}
+.fan-msg-item__icon--teal {
+  background: #3b8c7a;
+}
+.fan-msg-item__icon--scroll {
+  color: #3f6fb5;
+  background: #f1efe9;
+}
+.fan-msg-item__body {
   flex: 1;
   min-width: 0;
 }
-.fan-notice__text {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--fan-text-2);
+.fan-msg-item__titleline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
 }
-.fan-notice__text b {
-  color: var(--fan-text);
-}
-.fan-notice__target {
-  display: -webkit-box;
+.fan-msg-item__title {
   overflow: hidden;
+  font-size: 18px;
   font-weight: 500;
-  color: var(--fan-text);
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.3;
+  color: #f5f6f8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.fan-notice__meta {
+.fan-msg-item__muted {
+  display: inline-flex;
+  flex: none;
+  color: #8a8d96;
+}
+.fan-msg-item__muted .fan-icon {
+  width: 14px;
+  height: 14px;
+}
+.fan-msg-item__sub {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
-  font-size: 11.5px;
-  color: var(--fan-text-3);
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #9296a1;
 }
-.fan-notice__type {
+.fan-msg-item__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-msg-avatars {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 3px;
-  padding: 1px 7px;
-  font-size: 10.5px;
+}
+.fan-msg-avatars__item {
+  width: 20px;
+  height: 20px;
+  margin-left: -6px;
+  border: 1px solid var(--fan-bg);
+  border-radius: 50%;
+}
+.fan-msg-avatars__item:first-child {
+  margin-left: 0;
+}
+.fan-msg-item__meta {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  align-self: stretch;
+  gap: 8px;
+  padding: 2px 0;
+}
+.fan-msg-item__meta--spread {
+  justify-content: space-between;
+}
+.fan-msg-item__date {
+  font-size: 14px;
+  line-height: 1;
+  color: #8a8d96;
+  white-space: nowrap;
+}
+.fan-msg-item__badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #ffffff;
+  text-align: center;
+  background: #e05b57;
   border-radius: var(--fan-radius-full);
+  white-space: nowrap;
 }
-.fan-notice__type .fan-icon {
-  width: 10px;
-  height: 10px;
-}
-.fan-notice__type--like {
-  color: #f05b8f;
-  background: rgba(240, 91, 143, 0.1);
-}
-.fan-notice__type--comment {
-  color: var(--fan-primary);
-  background: var(--fan-primary-soft);
-}
-.fan-notice__type--follow {
-  color: #3ec9a7;
-  background: rgba(62, 201, 167, 0.12);
-}
-.fan-notice__type--system {
-  color: #8a5cf6;
-  background: rgba(138, 92, 246, 0.12);
-}
-.fan-notice__dot {
-  position: absolute;
-  top: 14px;
-  right: 14px;
+.fan-msg-item__dot {
   width: 8px;
   height: 8px;
-  background: var(--fan-danger);
+  margin-right: 5px;
+  background: #e05b57;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(255, 93, 115, 0.18);
+}
+
+/* ---------- 骨架屏 ---------- */
+.fan-msg-skeleton {
+  padding-top: 12px;
+}
+.fan-msg-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.fan-msg-skeleton__row > div {
+  flex: 1;
 }

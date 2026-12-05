@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
    彧（yù）· 工具函数集合
    防抖节流 / 格式化 / localStorage 封装 / 主题管理 / 剪贴板等
@@ -112,22 +113,17 @@ export const storage = {
 
 const THEME_KEY = 'fan_theme';
 
-/** 获取当前主题：优先用户手动选择，其次跟随系统 prefers-color-scheme */
+/** 获取当前主题：知乎式还原固定为暗色 */
 export function getTheme() {
-  const saved = storage.get(THEME_KEY, null);
-  if (saved === 'dark' || saved === 'light') return saved;
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+  return 'dark';
 }
 
-/** 应用主题：切换 CSS 变量 + localStorage 持久化 + 同步浏览器地址栏颜色 */
-export function applyTheme(theme) {
-  const t = theme === 'dark' ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', t);
-  storage.set(THEME_KEY, t);
+/** 应用主题：固定暗色，保留函数签名以兼容旧页面设置项 */
+export function applyTheme() {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  storage.set(THEME_KEY, 'dark');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'dark' ? '#0f1116' : '#f4f5f8');
+  if (meta) meta.setAttribute('content', '#1a1b1f');
 }
 
 /** 读取 URL 查询参数 */

@@ -1,68 +1,74 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
-   彧（yù）· 首页
-   搜索入口 / 推荐流卡片 / 点赞动画 / 下拉刷新 / 骨架屏
+   彧（yù）· 首页（知乎暗色还原）
+   搜索栏 / 频道 Tab / 推荐流 / 赞同·收藏·评论 / 下拉刷新 / 无限滚动
    ============================================================ */
 
-import { fetchFeed } from '../api.js';
+import { fetchFeed, fetchChannels } from '../api.js';
 import {
   initPage,
   svgOf,
   fanAvatar,
-  bindLike,
-  bindShare,
+  mountDrawer,
   showToast,
+  renderEmpty,
   renderError,
   renderLoading,
   renderListEnd,
 } from '../components.js';
-import { storage, formatNumber, escapeHtml, getTheme, sleep } from '../utils.js';
+import { storage, formatNumber, escapeHtml, sleep, getQueryParam } from '../utils.js';
 
-/* ---------- 页面骨架：自定义头部（品牌 + 搜索 + 主题切换） ---------- */
-const { main } = initPage({
+/* ---------- 页面骨架：搜索栏 + 抽屉 ---------- */
+const { main, header } = initPage({
   navActive: 'index',
   headerCustom: `
-    <div class="fan-header__inner">
-      <a class="fan-brand" href="index.html" aria-label="彧 首页">
-        <img class="fan-brand__logo" src="images/icons/logo.svg" alt="" width="30" height="30">
-        <span class="fan-brand__name">彧</span>
-      </a>
-      <button type="button" class="fan-search-entry" data-goto="search.html" aria-label="搜索内容，前往搜索页">
-        ${svgOf('search', 'fan-search-entry__icon')}
-        <span>搜索感兴趣的内容…</span>
+    <div class="fan-home-bar">
+      <button type="button" class="fan-zh-icon-btn" data-act="menu" aria-label="打开菜单">
+        ${svgOf('menu')}
       </button>
-      <button type="button" class="fan-icon-btn" data-goto="explore.html" aria-label="前往发现页">
-        ${svgOf('compass')}
-      </button>
-      <button type="button" class="fan-icon-btn" data-toggle-theme aria-label="切换夜间模式">
-        ${svgOf(getTheme() === 'dark' ? 'sun' : 'moon')}
-      </button>
+      <form class="fan-home-search" id="homeSearch" role="search">
+        <input class="fan-home-search__input" id="homeSearchInput" type="search"
+          value="不要跟豆包说私密的话题" placeholder="搜索感兴趣的内容" autocomplete="off" aria-label="搜索内容">
+        <button type="submit" class="fan-home-search__btn">搜索</button>
+      </form>
     </div>`,
 });
+main.classList.add('fan-main--flush');
 
-/* ---------- 骨架屏卡片 ---------- */
-const SKELETON_CARD = `
-  <article class="fan-card fan-feed-card fan-feed-skeleton" aria-hidden="true">
-    <div class="fan-skeleton" style="width:72%;height:18px"></div>
-    <div class="fan-skeleton" style="width:100%;height:13px;margin-top:12px"></div>
-    <div class="fan-skeleton" style="width:92%;height:13px;margin-top:8px"></div>
-    <div class="fan-skeleton" style="width:55%;height:13px;margin-top:8px"></div>
-    <div class="fan-feed-card__foot" style="margin-top:16px">
-      <div class="fan-skeleton fan-skeleton--circle" style="width:28px;height:28px"></div>
-      <div class="fan-skeleton" style="width:90px;height:12px"></div>
-      <div class="fan-skeleton" style="width:110px;height:12px;margin-left:auto"></div>
-    </div>
-  </article>`;
+/* ---------- 侧边抽屉 ---------- */
+const toggleDrawer = mountDrawer();
+header.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="menu"]')) toggleDrawer(true);
+});
 
-/* ---------- 分页状态 ---------- */
-const PAGE_SIZE = 5;
-let feedItems = [];
-let currentPage = 0;
-let isLoading = false;
-let hasMore = true;
-let isRefreshing = false;
+/* ---------- 搜索 ---------- */
+const searchForm = document.getElementById('homeSearch');
+const searchInput = document.getElementById('homeSearchInput');
+searchForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = searchInput.value.trim();
+  if (!q) {
+    showToast('请输入搜索内容', { type: 'error' });
+    searchInput.focus();
+    return;
+  }
+  storage.set('fan_search_history', [q, ...storage.get('fan_search_history', []).filter((x) => x !== q)].slice(0, 10));
+  location.href = `search.html?q=${encodeURIComponent(q)}`;
+});
 
-/* ---------- 页面结构 ---------- */
+/* ---------- 频道 Tab ---------- */
+const CHANNELS = ['关注', '推荐', '热榜', '故事', '知识'];
+const queryChannel = getQueryParam('channel');
+let currentChannel = CHANNELS.includes(queryChannel) ? queryChannel : '推荐';
+
 main.innerHTML = `
+  <nav class="fan-home-tabs" id="homeTabs" aria-label="频道">
+    ${CHANNELS.map((c) => `
+      <button type="button" class="fan-zh-tab${c === currentChannel ? ' is-active' : ''}" data-channel="${c}">${c}</button>`).join('')}
+    <span class="fan-home-tabs__divider" aria-hidden="true"></span>
+    <button type="button" class="fan-home-tabs__tool" data-act="channels" aria-label="更多频道">${svgOf('menu')}</button>
+    <button type="button" class="fan-home-tabs__listen" data-act="listen">听</button>
+  </nav>
   <div class="fan-refresh" id="fanRefresh" aria-hidden="true">
     <div class="fan-refresh__inner">
       <span class="fan-refresh__arrow">${svgOf('arrowDown')}</span>
@@ -72,78 +78,369 @@ main.innerHTML = `
   <section class="fan-feed" id="feedList" aria-label="推荐内容"></section>
   <div id="feedSentinel" aria-hidden="true"></div>`;
 
-/* ---------- 推荐流卡片 ---------- */
-function isLiked(id) {
-  return storage.get('fan_liked', []).includes(id);
-}
+const tabsEl = document.getElementById('homeTabs');
+tabsEl.addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-channel]');
+  if (tab) {
+    const channel = tab.dataset.channel;
+    if (channel === currentChannel) return;
+    currentChannel = channel;
+    tabsEl.querySelectorAll('[data-channel]').forEach((b) => b.classList.toggle('is-active', b === tab));
+    renderCurrentChannel();
+    return;
+  }
+  if (e.target.closest('[data-act="channels"]')) {
+    showToast('频道管理：长按可拖动排序', { type: 'info' });
+  } else if (e.target.closest('[data-act="listen"]')) {
+    showToast('「听」功能即将上线', { type: 'info' });
+  }
+});
 
-function feedCardHTML(item, i) {
-  const liked = isLiked(item.id);
+/* ---------- 骨架屏 ---------- */
+const SKELETON = `
+  <article class="fan-feed-item fan-feed-skeleton" aria-hidden="true">
+    <div class="fan-skeleton" style="width:44%;height:14px"></div>
+    <div class="fan-skeleton" style="width:92%;height:24px;margin-top:14px"></div>
+    <div class="fan-skeleton" style="width:64%;height:24px;margin-top:8px"></div>
+    <div class="fan-skeleton" style="width:38%;height:16px;margin-top:18px"></div>
+    <div class="fan-skeleton" style="width:100%;height:16px;margin-top:14px"></div>
+    <div class="fan-skeleton" style="width:87%;height:16px;margin-top:8px"></div>
+  </article>`;
+
+/* ---------- 分页状态 ---------- */
+const PAGE_SIZE = 4;
+let feedItems = [];
+let currentPage = 0;
+let isLoading = false;
+let hasMore = true;
+let isRefreshing = false;
+
+function upvotedIds() { return storage.get('fan_feed_upvoted', []); }
+function collectedIds() { return storage.get('fan_feed_collected', []); }
+function isUpvoted(id) { return upvotedIds().includes(id); }
+function isCollected(id) { return collectedIds().includes(id); }
+
+/* ---------- 单条信息流 ---------- */
+function feedHTML(item, index) {
+  const upvoted = isUpvoted(item.id);
+  const collected = isCollected(item.id);
+  const images = item.images || [];
+  const captions = item.imageCaptions || [];
+  const fromLine = item.feedFrom
+    ? `<p class="fan-feed-from">${svgOf('sailboat', 'fan-icon')}${escapeHtml(item.feedFrom)}</p>`
+    : '';
+  const authorAvatar = item.author.avatar
+    ? `<img class="fan-feed-author__avatar fan-feed-author__avatar--img" src="${item.author.avatar}" alt="" width="26" height="26" loading="lazy">`
+    : fanAvatar(item.author.name, item.author.seed, 26, 'fan-feed-author__avatar');
+  const detailHref = item.answerDetail
+    ? `answer.html?id=${encodeURIComponent(item.id)}`
+    : `question.html?id=${encodeURIComponent(item.id)}`;
   return `
-  <article class="fan-card fan-card--hover fan-feed-card" style="animation-delay:${i * 45}ms" data-id="${item.id}">
-    ${item.hot ? `<span class="fan-tag fan-tag--hot fan-feed-card__hot">${svgOf('fire')} 热</span>` : ''}
-    <h2 class="fan-feed-card__title" data-goto="question.html?id=${item.id}" role="link" tabindex="0">${escapeHtml(item.title)}</h2>
-    <p class="fan-feed-card__excerpt">${escapeHtml(item.excerpt)}</p>
-    <div class="fan-feed-card__tags">${item.tags.map((t) => `<span class="fan-tag"># ${escapeHtml(t)}</span>`).join('')}</div>
-    <div class="fan-feed-card__foot">
-      <div class="fan-feed-card__author">
-        ${fanAvatar(item.author.name, item.avatarSeed, 28)}
-        <div>
-          <p class="fan-feed-card__author-name">${escapeHtml(item.author.name)}</p>
-          <p class="fan-feed-card__author-bio">${escapeHtml(item.author.bio || '')}</p>
-        </div>
-      </div>
-      <div class="fan-acts">
-        <button type="button" class="fan-act${liked ? ' is-liked' : ''}" data-act="like" data-liked="${liked ? 1 : 0}" data-count="${item.likes}" aria-pressed="${liked}" aria-label="点赞">
-          <span class="fan-act__icon" data-like-icon>${svgOf(liked ? 'heartFill' : 'heart')}</span>
-          <span class="fan-act__count" data-like-count>${formatNumber(item.likes)}</span>
-        </button>
-        <button type="button" class="fan-act" data-goto="question.html?id=${item.id}" aria-label="评论 ${item.comments} 条">
-          <span class="fan-act__icon">${svgOf('comment')}</span>
-          <span>${formatNumber(item.comments)}</span>
-        </button>
-        <button type="button" class="fan-act" data-act="share" aria-label="分享">${svgOf('share', 'fan-act__icon')}</button>
-      </div>
+  <article class="fan-feed-item" style="animation-delay:${Math.min(index, 6) * 40}ms" data-id="${item.id}" data-goto="${detailHref}">
+    ${fromLine}
+    <h2 class="fan-feed-title" data-goto="${detailHref}" role="link" tabindex="0">${escapeHtml(item.title)}</h2>
+    <div class="fan-feed-author">
+      ${authorAvatar}
+      <span class="fan-feed-author__name">${escapeHtml(item.author.name)}</span>
+      ${item.author.verified ? `<span class="fan-feed-author__verified" aria-label="认证">${svgOf('check')}</span>` : ''}
+      ${item.author.followerText ? `<span class="fan-feed-author__follow">${escapeHtml(item.author.followerText)}</span>` : ''}
     </div>
+    <p class="fan-feed-excerpt">${escapeHtml(item.excerpt)}</p>
+    ${images.length ? `
+      <div class="fan-feed-images fan-feed-images--${images.length}">
+        ${images.map((src, i) => `
+          <figure class="fan-feed-image-wrap">
+            <img class="fan-feed-image" src="${src}" alt="回答配图 ${i + 1}" loading="lazy">
+            ${captions[i] ? `<figcaption class="fan-feed-image__caption">${escapeHtml(captions[i])}</figcaption>` : ''}
+          </figure>`).join('')}
+      </div>` : ''}
+    <div class="fan-feed-actions">
+      <button type="button" class="fan-feed-action${upvoted ? ' is-active' : ''}" data-act="upvote" data-id="${item.id}" aria-pressed="${upvoted}">
+        ${svgOf('upTriangle', 'fan-icon')}<span data-count>${formatNumber(item.upvotes + (upvoted ? 1 : 0))}</span>
+      </button>
+      <button type="button" class="fan-feed-action${collected ? ' is-collected' : ''}" data-act="collect" data-id="${item.id}" aria-pressed="${collected}">
+        ${svgOf('star', 'fan-icon')}<span data-count>${formatNumber(item.collects + (collected ? 1 : 0))}</span>
+      </button>
+      <button type="button" class="fan-feed-action" data-act="comment" aria-label="评论">
+        ${svgOf('comment', 'fan-icon')}<span>${formatNumber(item.comments)}</span>
+      </button>
+      <button type="button" class="fan-feed-action fan-feed-action--close" data-act="dismiss" aria-label="不感兴趣">
+        ${svgOf('close', 'fan-icon')}
+      </button>
+    </div>
+    ${item.discuss ? `
+      <button type="button" class="fan-feed-discuss" data-goto="${detailHref}">
+        ${svgOf('fire')}
+        <span class="fan-feed-discuss__text">${escapeHtml(item.discuss.text)}</span>
+        <span class="fan-feed-discuss__count">${escapeHtml(item.discuss.count)}</span>
+        ${svgOf('chevronRight', 'fan-feed-discuss__arrow')}
+      </button>` : ''}
   </article>`;
 }
 
-/* ---------- 数据加载：首页分页 ---------- */
+/* ============================================================
+   一、热榜频道
+   ============================================================ */
+function hotHTML(hot) {
+  const topics = `
+    <div class="fan-hot-topics">
+      ${hot.topics.map((t) => `
+        <button type="button" class="fan-hot-topic" data-act="hot-topic" data-tag="${escapeHtml(t.tag)}">
+          <span class="fan-hot-topic__tag">${escapeHtml(t.tag)}</span>
+          <span class="fan-hot-topic__meta">
+            <span class="fan-hot-topic__avatars">${t.avatars.map((a) => fanAvatar(a.name, a.seed, 18, 'fan-hot-topic__avatar')).join('')}</span>
+            <span>${escapeHtml(t.heat)}</span>
+          </span>
+        </button>`).join('')}
+    </div>`;
+  const items = hot.list.map((item) => `
+    <article class="fan-hot-item" data-goto="question.html?id=${encodeURIComponent(item.id)}" role="link" tabindex="0">
+      <div class="fan-hot-rank">
+        <span class="fan-hot-rank__num fan-hot-rank__num--${item.rank}">${item.rank}</span>
+        ${item.badge ? `<span class="fan-hot-rank__badge">${escapeHtml(item.badge)}</span>` : ''}
+      </div>
+      <div class="fan-hot-body">
+        <h3 class="fan-hot-title">${escapeHtml(item.title)}</h3>
+        <p class="fan-hot-heat">${escapeHtml(item.heat)}${item.tag ? `<span class="fan-hot-tag">${escapeHtml(item.tag)}</span>` : ''}</p>
+        <div class="fan-hot-discuss">
+          ${svgOf('fire')}
+          <span class="fan-hot-discuss__text">${escapeHtml(item.discussText)}</span>
+          <span class="fan-hot-discuss__count">${escapeHtml(item.discussCount)}</span>
+          ${svgOf('chevronRight')}
+        </div>
+      </div>
+      ${item.image ? `<img class="fan-hot-thumb" src="${item.image}" alt="" loading="lazy">` : ''}
+    </article>`).join('');
+  return `
+    ${topics}
+    <div class="fan-hot-section">
+      <span class="fan-hot-section__badge">${escapeHtml(hot.section.badge)}</span>
+      <span class="fan-hot-section__title">${escapeHtml(hot.section.title)}</span>
+    </div>
+    <div class="fan-hot-list">${items}</div>`;
+}
+
+/* ============================================================
+   二、故事频道
+   ============================================================ */
+function storyHTML(story) {
+  const banner = `
+    <button type="button" class="fan-story-banner" data-act="story-member">
+      <span class="fan-story-banner__main">
+        <b>${escapeHtml(story.membership.title)}</b>
+        <i>${escapeHtml(story.membership.sub)}${svgOf('chevronRight', 'fan-story-banner__arrow')}</i>
+      </span>
+      <span class="fan-story-banner__cta">${escapeHtml(story.membership.cta)}
+        <span class="fan-story-banner__cta-icon">${svgOf('arrowRight')}</span>
+      </span>
+    </button>`;
+  const tools = `
+    <div class="fan-story-tools">
+      ${story.entries.map((e) => `
+        <button type="button" class="fan-story-tool" data-act="story-tool" data-label="${escapeHtml(e.label)}">
+          <span class="fan-story-tool__icon">${svgOf(e.icon)}</span><span>${escapeHtml(e.label)}</span>
+        </button>`).join('')}
+    </div>`;
+  const tabs = story.rankingTabs.map((t, i) => `
+    <button type="button" class="fan-channel-ranktab${i === 0 ? ' is-active' : ''}" data-rank-tab>${escapeHtml(t)}</button>`).join('');
+  const rows = story.ranking.map((item) => `
+    <div class="fan-story-row">
+      <img class="fan-story-cover" src="${item.cover}" alt="" loading="lazy">
+      <div class="fan-story-info">
+        <p class="fan-story-titleline">
+          <span class="fan-channel-rank fan-channel-rank--${item.rank}">${item.rank}</span>
+          <span class="fan-story-title">${escapeHtml(item.title)}</span>
+        </p>
+        <p class="fan-story-likes">${escapeHtml(item.likes)}</p>
+        <p class="fan-story-tags">${escapeHtml(item.tags)}</p>
+      </div>
+      <div class="fan-story-side">
+        <img class="fan-story-side__cover" src="${item.sideCover}" alt="" loading="lazy">
+        <span class="fan-story-side__rank">${item.sideRank}</span>
+      </div>
+    </div>`).join('');
+  const daily = `
+    <section class="fan-story-daily">
+      <div class="fan-story-daily__head">
+        <h2 class="fan-channel-section-title">${escapeHtml(story.daily.title)}</h2>
+        <button type="button" class="fan-story-daily__action" data-act="daily-refresh">${escapeHtml(story.daily.action)}${svgOf('refresh')}</button>
+      </div>
+      <div class="fan-story-daily__row">
+        ${story.daily.items.map((it) => `<img class="fan-story-daily__cover" src="${it.image}" alt="${escapeHtml(it.title)}" loading="lazy">`).join('')}
+      </div>
+    </section>`;
+  return `
+    ${banner}
+    ${tools}
+    <section class="fan-channel-card">
+      <div class="fan-channel-ranktabs">${tabs}</div>
+      <div class="fan-story-rows">${rows}</div>
+    </section>
+    ${daily}`;
+}
+
+/* ============================================================
+   三、知识频道
+   ============================================================ */
+function knowledgeHTML(knowledge) {
+  const tools = `
+    <div class="fan-know-tools">
+      ${knowledge.entries.map((e) => `
+        <button type="button" class="fan-know-tool" data-act="know-tool" data-label="${escapeHtml(e.label)}">
+          <span class="fan-know-tool__icon">${svgOf(e.icon)}</span><span>${escapeHtml(e.label)}</span>
+        </button>`).join('')}
+    </div>`;
+  const tabs = knowledge.rankingTabs.map((t, i) => `
+    <button type="button" class="fan-channel-ranktab${i === 0 ? ' is-active' : ''}" data-rank-tab>${escapeHtml(t)}</button>`).join('');
+  const rows = knowledge.ranking.map((item) => `
+    <div class="fan-know-row">
+      <img class="fan-know-cover" src="${item.cover}" alt="" loading="lazy">
+      <div class="fan-know-info">
+        <p class="fan-know-titleline">
+          <span class="fan-channel-rank fan-channel-rank--${item.rank}">${item.rank}</span>
+          <span class="fan-know-title">${escapeHtml(item.title)}</span>
+        </p>
+        <p class="fan-know-rating">评分 ${escapeHtml(item.rating)} · ${escapeHtml(item.category)}</p>
+      </div>
+      <div class="fan-know-side">
+        <img class="fan-know-side__cover" src="${item.sideCover}" alt="" loading="lazy">
+        <span class="fan-know-side__rank">${item.sideRank}</span>
+      </div>
+    </div>`).join('');
+  const books = knowledge.booklist.items.map((it) => `
+    <article class="fan-know-book fan-know-book--${it.tone}">
+      <h3 class="fan-know-book__title">${escapeHtml(it.title)}</h3>
+      <p class="fan-know-book__count">${escapeHtml(it.count)}</p>
+      <img class="fan-know-book__cover" src="${it.cover}" alt="" loading="lazy">
+    </article>`).join('');
+  return `
+    ${tools}
+    <section class="fan-channel-card">
+      <div class="fan-channel-ranktabs">${tabs}</div>
+      <div class="fan-know-rows">${rows}</div>
+    </section>
+    <section class="fan-know-booklist">
+      <div class="fan-know-booklist__head">
+        <h2 class="fan-channel-section-title">${escapeHtml(knowledge.booklist.title)}</h2>
+        <button type="button" class="fan-know-booklist__action" data-act="know-more">${escapeHtml(knowledge.booklist.action)}${svgOf('chevronRight')}</button>
+      </div>
+      <div class="fan-know-booklist__row">${books}</div>
+    </section>`;
+}
+
+/* ============================================================
+   四、频道切换 / 数据加载
+   ============================================================ */
+let channelData = null;
+let channelPromise = null;
+
+function setChannelMode(on) {
+  const listEl = document.getElementById('feedList');
+  listEl.className = on ? 'fan-feed fan-feed--channel' : 'fan-feed';
+  return listEl;
+}
+
+async function ensureChannels() {
+  if (channelData) return channelData;
+  if (!channelPromise) {
+    channelPromise = fetchChannels()
+      .then((data) => { channelData = data; return data; })
+      .finally(() => { channelPromise = null; });
+  }
+  return channelPromise;
+}
+
+async function renderChannelView(channel) {
+  const listEl = setChannelMode(true);
+  if (!channelData) {
+    listEl.innerHTML = '';
+    listEl.appendChild(renderLoading('正在加载频道…'));
+    try {
+      await ensureChannels();
+    } catch (err) {
+      if (currentChannel !== channel) return;
+      listEl.innerHTML = '';
+      listEl.appendChild(renderError(err.message, renderCurrentChannel));
+      return;
+    }
+  }
+  if (currentChannel !== channel) return;
+  if (channel === '热榜') listEl.innerHTML = hotHTML(channelData.hot);
+  else if (channel === '故事') listEl.innerHTML = storyHTML(channelData.story);
+  else if (channel === '知识') listEl.innerHTML = knowledgeHTML(channelData.knowledge);
+}
+
+function renderCurrentChannel() {
+  const listEl = document.getElementById('feedList');
+  if (currentChannel === '推荐') {
+    listEl.className = 'fan-feed';
+    if (!feedItems.length) {
+      loadFirstPage();
+      return;
+    }
+    currentPage = 0;
+    hasMore = feedItems.length > PAGE_SIZE;
+    renderPage(0, false, feedItems);
+    if (!hasMore) listEl.appendChild(renderListEnd('已经到底啦 · 彧'));
+    return;
+  }
+  if (currentChannel === '关注') {
+    setChannelMode(true);
+    listEl.innerHTML = '';
+    listEl.appendChild(renderEmpty({
+      title: '关注的人还没有新动态',
+      desc: '去推荐里逛逛，遇到喜欢的人记得关注',
+      actionHTML: '<button type="button" class="fan-btn fan-btn--soft" data-channel-jump="推荐">去看看推荐</button>',
+    }));
+    return;
+  }
+  renderChannelView(currentChannel);
+}
+
+/* ---------- 分页渲染 ---------- */
+function renderPage(pageIndex, append, source = feedItems) {
+  const listEl = document.getElementById('feedList');
+  const start = pageIndex * PAGE_SIZE;
+  const items = source.slice(start, start + PAGE_SIZE);
+  const html = items.map((item, i) => feedHTML(item, start + i)).join('');
+  if (append) listEl.insertAdjacentHTML('beforeend', html);
+  else listEl.innerHTML = html;
+}
+
+/* ---------- 数据加载 ---------- */
 async function loadFirstPage({ force = false } = {}) {
   const listEl = document.getElementById('feedList');
-  if (!force) listEl.innerHTML = SKELETON_CARD.repeat(4);
+  listEl.className = 'fan-feed';
+  listEl.innerHTML = SKELETON.repeat(3);
   try {
     const data = await fetchFeed({ force });
     feedItems = data.list || [];
     currentPage = 0;
     hasMore = feedItems.length > PAGE_SIZE;
-    renderPage(0, false);
+    renderCurrentChannel();
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderError(err.message, () => loadFirstPage()));
+    listEl.appendChild(renderError(err.message, () => loadFirstPage({ force })));
   }
 }
 
-function renderPage(pageIndex, append) {
-  const listEl = document.getElementById('feedList');
-  const start = pageIndex * PAGE_SIZE;
-  const items = feedItems.slice(start, start + PAGE_SIZE);
-  const html = items.map((item, i) => feedCardHTML(item, start + i)).join('');
-  if (append) listEl.insertAdjacentHTML('beforeend', html);
-  else listEl.innerHTML = html;
-}
-
-/* ---------- 无限滚动加载更多 ---------- */
+/* ---------- 无限滚动 ---------- */
 async function loadMore() {
-  if (isLoading || !hasMore || isRefreshing) return;
+  if (isLoading || !hasMore || isRefreshing || currentChannel !== '推荐') return;
   isLoading = true;
   const listEl = document.getElementById('feedList');
-  listEl.appendChild(renderLoading('正在加载更多…'));
-  await sleep(600);
+  const loading = renderLoading('正在加载更多…');
+  listEl.appendChild(loading);
+  await sleep(500);
+  if (currentChannel !== '推荐') {
+    loading.remove();
+    isLoading = false;
+    return;
+  }
   currentPage += 1;
-  renderPage(currentPage, true);
+  renderPage(currentPage, true, feedItems);
   hasMore = (currentPage + 1) * PAGE_SIZE < feedItems.length;
-  listEl.querySelector('.fan-loading')?.remove();
+  loading.remove();
   if (!hasMore) listEl.appendChild(renderListEnd('已经到底啦 · 彧'));
   isLoading = false;
 }
@@ -153,7 +450,7 @@ function initInfiniteScroll() {
   if (!sentinel) return;
   const io = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) loadMore();
-  }, { rootMargin: '200px 0px' });
+  }, { rootMargin: '220px 0px' });
   io.observe(sentinel);
 }
 
@@ -192,15 +489,29 @@ function initPullRefresh() {
     else resetRefresh();
   });
 
+  async function refreshCurrent() {
+    if (currentChannel === '推荐') {
+      await loadFirstPage({ force: true });
+      return;
+    }
+    if (currentChannel === '关注') {
+      renderCurrentChannel();
+      return;
+    }
+    channelData = null;
+    channelPromise = null;
+    await renderChannelView(currentChannel);
+  }
+
   function doRefresh() {
     isRefreshing = true;
     refreshEl.style.transform = 'translateY(56px)';
     refreshEl.classList.add('is-refreshing');
     refreshEl.classList.remove('is-pulling');
     textEl.textContent = '正在刷新…';
-    loadFirstPage({ force: true }).then(() => {
+    refreshCurrent().then(() => {
       textEl.textContent = '刷新成功';
-      showToast('已为你更新推荐内容', { type: 'success' });
+      showToast('已为你更新内容', { type: 'success' });
       setTimeout(() => {
         isRefreshing = false;
         refreshEl.classList.remove('is-refreshing');
@@ -217,15 +528,92 @@ function initPullRefresh() {
   }
 }
 
-/* ---------- 交互绑定 ---------- */
-bindLike(main, (liked, btn) => {
-  const id = btn.closest('[data-id]')?.dataset.id;
-  if (!id) return;
-  const likedList = storage.get('fan_liked', []);
-  storage.set('fan_liked', liked ? [...likedList, id] : likedList.filter((x) => x !== id));
-  showToast(liked ? '感谢你的赞同' : '已取消赞同', { type: liked ? 'success' : 'info' });
+/* ---------- 交互 ---------- */
+main.addEventListener('click', (e) => {
+  const jump = e.target.closest('[data-channel-jump]');
+  if (jump) {
+    const btn = tabsEl.querySelector(`[data-channel="${jump.dataset.channelJump}"]`);
+    if (btn) btn.click();
+    return;
+  }
+
+  const rankTab = e.target.closest('[data-rank-tab]');
+  if (rankTab) {
+    rankTab.closest('.fan-channel-ranktabs').querySelectorAll('[data-rank-tab]').forEach((b) => {
+      b.classList.toggle('is-active', b === rankTab);
+    });
+    showToast(`已切换到「${rankTab.textContent.trim()}」`, { type: 'info' });
+    return;
+  }
+
+  const hotTopic = e.target.closest('[data-act="hot-topic"]');
+  if (hotTopic) {
+    showToast(`热搜话题：${hotTopic.dataset.tag}`, { type: 'info' });
+    return;
+  }
+
+  if (e.target.closest('[data-act="story-member"]')) {
+    showToast('盐选会员即将上线', { type: 'info' });
+    return;
+  }
+
+  const channelTool = e.target.closest('[data-act="story-tool"], [data-act="know-tool"]');
+  if (channelTool) {
+    showToast(`${channelTool.dataset.label}功能即将上线`, { type: 'info' });
+    return;
+  }
+
+  if (e.target.closest('[data-act="daily-refresh"]')) {
+    const items = channelData && channelData.story && channelData.story.daily.items;
+    if (items && items.length > 1) items.push(items.shift());
+    renderCurrentChannel();
+    return;
+  }
+
+  if (e.target.closest('[data-act="know-more"]')) {
+    showToast('更多书单即将上线', { type: 'info' });
+    return;
+  }
+
+  const btn = e.target.closest('.fan-feed-action');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const id = btn.dataset.id;
+  const card = btn.closest('[data-id]');
+  if (act === 'upvote') {
+    const list = upvotedIds();
+    const active = list.includes(id);
+    storage.set('fan_feed_upvoted', active ? list.filter((x) => x !== id) : [...list, id]);
+    btn.classList.toggle('is-active', !active);
+    btn.setAttribute('aria-pressed', String(!active));
+    const item = feedItems.find((x) => x.id === id);
+    const countEl = btn.querySelector('[data-count]');
+    if (item && countEl) countEl.textContent = formatNumber(item.upvotes + (active ? 0 : 1));
+    showToast(active ? '已取消赞同' : '感谢你的赞同', { type: active ? 'info' : 'success' });
+  } else if (act === 'collect') {
+    const list = collectedIds();
+    const active = list.includes(id);
+    storage.set('fan_feed_collected', active ? list.filter((x) => x !== id) : [...list, id]);
+    btn.classList.toggle('is-collected', !active);
+    btn.setAttribute('aria-pressed', String(!active));
+    const item = feedItems.find((x) => x.id === id);
+    const countEl = btn.querySelector('[data-count]');
+    if (item && countEl) countEl.textContent = formatNumber(item.collects + (active ? 0 : 1));
+    showToast(active ? '已取消收藏' : '已收藏', { type: active ? 'info' : 'success' });
+  } else if (act === 'comment') {
+    const item = feedItems.find((x) => x.id === id);
+    const base = item && item.answerDetail ? 'answer.html' : 'question.html';
+    location.href = `${base}?id=${encodeURIComponent(id)}`;
+  } else if (act === 'dismiss') {
+    card.style.transition = 'opacity .25s, transform .25s';
+    card.style.opacity = '0';
+    card.style.transform = 'translateX(24px)';
+    setTimeout(() => {
+      card.remove();
+      showToast('将减少类似内容推荐', { type: 'info' });
+    }, 240);
+  }
 });
-bindShare(main);
 
 /* ---------- 启动 ---------- */
 initPullRefresh();

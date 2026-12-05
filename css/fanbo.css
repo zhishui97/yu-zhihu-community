@@ -1,0 +1,6 @@
+/* 24002120314 樊博 · 2026-12-04 · 统一外部样式入口 */
+/* 所有页面统一引用本文件（姓名全拼 fanbo.css），再叠加各页面样式 */
+@import url("base.css");
+@import url("layout.css");
+@import url("components.css");
+@import url("zhihu.css");

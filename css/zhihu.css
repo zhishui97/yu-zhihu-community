@@ -1,0 +1,227 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
+/* ============================================================
+   彧（yù）· 知乎暗色还原公共组件
+   五个一级页面（首页 / 看山 / 发布 / 消息 / 我的）共用
+   ============================================================ */
+
+/* ---------- 页面容器 ---------- */
+.fan-zh-main {
+  padding: 0 0 calc(var(--fan-nav-h) + var(--fan-safe-bottom));
+}
+
+/* ---------- 通用顶栏 ---------- */
+.fan-zh-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--fan-bg);
+}
+.fan-zh-bar--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.fan-zh-bar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fan-text);
+  white-space: nowrap;
+}
+.fan-zh-bar__title .fan-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--fan-text-2);
+}
+.fan-zh-bar__title--center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.fan-zh-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.fan-zh-bar__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--fan-surface-2);
+}
+
+/* ---------- 顶栏图标按钮 ---------- */
+.fan-zh-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--fan-text);
+  border-radius: 50%;
+  transition: background-color var(--fan-dur) var(--fan-ease), transform var(--fan-dur) var(--fan-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.fan-zh-icon-btn:active {
+  background: rgba(255, 255, 255, 0.08);
+  transform: scale(0.94);
+}
+.fan-zh-icon-btn .fan-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- 通用头像 ---------- */
+.fan-zh-avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--fan-surface-2);
+}
+
+/* ---------- 滚动 Tab ---------- */
+.fan-zh-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.fan-zh-tabs::-webkit-scrollbar {
+  display: none;
+}
+.fan-zh-tab {
+  position: relative;
+  flex: none;
+  padding: 8px 0 12px;
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--fan-text-2);
+  white-space: nowrap;
+  transition: color var(--fan-dur) var(--fan-ease);
+}
+.fan-zh-tab.is-active {
+  color: var(--fan-text);
+  font-weight: 600;
+}
+.fan-zh-tab.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: #ffffff;
+  transform: translateX(-50%);
+}
+
+/* ---------- 通用分隔 ---------- */
+.fan-zh-hr {
+  height: 1px;
+  margin: 0 16px;
+  background: var(--fan-divider);
+}
+
+/* ---------- 通用文本按钮 ---------- */
+.fan-zh-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--fan-text-2);
+  white-space: nowrap;
+}
+.fan-zh-text-btn:active {
+  opacity: 0.7;
+}
+
+/* ---------- 小圆点 ---------- */
+.fan-zh-dot {
+  width: 8px;
+  height: 8px;
+  background: #e05b57;
+  border-radius: 50%;
+}
+
+/* ---------- 侧边抽屉 ---------- */
+.fan-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+.fan-drawer[hidden] {
+  display: none;
+}
+.fan-drawer__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  opacity: 0;
+  transition: opacity 0.25s var(--fan-ease);
+}
+.fan-drawer__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 78%;
+  max-width: 320px;
+  padding: 26px 18px;
+  overflow-y: auto;
+  background: #1a1b1f;
+  transform: translateX(-100%);
+  transition: transform 0.28s var(--fan-ease);
+}
+.fan-drawer.is-open .fan-drawer__mask {
+  opacity: 1;
+}
+.fan-drawer.is-open .fan-drawer__panel {
+  transform: none;
+}
+.fan-drawer__brand {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+.fan-drawer__sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--fan-text-3);
+}
+.fan-drawer__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 28px;
+}
+.fan-drawer__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 10px;
+  font-size: 16px;
+  color: #e8e9ee;
+  border-radius: 8px;
+}
+.fan-drawer__item:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+.fan-drawer__item .fan-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--fan-text-2);
+}

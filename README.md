@@ -4,6 +4,8 @@
 
 本项目为大连东软信息学院《高级网页设计 I》期末试题作品，全程未使用任何第三方库或框架（无 Bootstrap、jQuery、Vue、React、Tailwind），所有资源（图标、字体、插画）均本地化。
 
+> **2026-12-02 还原说明**：五个一级页面（首页 / 看山 / 发布 / 消息 / 我的）已按知乎暗色截图完成 1:1 还原；首页导航下方新增热榜 / 故事 / 知识三个频道视图（结构与截图对齐，文字主题与插画为本地原创）；回答内部详情页已按内部截图重做，首页所有问题卡点击进入各自的回答详情。当前全站固定暗色，底栏为「首页 / 看山 / + / 消息 / 我的」，画布宽度 430px。系统状态栏与底部手势条属于手机系统，不纳入网页；截图中的实拍照片与看山吉祥物改用本地 SVG 插画重绘（课程禁止用带文字截图充当页面图片）。下文提到「直答」「浅色/深色切换」「最大宽度 750px」的段落为改造前描述，以最新代码为准。
+
 ---
 
 ## 目录
@@ -29,7 +31,7 @@
 
 **项目目标**：
 
-- 用原生三件套完成一个结构完整、交互流畅、视觉精致的移动端问答社区（13 个页面）；
+- 用原生三件套完成一个结构完整、交互流畅、视觉精致的移动端问答社区（14 个页面）；
 - 通过 `fetch` 请求本地 Mock JSON 接口，模拟真实前后端交互；
 - 通过 `localStorage` 实现登录状态、夜间模式、点赞记录、AI 对话等状态持久化；
 - 践行"设计 Token + BEM 命名 + ES6 模块化"的工程化实践；
@@ -42,7 +44,7 @@
 | 结构 | HTML5 | 语义化标签，`<main>`/`<nav>`/`<article>`/`<section>`，移动端 viewport |
 | 样式 | CSS3 | 设计 Token（CSS 变量）、Flex/Grid 布局、毛玻璃 `backdrop-filter`、细腻多层阴影、12/16/24px 圆角、`cubic-bezier(0.4, 0, 0.2, 1)` 动效曲线 |
 | 逻辑 | JavaScript ES6+ | `<script type="module">` 模块化，按页面拆分，统一入口封装 |
-| 数据 | fetch + JSON Mock | `data/` 目录下 8 个 JSON 模拟后端接口，`js/api.js` 统一封装、错误处理、内存缓存、模拟网络延迟 |
+| 数据 | Node + SQLite（路径 A） | `server.js` 提供 `/api/*` 真实接口与 SQLite 数据库；`js/api.js` 统一封装，纯静态环境下自动回退 `data/*.json` |
 | 存储 | localStorage | 登录状态 `fan_user`、夜间模式 `fan_theme`、个人资料 `fan_profile`、点赞 `fan_liked`、搜索历史 `fan_search_history`、已发布内容 `fan_my_posts` 等 |
 | 图标 | 内联 SVG | 全部图标为手写内联 SVG（描边风格），头像为 SVG 渐变字头像；无图标字体文件、无网络字体 |
 
@@ -52,31 +54,29 @@
 
 ### 环境要求
 
+- **Node.js 22+**（使用内置 `node:sqlite`，本机已确认可用）
 - 任意现代浏览器（Chrome / Edge / Safari / Firefox）
-- 任选其一的本地静态服务器（**必须**，因为 `fetch` 无法直接读取 `file://` 协议文件）
 
-### 方式一：VS Code Live Server（推荐）
+### 方式一：一键启动（推荐，路径 A）
 
-1. 安装 VS Code 插件 **Live Server**；
-2. 在 VS Code 中打开本项目根目录；
-3. 右键 `index.html` → **Open with Live Server**（默认 http://127.0.0.1:5500/）。
-
-### 方式二：Python 内置服务器
+双击根目录的 **`start.bat`**，或执行：
 
 ```bash
-# 进入项目根目录
 cd yu
-
-# Python 3
-python -m http.server 8080
-
-# 或 Python 2
-python -m SimpleHTTPServer 8080
+node server.js
 ```
 
-浏览器访问 <http://localhost:8080> 即可。
+首次启动会自动创建 `data/yu.db` 并从 `data/admin.json` 等种子数据建库；浏览器访问 <http://127.0.0.1:8080/>。
 
-> ⚠️ 请勿直接双击 HTML 文件（`file://` 协议）打开，页面会显示友好的错误提示引导你使用本地服务器。
+- 前台列表、详情、搜索、回答详情都请求 `/api/*`；
+- 后台管理登录、三实体 CRUD、统计图表都写入 SQLite；
+- 静态文件也由同一个 Node 服务提供。
+
+### 方式二：Live Server（仅前台静态预览）
+
+仍可使用 VS Code Live Server 预览前台页面；API 不可达时 `js/api.js` 会自动回退到 `data/*.json`。但后台管理、登录接口和路径 A 的 SQLite 数据必须通过 `node server.js` 启动。
+
+> ⚠️ 请勿直接双击 HTML 文件（`file://` 协议）打开；后台与 API 依赖 Node 服务。
 
 ### 开源托管（GitHub / Gitee 公开仓库）
 
@@ -90,9 +90,9 @@ git push -u origin main
 ### 演示入口
 
 - 登录页支持验证码登录（演示验证码 **123456**）与密码登录（手机号 / 邮箱 + 正则校验），也可点击**「随便逛逛（游客模式）」**直接进入；
-- 后台管理页（`admin.html`）未登录时提供**「以管理员身份体验」**入口，一键进入后台；
+- 后台管理页（`admin.html`）演示账号 **admin / 123456**；登录/注册后使用 token 保持状态，未登录会停留在登录页；
 - 发布页的 **AI 润色** 为本地规则模拟（优化标点、替换口语词），提交后内容写入 `localStorage`，可在回答详情页「我的回答」中查看；
-- 底栏「**直答**」为对齐知乎新版 App 的 AI 问答入口（知乎已将「发现」入口替换为「AI 直答」），提问后由本地关键词规则匹配回答库生成答案，对话记录保存在 `localStorage`。
+- 底栏「**看山**」为对齐知乎 AI 助手的入口，提问后由本地关键词规则匹配回答库生成答案，对话记录保存在 `localStorage`。
 
 ## 4. 目录结构
 
@@ -115,16 +115,18 @@ yu/
 │   ├── base.css               # 重置、设计 Token、CSS 变量、关键帧
 │   ├── layout.css             # 布局样式（手机模拟框/吸顶头部）
 │   ├── components.css         # 公共组件（卡片、按钮、导航、模态框等）
-│   └── pages/                 # 各页面独立样式（13 个文件）
+│   └── pages/                 # 各页面独立样式（14 个文件，含 channels.css）
 ├── js/
 │   ├── utils.js               # 工具函数（防抖节流、格式化、主题等）
 │   ├── api.js                 # 接口封装（fetch + 缓存 + 错误处理）
 │   ├── components.js          # 公共组件（底部导航、头部、弹窗、点赞等）
 │   └── pages/                 # 各页面逻辑（13 个文件）
-├── data/                      # Mock 数据接口（8 个 JSON）
+├── data/                      # Mock 数据接口（10 个 JSON）
 │   ├── feed.json              # 首页推荐流
 │   ├── ai.json                # AI 直答（猜你想问 + 问答库 + 兜底回答）
 │   ├── categories.json        # 栏目分类（推荐/热榜/圆桌/盐选/分类）
+│   ├── channels.json          # 首页频道（热榜 / 故事 / 知识）
+│   ├── answers.json           # 首页问题对应的回答内部详情
 │   ├── questions.json         # 问题列表（搜索用）
 │   ├── question_detail.json   # 问题详情 + 回答列表
 │   ├── user.json              # 用户信息（我的 + 他人主页）
@@ -160,8 +162,12 @@ yu/
 | 4 | `data/question_detail.json` | GET | 问题详情（问题信息 + 3 条富文本回答 + 评论） | question.html、answer.html |
 | 5 | `data/user.json` | GET | 用户信息（我的资料 + 他人主页资料） | mine.html、user.html |
 | 6 | `data/notifications.json` | GET | 消息通知（12 条，5 种类型） | notification.html |
-| 7 | `data/admin.json` | GET | 后台数据（统计 + 待审核内容 + 用户） | admin.html |
-| 8 | `data/ai.json` | GET | AI 直答（欢迎语 + 6 条猜你想问 + 6 组问答库 + 兜底回答） | ai.html |
+| 7 | `data/admin.json` | GET | 后台种子数据（问题 / 回答 / 用户，首次进入后台时初始化） | admin.html |
+| 8 | `data/ai.json` | GET | 看山 AI 助手（欢迎语 + 3 条猜你想问 + 问答库 + 兜底回答） | ai.html |
+| 9 | `data/channels.json` | GET | 首页频道数据（热榜 / 故事 / 知识） | index.html |
+| 10 | `data/answers.json` | GET | 首页 8 条问题对应的回答内部详情（静态回退） | answer.html |
+
+> **路径 A（当前运行方式）**：实际接口由 `server.js` 提供，包括 `/api/feed`、`/api/questions`、`/api/questions/:id`、`/api/answers/:id`、`/api/auth/login|register`、`/api/ai/chat` 和 `/api/admin/*`；详见 [docs/24002120314-fanbo-interface.md](docs/24002120314-fanbo-interface.md)。上表为静态回退与早期 Mock 说明。
 
 **返回数据示例**（`data/feed.json`）：
 
@@ -249,17 +255,17 @@ docs: README 同步直答页（13 个页面 / 14 个交互 / 8 个接口）
 
 ## 8. 功能清单
 
-### 页面（13 个，全部完成）
+### 页面（14 个，全部完成）
 
-1. **index.html 首页**：顶部搜索栏 + 发现页入口、推荐流问题卡片、下拉刷新、无限滚动、点赞动画、骨架屏（结构对齐知乎首页：搜索 + 信息流，不含轮播）；
+1. **index.html 首页**：顶部搜索栏 + 频道 Tab、推荐流问题卡片、热榜/故事/知识三个频道视图（热榜话题卡 + 辟谣榜单 / 盐选书架 + 故事榜 + 今日必读 / 书架分类 + 知识榜 + 精品书单）、下拉刷新、无限滚动、点赞动画、骨架屏；
 2. **ai.html AI 直答**：渐变光球欢迎区、猜你想问（6 条）、提问后「正在检索社区回答」动画、AI 回答气泡 + 参考来源、复制/赞同/重新生成/追问、清空对话（对齐知乎新版底栏）；
 3. **explore.html 发现**：顶部活动轮播图（纯 CSS/SVG 绘制，自动播放 + 手动滑动）、推荐/热榜/圆桌/盐选/分类五个 Tab（切换动画）、搜索过滤、空状态；
 4. **question.html 问题详情**：问题标题/描述、关注按钮、回答列表、回答展开/折叠、点赞、评论展开、返回顶部；
-5. **answer.html 回答详情/写回答**：完整富文本（标题/段落/引用/代码块）、底部写回答输入框（可发布）；
+5. **answer.html 回答内部详情**：问题标题与回答数/关注数、作者信息与关注、赞同/听过、长篇回答正文、浮动下翻、评论区、底部赞同/反对/收藏/评论操作栏；首页任意问题卡点击进入对应回答；
 6. **mine.html 我的**：登录/游客双态资料卡、提问/回答/收藏三个 Tab、设置与后台管理入口、关于弹窗、退出登录确认；
 7. **settings.html 个人设置**：修改昵称/头像/简介、主题三档切换（浅色/深色/跟随系统，localStorage 持久化）、消息通知设置、清除缓存、退出登录；
-8. **admin.html 后台管理**：数据统计卡片、内容审核、用户管理（div + flex/grid 实现表格，无 `<table>`）、搜索、删除确认模态框；
-9. **login.html 登录/注册**：手机号/邮箱登录、正则表单验证、登录状态 localStorage 模拟；
+8. **admin.html 后台管理**：管理员登录/注册（演示账号 admin / 123456，token 持久化）、问题/回答/用户三个实体的新增/编辑/删除/搜索/分页、未登录接口拦截、仪表盘统计与 Canvas 图表（数据由本地统计接口实时计算）；数据写入 localStorage，清空后从 `data/admin.json` 重新初始化；
+9. **login.html 登录 / register.html 独立注册**：手机号/邮箱验证码与密码登录、正则表单验证、canvas 图形验证码、服务端登录/注册接口、token 登录态保持；
 10. **publish.html 发布**：标题/内容/分类/话题、AI 润色（本地规则：优化标点、替换口语词）、发布确认模态框、写入 localStorage；
 11. **notification.html 消息通知**：赞/评论/关注/系统四类 Tab、未读数与底部导航角标联动、单条标记已读、全部已读；
 12. **search.html 搜索结果**：实时过滤问题列表、关键词高亮、搜索历史、热门搜索；
@@ -303,6 +309,17 @@ docs: README 同步直答页（13 个页面 / 14 个交互 / 8 个接口）
 - **字体**：使用系统字体栈（PingFang SC / HarmonyOS Sans SC / Microsoft YaHei），无网络字体请求。
 
 因此项目**无需下载任何素材**，克隆后即可直接运行。
+
+## 11. 路径 A 后端、LLM 与文档（2026-12 更新）
+
+- **后端**：`server.js`，Node 24 + 内置 `node:sqlite`，零第三方依赖；静态资源与 API 同端口 `8080`。
+- **数据库**：[docs/24002120314-fanbo-database.md](docs/24002120314-fanbo-database.md)，SQL 导出 [database/yu.sql](database/yu.sql)；`data/yu.db` 首次启动自动建库。
+- **接口**：[docs/24002120314-fanbo-interface.md](docs/24002120314-fanbo-interface.md)，统一 `{ code, message, data }` 响应。
+- **后台**：管理员登录/注册 `admin / 123456`，问题/回答/用户三实体 CRUD、搜索分页、统计与 Canvas 图表；数据写入 SQLite，后台改动会同步到前台接口。
+- **登录**：`/api/auth/login|register`，密码服务端 SHA-256 存储；登录页 canvas 图形验证码；独立 [register.html](register.html)。
+- **LLM**：服务端 `/api/ai/chat` 通过 SiliconFlow OpenAI 兼容接口调用 `deepseek-ai/DeepSeek-V4.1-Flash`；Key 配置在本地 `.env`（已忽略，不提交），未配置时看山自动回退本地检索回答。
+- **提示词记录**：[docs/24002120314-fanbo-prompt.md](docs/24002120314-fanbo-prompt.md)；页面/接口/后台截图在 [docs/screenshots/](docs/screenshots/)。
+- **启动**：关闭旧的 Python 静态服务后，双击 [start.bat](start.bat) 或执行 `node server.js`。Git 由作者自行上传。
 
 ---
 

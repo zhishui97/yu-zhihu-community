@@ -1,212 +1,760 @@
+/* 24002120314 樊博 · 2026-12-04 · 后台管理页面 */
 /* ============================================================
    彧（yù）· 后台管理页
-   管理员权限门 / 数据统计卡 / 内容审核（通过·驳回）
-   用户管理（封禁·解封二次确认）/ 全部卡片布局无表格
+   管理员登录/注册 / token 拦截 /
+   问题·回答·用户三实体 CRUD + 搜索 + 分页 /
+   仪表盘统计 + Canvas 图表
    ============================================================ */
 
-import { fetchAdmin } from '../api.js';
 import {
   initPage,
   svgOf,
   fanAvatar,
   showModal,
   showToast,
-  renderError,
 } from '../components.js';
-import { storage, formatTime, escapeHtml } from '../utils.js';
+import { formatNumber, formatTime, escapeHtml, getQueryParam } from '../utils.js';
+import {
+  getAdminSession,
+  adminLogin,
+  adminRegister,
+  adminLogout,
+  adminStats,
+  adminList,
+  adminCreate,
+  adminUpdate,
+  adminDelete,
+} from '../adminApi.js';
 
 /* ---------- 页面骨架 ---------- */
-const { main } = initPage({ back: true, nav: false, title: '后台管理' });
-
-let adminData = null;
-let pendingCount = 0;
-
-/* ---------- 权限门 ---------- */
-const isLoggedIn = !!storage.get('fan_user', null);
-
-function renderGate() {
-  main.innerHTML = `
-    <article class="fan-card fan-admin-gate">
-      <div class="fan-admin-gate__icon">${svgOf('shield')}</div>
-      <h2 class="fan-admin-gate__title">需要管理员权限</h2>
-      <p class="fan-admin-gate__desc">登录后即可进入后台管理体验<br>演示账号无需密码，点击下方按钮直接进入</p>
-      <button type="button" class="fan-btn fan-btn--primary" data-act="admin-enter">以管理员身份体验</button>
-      <button type="button" class="fan-btn fan-btn--ghost" data-goto="login.html" style="margin-top:10px">去登录</button>
-    </article>`;
-}
-
-main.addEventListener('click', (e) => {
-  const enter = e.target.closest('[data-act="admin-enter"]');
-  if (enter) {
-    storage.set('fan_user', { name: '樊博', role: 'admin', loginTime: new Date().toISOString() });
-    showToast('已进入管理员模式', { type: 'success' });
-    loadAdmin();
-  }
+const { main, header } = initPage({
+  back: true,
+  nav: false,
+  title: '后台管理',
+  headerRight: '<button type="button" class="fan-admin-logout" data-act="logout">退出</button>',
 });
+main.classList.add('fan-admin-main');
 
-/* ---------- 骨架屏 ---------- */
-const SKELETON = `
-  <div class="fan-admin-stats">
-    ${'<article class="fan-card fan-admin-stat"><div class="fan-skeleton" style="width:60%;height:12px"></div><div class="fan-skeleton" style="width:40%;height:20px;margin-top:10px"></div></article>'.repeat(4)}
-  </div>
-  <article class="fan-card" style="padding:16px">
-    <div class="fan-skeleton" style="width:100%;height:14px"></div>
-    <div class="fan-skeleton" style="width:88%;height:14px;margin-top:14px"></div>
-    <div class="fan-skeleton" style="width:92%;height:14px;margin-top:14px"></div>
-  </article>`;
+let session = getAdminSession();
+let searchTimer = null;
+const state = {
+  tab: 'dashboard',
+  stats: null,
+  entities: {
+    questions: { page: 1, keyword: '', result: null, loading: false },
+    answers: { page: 1, keyword: '', result: null, loading: false },
+    users: { page: 1, keyword: '', result: null, loading: false },
+  },
+};
 
-/* ---------- 数据加载 ---------- */
-async function loadAdmin() {
-  main.innerHTML = SKELETON;
-  try {
-    adminData = await fetchAdmin();
-    pendingCount = adminData.reviews.filter((r) => r.status === 'pending').length;
-    renderDashboard();
-  } catch (err) {
-    main.innerHTML = '';
-    main.appendChild(renderError(err.message, loadAdmin));
+const TABS = [
+  { key: 'dashboard', label: '数据概览' },
+  { key: 'questions', label: '问题管理' },
+  { key: 'answers', label: '回答管理' },
+  { key: 'users', label: '用户管理' },
+];
+const initialTab = getQueryParam('tab');
+if (TABS.some((t) => t.key === initialTab)) state.tab = initialTab;
+
+const META = {
+  questions: {
+    label: '问题管理',
+    singular: '问题',
+    search: '搜索标题、分类或作者',
+    fields: [
+      { key: 'title', label: '问题标题', type: 'text', required: true, maxlength: 80, placeholder: '请输入问题标题' },
+      { key: 'category', label: '分类', type: 'text', maxlength: 20, placeholder: '如：生活 / 科学' },
+      { key: 'author', label: '作者', type: 'text', maxlength: 20, placeholder: '作者昵称' },
+      { key: 'excerpt', label: '列表摘要', type: 'textarea', rows: 3, maxlength: 200 },
+      { key: 'detail', label: '问题详情', type: 'textarea', rows: 4, maxlength: 1000 },
+      { key: 'likes', label: '赞同数', type: 'number', min: 0, default: 0 },
+      { key: 'comments', label: '评论数', type: 'number', min: 0, default: 0 },
+      { key: 'status', label: '状态', type: 'select', options: [['published', '已发布'], ['pending', '待审核']] },
+    ],
+  },
+  answers: {
+    label: '回答管理',
+    singular: '回答',
+    search: '搜索所属问题、作者或内容',
+    fields: [
+      { key: 'questionTitle', label: '所属问题', type: 'text', required: true, maxlength: 80, placeholder: '回答对应的提问' },
+      { key: 'author', label: '作者', type: 'text', maxlength: 20, placeholder: '作者昵称' },
+      { key: 'excerpt', label: '列表摘要', type: 'textarea', rows: 3, maxlength: 200 },
+      { key: 'content', label: '回答全文', type: 'textarea', rows: 6, maxlength: 4000 },
+      { key: 'likes', label: '赞同数', type: 'number', min: 0, default: 0 },
+      { key: 'status', label: '状态', type: 'select', options: [['published', '已发布'], ['pending', '待审核']] },
+    ],
+  },
+  users: {
+    label: '用户管理',
+    singular: '用户',
+    search: '搜索昵称、简介或状态',
+    fields: [
+      { key: 'name', label: '昵称', type: 'text', required: true, maxlength: 20, placeholder: '用户昵称' },
+      { key: 'bio', label: '简介', type: 'textarea', rows: 3, maxlength: 120 },
+      { key: 'posts', label: '发布数', type: 'number', min: 0, default: 0 },
+      { key: 'followers', label: '粉丝数', type: 'number', min: 0, default: 0 },
+      { key: 'status', label: '状态', type: 'select', options: [['normal', '正常'], ['banned', '已封禁']] },
+    ],
+  },
+};
+
+const STATUS_TEXT = { published: '已发布', pending: '待审核', normal: '正常', banned: '已封禁' };
+const STATUS_CLASS = { published: 'ok', pending: 'warn', normal: 'ok', banned: 'bad' };
+
+/* ============================================================
+   一、登录 / 注册
+   ============================================================ */
+function setLogoutVisible(show) {
+  const btn = header.querySelector('.fan-admin-logout');
+  if (btn) btn.classList.toggle('is-show', show);
+}
+
+function showGate(message = '') {
+  session = null;
+  setLogoutVisible(false);
+  main.classList.remove('fan-admin-main--dash');
+  main.innerHTML = `
+    <section class="fan-admin-auth">
+      <div class="fan-admin-auth__brand">
+        <span class="fan-admin-auth__logo">${svgOf('shield')}</span>
+        <h1>后台管理</h1>
+        <p>彧 · 内容与用户管理系统</p>
+      </div>
+      <div class="fan-admin-auth__tabs" role="tablist" aria-label="管理员登录或注册">
+        <button type="button" class="is-active" data-auth-tab="login">登录</button>
+        <button type="button" data-auth-tab="register">注册</button>
+      </div>
+      <form class="fan-admin-auth__form" id="adminLoginForm" novalidate>
+        <label class="fan-admin-field">
+          <span>管理员账号</span>
+          <input class="fan-input" id="adminAccount" type="text" value="admin" autocomplete="username" maxlength="20">
+        </label>
+        <label class="fan-admin-field">
+          <span>密码</span>
+          <input class="fan-input" id="adminPassword" type="password" value="123456" autocomplete="current-password" maxlength="20">
+        </label>
+        <p class="fan-admin-auth__error" id="adminAuthError" ${message ? '' : 'hidden'}>${escapeHtml(message)}</p>
+        <button type="submit" class="fan-btn fan-btn--primary fan-btn--block fan-btn--lg">登录后台</button>
+        <p class="fan-admin-auth__hint">演示账号：<b>admin</b> / <b>123456</b></p>
+      </form>
+      <form class="fan-admin-auth__form" id="adminRegisterForm" novalidate hidden>
+        <label class="fan-admin-field">
+          <span>管理员账号</span>
+          <input class="fan-input" id="adminRegAccount" type="text" placeholder="3-20 个字符" autocomplete="username" maxlength="20">
+        </label>
+        <label class="fan-admin-field">
+          <span>密码</span>
+          <input class="fan-input" id="adminRegPassword" type="password" placeholder="6-20 个字符" autocomplete="new-password" maxlength="20">
+        </label>
+        <label class="fan-admin-field">
+          <span>确认密码</span>
+          <input class="fan-input" id="adminRegConfirm" type="password" placeholder="再次输入密码" autocomplete="new-password" maxlength="20">
+        </label>
+        <p class="fan-admin-auth__error" id="adminRegError" hidden></p>
+        <button type="submit" class="fan-btn fan-btn--primary fan-btn--block fan-btn--lg">注册并登录</button>
+      </form>
+    </section>`;
+  bindAuth();
+}
+
+function authError(id, message) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.hidden = !message;
+  el.textContent = message || '';
+  el.classList.remove('is-shake');
+  if (message) {
+    void el.offsetWidth;
+    el.classList.add('is-shake');
   }
 }
 
-function renderDashboard() {
-  main.innerHTML = `
-    <div class="fan-admin-stats" id="adminStats">
-      ${adminData.stats.map((s, i) => `
-        <article class="fan-card fan-admin-stat" style="animation-delay:${i * 50}ms">
-          <p class="fan-admin-stat__label">${escapeHtml(s.label)}</p>
-          <p class="fan-admin-stat__value" data-stat-key="${s.key}">${s.key === 'pending' ? pendingCount : escapeHtml(String(s.value))}</p>
-          <span class="fan-admin-stat__delta ${s.up ? 'is-up' : 'is-down'}">
-            ${svgOf(s.up ? 'trendingUp' : 'trendingDown')}${escapeHtml(s.delta)} 较昨日
-          </span>
-        </article>`).join('')}
-    </div>
-    <div class="fan-tabs fan-admin-tabs" id="adminTabs" role="tablist" aria-label="后台管理栏目">
-      <button type="button" class="fan-tabs__item is-active" role="tab" data-tab="review" aria-selected="true">内容审核</button>
-      <button type="button" class="fan-tabs__item" role="tab" data-tab="user" aria-selected="false">用户管理</button>
-      <span class="fan-tabs__indicator" style="--tab-count:2;--tab-index:0" aria-hidden="true"></span>
-    </div>
-    <div class="fan-admin-list" id="adminList" aria-live="polite"></div>`;
-
-  document.getElementById('adminTabs').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-tab]');
-    if (!btn) return;
-    const idx = btn.dataset.tab === 'review' ? 0 : 1;
-    document.getElementById('adminTabs').querySelector('.fan-tabs__indicator')
-      .style.setProperty('--tab-index', idx);
-    document.querySelectorAll('#adminTabs [data-tab]').forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-selected', String(active));
+function bindAuth() {
+  const tabs = main.querySelectorAll('[data-auth-tab]');
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.authTab;
+      tabs.forEach((b) => b.classList.toggle('is-active', b === btn));
+      main.querySelector('#adminLoginForm').hidden = mode !== 'login';
+      main.querySelector('#adminRegisterForm').hidden = mode !== 'register';
+      authError('adminAuthError', '');
+      authError('adminRegError', '');
     });
-    renderList(btn.dataset.tab);
   });
 
-  renderList('review');
-}
+  const loginForm = document.getElementById('adminLoginForm');
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = loginForm.querySelector('button[type="submit"]');
+    const account = document.getElementById('adminAccount').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    try {
+      await adminLogin(account, password);
+      session = getAdminSession();
+      showToast('登录成功，欢迎回来', { type: 'success' });
+      renderAdmin();
+    } catch (err) {
+      authError('adminAuthError', err.message || '登录失败');
+      btn.disabled = false;
+      btn.textContent = '登录后台';
+    }
+  });
 
-/* ---------- 列表渲染 ---------- */
-function renderList(tab) {
-  const listEl = document.getElementById('adminList');
-  if (tab === 'review') {
-    const items = adminData.reviews.filter((r) => r.status === 'pending');
-    if (!items.length) {
-      listEl.innerHTML = `
-        <div class="fan-card" style="padding:32px 16px;text-align:center">
-          <p style="font-size:13.5px;color:var(--fan-text-3)">太棒了，暂无待审核内容 🎉</p>
-        </div>`;
+  const regForm = document.getElementById('adminRegisterForm');
+  regForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = regForm.querySelector('button[type="submit"]');
+    const account = document.getElementById('adminRegAccount').value.trim();
+    const password = document.getElementById('adminRegPassword').value;
+    const confirm = document.getElementById('adminRegConfirm').value;
+    if (password !== confirm) {
+      authError('adminRegError', '两次输入的密码不一致');
       return;
     }
-    listEl.innerHTML = items.map(reviewHTML).join('');
+    btn.disabled = true;
+    btn.textContent = '注册中…';
+    try {
+      await adminRegister(account, password);
+      session = getAdminSession();
+      showToast('注册成功，已自动登录', { type: 'success' });
+      renderAdmin();
+    } catch (err) {
+      authError('adminRegError', err.message || '注册失败');
+      btn.disabled = false;
+      btn.textContent = '注册并登录';
+    }
+  });
+}
+
+/* ============================================================
+   二、后台主体框架
+   ============================================================ */
+function renderAdmin() {
+  session = getAdminSession();
+  if (!session) {
+    showGate('登录已过期，请重新登录');
     return;
   }
-  listEl.innerHTML = adminData.users.map(userHTML).join('');
-}
-
-function reviewHTML(r) {
-  return `
-  <article class="fan-card fan-admin-review" data-id="${r.id}">
-    <div class="fan-admin-review__head">
-      <span class="fan-admin-review__type">${escapeHtml(r.type)}</span>
-      <h3 class="fan-admin-review__title">${escapeHtml(r.title)}</h3>
-    </div>
-    <div class="fan-admin-review__meta">
-      <span>${escapeHtml(r.author)} · ${formatTime(r.time)}</span>
-      <div class="fan-admin-review__actions">
-        <button type="button" class="fan-btn fan-btn--sm" data-act="approve" data-id="${r.id}">通过</button>
-        <button type="button" class="fan-btn fan-btn--sm fan-btn--ghost" data-act="reject" data-id="${r.id}">驳回</button>
+  setLogoutVisible(true);
+  main.classList.add('fan-admin-main--dash');
+  main.innerHTML = `
+    <section class="fan-admin-head">
+      <div>
+        <p class="fan-admin-head__hello">${svgOf('shield')}管理员 · ${escapeHtml(session.username)}</p>
+        <h1 class="fan-admin-head__title">数据与内容管理</h1>
       </div>
-    </div>
-  </article>`;
+      <button type="button" class="fan-admin-refresh" data-act="refresh" aria-label="刷新数据">${svgOf('refresh')}</button>
+    </section>
+    <nav class="fan-admin-tabs" id="adminTabs" aria-label="后台管理栏目">
+      ${TABS.map((t) => `
+        <button type="button" class="fan-admin-tab${t.key === state.tab ? ' is-active' : ''}" data-admin-tab="${t.key}">${t.label}</button>`).join('')}
+    </nav>
+    <section class="fan-admin-view" id="adminView"></section>`;
+  renderView();
 }
 
-function userHTML(u) {
-  const banned = u.status === 'banned';
-  return `
-  <article class="fan-card fan-admin-user" data-id="${u.id}">
-    ${fanAvatar(u.name, u.seed, 40)}
-    <div class="fan-admin-user__who">
-      <p class="fan-admin-user__name">${escapeHtml(u.name)}</p>
-      <p class="fan-admin-user__meta">${escapeHtml(u.regTime)} 注册 · ${u.posts} 条内容 · ${u.id}</p>
-    </div>
-    <span class="fan-chip ${banned ? 'fan-chip--bad' : 'fan-chip--ok'}" data-status="${u.id}">${banned ? '已封禁' : '正常'}</span>
-    <button type="button" class="fan-btn fan-btn--sm ${banned ? 'fan-btn--soft' : 'fan-btn--danger'}" data-act="${banned ? 'unban' : 'ban'}" data-id="${u.id}">
-      ${banned ? '解封' : '封禁'}
-    </button>
-  </article>`;
-}
-
-/* ---------- 审核操作 ---------- */
-async function handleReview(id, pass) {
-  const review = adminData.reviews.find((r) => r.id === id);
-  const card = main.querySelector(`.fan-admin-review[data-id="${id}"]`);
-  if (!review || !card) return;
-  review.status = pass ? 'ok' : 'bad';
-  pendingCount = adminData.reviews.filter((r) => r.status === 'pending').length;
-  const statEl = main.querySelector('[data-stat-key="pending"]');
-  if (statEl) statEl.textContent = pendingCount;
-  card.classList.add('is-leaving');
-  showToast(pass ? `已通过「${review.title.slice(0, 10)}…」` : `已驳回「${review.title.slice(0, 10)}…」`, {
-    type: pass ? 'success' : 'info',
+function renderView() {
+  document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.adminTab === state.tab);
   });
-  window.setTimeout(() => renderList('review'), 320);
+  const view = document.getElementById('adminView');
+  if (!view) return;
+  if (state.tab === 'dashboard') renderDashboard(view);
+  else renderEntityView(state.tab);
 }
 
-/* ---------- 用户封禁 / 解封 ---------- */
-async function handleUser(id, ban) {
-  const user = adminData.users.find((u) => u.id === id);
-  if (!user) return;
+function switchTab(tab) {
+  state.tab = tab;
+  renderView();
+}
+
+/* ============================================================
+   三、仪表盘 + Canvas 图表
+   ============================================================ */
+function renderDashboard(view) {
+  view.innerHTML = `
+    <div class="fan-admin-stats" id="adminStats">
+      ${'<div class="fan-card fan-admin-stat"><span class="fan-skeleton" style="width:60%;height:12px;display:block"></span><span class="fan-skeleton" style="width:40%;height:24px;display:block;margin-top:10px"></span></div>'.repeat(4)}
+    </div>
+    <section class="fan-admin-chart-card">
+      <div class="fan-admin-chart-head">
+        <h2>近 7 天内容增长</h2>
+        <div class="fan-admin-legend">
+          <span><i class="is-q"></i>问题</span>
+          <span><i class="is-a"></i>回答</span>
+        </div>
+      </div>
+      <div class="fan-admin-chart-wrap"><canvas id="adminChart" height="180"></canvas></div>
+      <p class="fan-admin-chart-note">图表数据来自本地统计接口，会随新增、编辑、删除实时变化</p>
+    </section>
+    <section class="fan-admin-dash-tip">
+      <p>${svgOf('info')} 后台数据保存在 Node + SQLite 的 data/yu.db，修改会同步到前台接口；首次启动服务时会从 admin.json 自动建库与初始化。</p>
+    </section>`;
+  loadStats();
+}
+
+async function loadStats() {
+  try {
+    const stats = await adminStats();
+    state.stats = stats;
+    renderStats(stats);
+    requestAnimationFrame(() => drawChart(stats.trend, true));
+  } catch (err) {
+    if (handleAuthError(err)) return;
+    const statsEl = document.getElementById('adminStats');
+    if (statsEl) statsEl.innerHTML = `<p class="fan-admin-error">统计加载失败：${escapeHtml(err.message)}</p>`;
+  }
+}
+
+function renderStats(stats) {
+  const el = document.getElementById('adminStats');
+  if (!el) return;
+  const cards = [
+    { label: '问题总数', value: stats.totals.questions, hint: '内容池' },
+    { label: '回答总数', value: stats.totals.answers, hint: '社区回答' },
+    { label: '用户总数', value: stats.totals.users, hint: '注册用户' },
+    { label: '待审核内容', value: stats.totals.pending, hint: '待处理', warn: stats.totals.pending > 0 },
+  ];
+  el.innerHTML = cards.map((c) => `
+    <article class="fan-card fan-admin-stat${c.warn ? ' is-warn' : ''}">
+      <p class="fan-admin-stat__label">${c.label}</p>
+      <p class="fan-admin-stat__value">${formatNumber(c.value)}</p>
+      <p class="fan-admin-stat__hint">${c.hint}</p>
+    </article>`).join('');
+}
+
+function roundedRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function drawChart(trend, animate = true) {
+  const canvas = document.getElementById('adminChart');
+  if (!canvas || !trend || !trend.length) return;
+  const cssWidth = canvas.clientWidth || 340;
+  const cssHeight = 180;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+  canvas.style.width = `${cssWidth}px`;
+  canvas.style.height = `${cssHeight}px`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const padL = 26;
+  const padR = 8;
+  const padT = 12;
+  const padB = 22;
+  const w = Math.max(10, cssWidth - padL - padR);
+  const h = Math.max(10, cssHeight - padT - padB);
+  const max = Math.max(1, ...trend.map((d) => Math.max(d.questions, d.answers)));
+  const grid = 4;
+  const font = '10px -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif';
+
+  function paint(progress) {
+    ctx.clearRect(0, 0, cssWidth, cssHeight);
+    ctx.font = font;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= grid; i++) {
+      const y = padT + (h * i) / grid;
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + w, y);
+      ctx.stroke();
+      const labelVal = max * (1 - i / grid);
+      ctx.fillStyle = '#7e828d';
+      ctx.fillText(Number.isInteger(labelVal) ? String(labelVal) : labelVal.toFixed(1), padL - 6, y);
+    }
+    const slot = w / trend.length;
+    const barW = Math.min(9, Math.max(4, slot / 4));
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    trend.forEach((d, i) => {
+      const cx = padL + slot * (i + 0.5);
+      const qh = (d.questions / max) * h * progress;
+      const ah = (d.answers / max) * h * progress;
+      ctx.fillStyle = '#558eff';
+      roundedRect(ctx, cx - barW - 1.5, padT + h - qh, barW, qh, 3);
+      ctx.fill();
+      ctx.fillStyle = '#b79cff';
+      roundedRect(ctx, cx + 1.5, padT + h - ah, barW, ah, 3);
+      ctx.fill();
+      ctx.fillStyle = '#7e828d';
+      ctx.fillText(d.label, cx, padT + h + 5);
+    });
+  }
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!animate || reduce) {
+    paint(1);
+    return;
+  }
+  const start = performance.now();
+  function frame(t) {
+    const p = Math.min(1, (t - start) / 600);
+    const eased = 1 - Math.pow(1 - p, 3);
+    paint(eased);
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============================================================
+   四、三实体：列表 / 搜索 / 分页 / 增删改
+   ============================================================ */
+function renderEntityView(entity) {
+  const meta = META[entity];
+  const es = state.entities[entity];
+  const view = document.getElementById('adminView');
+  if (!view) return;
+  view.innerHTML = `
+    <section class="fan-admin-panel">
+      <div class="fan-admin-toolbar">
+        <div class="fan-admin-toolbar__head">
+          <div>
+            <h2>${meta.label}</h2>
+            <p data-admin-count>正在加载…</p>
+          </div>
+          <button type="button" class="fan-btn fan-btn--primary fan-btn--sm" data-act="admin-add" data-entity="${entity}">+ 新增${meta.singular}</button>
+        </div>
+        <label class="fan-admin-search">
+          ${svgOf('search')}
+          <input type="search" data-admin-search data-entity="${entity}" value="${escapeHtml(es.keyword)}"
+            placeholder="${meta.search}" aria-label="${meta.search}" autocomplete="off">
+        </label>
+      </div>
+      <div class="fan-admin-entity-list" id="adminEntityList"></div>
+      <div class="fan-admin-pager" id="adminPager"></div>
+    </section>`;
+  loadEntity(entity);
+}
+
+async function loadEntity(entity) {
+  const es = state.entities[entity];
+  if (!es) return;
+  const listEl = document.getElementById('adminEntityList');
+  if (!listEl) return;
+  const seq = (es.seq || 0) + 1;
+  es.seq = seq;
+  es.loading = true;
+  listEl.innerHTML = '<div class="fan-card fan-admin-list-skeleton"><span class="fan-skeleton" style="width:60%;height:16px;display:block"></span><span class="fan-skeleton" style="width:92%;height:12px;display:block;margin-top:12px"></span></div>'.repeat(3);
+  try {
+    const result = await adminList(entity, { page: es.page, size: 5, keyword: es.keyword });
+    if (state.tab !== entity || es.seq !== seq) return;
+    es.result = result;
+    es.page = result.page;
+    es.loading = false;
+    renderEntityList(entity);
+    renderPager(entity);
+    const countEl = document.querySelector('[data-admin-count]');
+    if (countEl) countEl.textContent = `共 ${result.total} 条 · 第 ${result.page}/${result.pages} 页`;
+  } catch (err) {
+    if (es.seq === seq) es.loading = false;
+    if (state.tab !== entity || es.seq !== seq) return;
+    if (handleAuthError(err)) return;
+    listEl.innerHTML = `<div class="fan-admin-error">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function statusChip(status) {
+  return `<span class="fan-admin-status fan-admin-status--${STATUS_CLASS[status] || 'ok'}">${STATUS_TEXT[status] || escapeHtml(status)}</span>`;
+}
+
+function renderEntityList(entity) {
+  const es = state.entities[entity];
+  const listEl = document.getElementById('adminEntityList');
+  if (!listEl || !es.result) return;
+  const list = es.result.list;
+  if (!list.length) {
+    listEl.innerHTML = `
+      <div class="fan-admin-empty">
+        <p>没有找到匹配的内容</p>
+        <span>换个关键词，或点击右上角新增一条</span>
+      </div>`;
+    return;
+  }
+  if (entity === 'questions') {
+    listEl.innerHTML = list.map((item) => `
+      <article class="fan-card fan-admin-item" data-id="${escapeHtml(item.id)}">
+        <div class="fan-admin-item__body">
+          <p class="fan-admin-item__meta">
+            ${statusChip(item.status)}
+            <span>${escapeHtml(item.category || '未分类')}</span>
+            <span>作者 ${escapeHtml(item.author || '匿名')}</span>
+            <span>${formatTime(item.time)}</span>
+          </p>
+          <h3 class="fan-admin-item__title">${escapeHtml(item.title)}</h3>
+          <p class="fan-admin-item__excerpt">${escapeHtml(item.excerpt || '')}</p>
+          <p class="fan-admin-item__stats">${formatNumber(item.likes)} 赞同 · ${formatNumber(item.comments)} 评论</p>
+        </div>
+        <div class="fan-admin-item__actions">
+          <button type="button" class="fan-btn fan-btn--sm fan-btn--ghost" data-act="admin-edit" data-entity="questions" data-id="${escapeHtml(item.id)}">编辑</button>
+          <button type="button" class="fan-btn fan-btn--sm fan-btn--danger-outline" data-act="admin-delete" data-entity="questions" data-id="${escapeHtml(item.id)}">删除</button>
+        </div>
+      </article>`).join('');
+  } else if (entity === 'answers') {
+    listEl.innerHTML = list.map((item) => `
+      <article class="fan-card fan-admin-item" data-id="${escapeHtml(item.id)}">
+        <div class="fan-admin-item__body">
+          <p class="fan-admin-item__meta">
+            ${statusChip(item.status)}
+            <span>回答</span>
+            <span>作者 ${escapeHtml(item.author || '匿名')}</span>
+            <span>${formatTime(item.time)}</span>
+          </p>
+          <h3 class="fan-admin-item__title">${escapeHtml(item.questionTitle || '未关联问题')}</h3>
+          <p class="fan-admin-item__excerpt">${escapeHtml(item.excerpt || '')}</p>
+          <p class="fan-admin-item__stats">${formatNumber(item.likes)} 赞同</p>
+        </div>
+        <div class="fan-admin-item__actions">
+          <button type="button" class="fan-btn fan-btn--sm fan-btn--ghost" data-act="admin-edit" data-entity="answers" data-id="${escapeHtml(item.id)}">编辑</button>
+          <button type="button" class="fan-btn fan-btn--sm fan-btn--danger-outline" data-act="admin-delete" data-entity="answers" data-id="${escapeHtml(item.id)}">删除</button>
+        </div>
+      </article>`).join('');
+  } else {
+    listEl.innerHTML = list.map((item) => `
+      <article class="fan-card fan-admin-item fan-admin-item--user" data-id="${escapeHtml(item.id)}">
+        ${fanAvatar(item.name, 0, 38, 'fan-admin-user-avatar')}
+        <div class="fan-admin-item__body">
+          <p class="fan-admin-item__meta">
+            ${statusChip(item.status)}
+            <span>${escapeHtml(item.id)}</span>
+          </p>
+          <h3 class="fan-admin-item__title">${escapeHtml(item.name)}</h3>
+          <p class="fan-admin-item__excerpt">${escapeHtml(item.bio || '这个用户还没有简介')}</p>
+          <p class="fan-admin-item__stats">${formatNumber(item.posts)} 篇内容 · ${formatNumber(item.followers)} 粉丝 · ${escapeHtml(item.regTime || '')} 注册</p>
+        </div>
+        <div class="fan-admin-item__actions">
+          <button type="button" class="fan-btn fan-btn--sm fan-btn--ghost" data-act="admin-edit" data-entity="users" data-id="${escapeHtml(item.id)}">编辑</button>
+          <button type="button" class="fan-btn fan-btn--sm fan-btn--danger-outline" data-act="admin-delete" data-entity="users" data-id="${escapeHtml(item.id)}">删除</button>
+        </div>
+      </article>`).join('');
+  }
+}
+
+function renderPager(entity) {
+  const es = state.entities[entity];
+  const pagerEl = document.getElementById('adminPager');
+  if (!pagerEl || !es.result) return;
+  const { page, pages } = es.result;
+  pagerEl.innerHTML = `
+    <button type="button" class="fan-btn fan-btn--sm fan-btn--ghost" data-act="admin-page" data-entity="${entity}" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>上一页</button>
+    <span>第 ${page} / ${pages} 页</span>
+    <button type="button" class="fan-btn fan-btn--sm fan-btn--ghost" data-act="admin-page" data-entity="${entity}" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>下一页</button>`;
+}
+
+/* ---------- 表单弹窗 ---------- */
+function fieldHTML(field, value) {
+  const val = value === undefined || value === null ? (field.default ?? '') : value;
+  const required = field.required ? '<em>*</em>' : '';
+  if (field.type === 'textarea') {
+    return `<label class="fan-admin-field"><span>${field.label}${required}</span>
+      <textarea class="fan-input fan-textarea" data-field="${field.key}" rows="${field.rows || 3}" maxlength="${field.maxlength || 300}" placeholder="${field.placeholder || ''}">${escapeHtml(val)}</textarea></label>`;
+  }
+  if (field.type === 'select') {
+    return `<label class="fan-admin-field"><span>${field.label}${required}</span>
+      <select class="fan-input" data-field="${field.key}">
+        ${field.options.map(([v, t]) => `<option value="${v}" ${String(val) === v ? 'selected' : ''}>${t}</option>`).join('')}
+      </select></label>`;
+  }
+  return `<label class="fan-admin-field"><span>${field.label}${required}</span>
+    <input class="fan-input" type="${field.type}" data-field="${field.key}" value="${escapeHtml(val)}"
+      ${field.min !== undefined ? `min="${field.min}"` : ''} ${field.max !== undefined ? `max="${field.max}"` : ''}
+      ${field.maxlength ? `maxlength="${field.maxlength}"` : ''} placeholder="${field.placeholder || ''}"></label>`;
+}
+
+function openEditor(entity, item = null) {
+  const meta = META[entity];
+  return new Promise((resolve) => {
+    const root = document.getElementById('fan-modal-root');
+    const overlay = document.createElement('div');
+    overlay.className = 'fan-modal-overlay fan-admin-editor-overlay';
+    overlay.innerHTML = `
+      <div class="fan-modal fan-admin-editor" role="dialog" aria-modal="true" aria-label="${item ? '编辑' : '新增'}${meta.singular}">
+        <h3 class="fan-modal__title">${item ? '编辑' : '新增'}${meta.singular}</h3>
+        <form class="fan-admin-editor__form" id="adminEditorForm" novalidate>
+          ${meta.fields.map((f) => fieldHTML(f, item ? item[f.key] : undefined)).join('')}
+          <p class="fan-admin-editor__error" id="adminEditorError" hidden></p>
+          <div class="fan-admin-editor__actions">
+            <button type="button" class="fan-btn fan-btn--ghost" data-act="editor-cancel">取消</button>
+            <button type="submit" class="fan-btn fan-btn--primary">保存</button>
+          </div>
+        </form>
+      </div>`;
+    root.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('is-show'));
+    const close = (value) => {
+      overlay.classList.remove('is-show');
+      setTimeout(() => overlay.remove(), 200);
+      resolve(value);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onKey);
+        close(null);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close(null);
+      if (e.target.closest('[data-act="editor-cancel"]')) close(null);
+    });
+    const form = overlay.querySelector('#adminEditorForm');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const values = {};
+      let missing = '';
+      meta.fields.forEach((f) => {
+        const el = form.querySelector(`[data-field="${f.key}"]`);
+        let v = el ? el.value.trim() : '';
+        if (f.type === 'number') v = Number(v) || 0;
+        values[f.key] = v;
+        if (f.required && !String(v).trim()) missing = f.label;
+      });
+      if (missing) {
+        const err = overlay.querySelector('#adminEditorError');
+        err.hidden = false;
+        err.textContent = `${missing}不能为空`;
+        return;
+      }
+      document.removeEventListener('keydown', onKey);
+      close(values);
+    });
+    setTimeout(() => form.querySelector('input, textarea, select')?.focus(), 80);
+  });
+}
+
+async function saveEntity(entity, item) {
+  const values = await openEditor(entity, item);
+  if (!values) return;
+  try {
+    if (item) {
+      await adminUpdate(entity, item.id, values);
+      showToast(`已保存${META[entity].singular}修改`, { type: 'success' });
+    } else {
+      await adminCreate(entity, values);
+      state.entities[entity].page = 1;
+      showToast(`已新增${META[entity].singular}`, { type: 'success' });
+    }
+    await loadEntity(entity);
+  } catch (err) {
+    if (handleAuthError(err)) return;
+    showToast(err.message || '保存失败', { type: 'error' });
+  }
+}
+
+async function deleteEntity(entity, item) {
   const ok = await showModal({
-    title: ban ? '封禁用户' : '解封用户',
-    content: `<p style="font-size:13.5px;line-height:1.7;color:var(--fan-text-2)">确定要${ban ? '封禁' : '解封'}用户 <b>${escapeHtml(user.name)}</b> 吗？</p>`,
-    confirmText: ban ? '封禁' : '解封',
-    danger: ban,
+    title: `删除${META[entity].singular}`,
+    content: `<p style="font-size:13.5px;line-height:1.7;color:var(--fan-text-2)">确定删除「<b>${escapeHtml(item.title || item.name || item.id)}</b>」吗？此操作不可恢复。</p>`,
+    confirmText: '删除',
+    cancelText: '取消',
+    danger: true,
   });
   if (!ok) return;
-  user.status = ban ? 'banned' : 'normal';
-  const row = main.querySelector(`.fan-admin-user[data-id="${id}"]`);
-  if (row) {
-    row.querySelector('.fan-chip').className = `fan-chip ${ban ? 'fan-chip--bad' : 'fan-chip--ok'}`;
-    row.querySelector('.fan-chip').textContent = ban ? '已封禁' : '正常';
-    const btn = row.querySelector('button');
-    btn.dataset.act = ban ? 'unban' : 'ban';
-    btn.textContent = ban ? '解封' : '封禁';
-    btn.className = `fan-btn fan-btn--sm ${ban ? 'fan-btn--soft' : 'fan-btn--danger'}`;
+  try {
+    await adminDelete(entity, item.id);
+    const es = state.entities[entity];
+    if (es.result && es.result.list.length === 1 && es.page > 1) es.page -= 1;
+    showToast(`已删除${META[entity].singular}`, { type: 'success' });
+    await loadEntity(entity);
+  } catch (err) {
+    if (handleAuthError(err)) return;
+    showToast(err.message || '删除失败', { type: 'error' });
   }
-  showToast(`${ban ? '已封禁' : '已解封'}用户 ${user.name}`, { type: 'success' });
 }
 
-/* ---------- 交互委托 ---------- */
+/* ============================================================
+   五、事件绑定
+   ============================================================ */
+function handleAuthError(err) {
+  if (err && (err.code === 401 || err.code === '401')) {
+    showGate('登录已过期，请重新登录');
+    return true;
+  }
+  return false;
+}
+
 main.addEventListener('click', (e) => {
-  const approve = e.target.closest('[data-act="approve"]');
-  if (approve) { handleReview(approve.dataset.id, true); return; }
-  const reject = e.target.closest('[data-act="reject"]');
-  if (reject) { handleReview(reject.dataset.id, false); return; }
-  const banBtn = e.target.closest('[data-act="ban"]');
-  if (banBtn) { handleUser(banBtn.dataset.id, true); return; }
-  const unbanBtn = e.target.closest('[data-act="unban"]');
-  if (unbanBtn) { handleUser(unbanBtn.dataset.id, false); }
+  const tab = e.target.closest('[data-admin-tab]');
+  if (tab) {
+    switchTab(tab.dataset.adminTab);
+    return;
+  }
+  if (e.target.closest('[data-act="refresh"]')) {
+    if (state.tab === 'dashboard') loadStats();
+    else loadEntity(state.tab);
+    showToast('正在刷新数据', { type: 'info' });
+    return;
+  }
+  const add = e.target.closest('[data-act="admin-add"]');
+  if (add) {
+    saveEntity(add.dataset.entity, null);
+    return;
+  }
+  const edit = e.target.closest('[data-act="admin-edit"]');
+  if (edit) {
+    const entity = edit.dataset.entity;
+    const item = state.entities[entity].result?.list.find((x) => x.id === edit.dataset.id);
+    if (item) saveEntity(entity, item);
+    return;
+  }
+  const del = e.target.closest('[data-act="admin-delete"]');
+  if (del) {
+    const entity = del.dataset.entity;
+    const item = state.entities[entity].result?.list.find((x) => x.id === del.dataset.id);
+    if (item) deleteEntity(entity, item);
+    return;
+  }
+  const page = e.target.closest('[data-act="admin-page"]');
+  if (page) {
+    const entity = page.dataset.entity;
+    state.entities[entity].page = Number(page.dataset.page) || 1;
+    loadEntity(entity);
+  }
 });
 
-/* ---------- 启动 ---------- */
-if (isLoggedIn) loadAdmin();
-else renderGate();
+main.addEventListener('input', (e) => {
+  const input = e.target.closest('[data-admin-search]');
+  if (!input) return;
+  const entity = input.dataset.entity;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    if (state.tab !== entity) return;
+    state.entities[entity].keyword = input.value.trim();
+    state.entities[entity].page = 1;
+    loadEntity(entity);
+  }, 250);
+});
+
+header.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="logout"]')) {
+    adminLogout();
+    session = null;
+    showGate();
+    showToast('已退出后台', { type: 'info' });
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (state.tab === 'dashboard' && state.stats) drawChart(state.stats.trend, false);
+});
+
+/* ============================================================
+   六、启动
+   ============================================================ */
+if (getAdminSession()) renderAdmin();
+else showGate();

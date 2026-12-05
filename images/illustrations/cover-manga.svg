@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 620" width="860" height="620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="漫画风封面">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9e7e1"/>
+      <stop offset=".55" stop-color="#d6d4cf"/>
+      <stop offset="1" stop-color="#b9b7b2"/>
+    </linearGradient>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0v9" stroke="#777" stroke-width="1" opacity=".35"/>
+    </pattern>
+  </defs>
+  <rect width="860" height="620" fill="url(#paper)"/>
+  <rect width="860" height="620" fill="url(#hatch)" opacity=".28"/>
+  <g fill="none" stroke="#17171a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-40 560 210 40M40 640 330 20M760 660 900 370" stroke-width="5"/>
+    <path d="M-20 120 190 260 96 420 300 610" stroke-width="4"/>
+    <path d="M300 40 420 210 360 300 520 470" stroke-width="3"/>
+    <path d="M420 40 520 150 470 260 610 390" stroke-width="4"/>
+    <path d="M600 60 700 180 640 260 760 380" stroke-width="3"/>
+    <path d="M180 100 260 120 300 60" stroke-width="3"/>
+    <path d="M120 470 210 500 260 590" stroke-width="3"/>
+  </g>
+  <g fill="none" stroke="#202024" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M610 240c40-70 118-94 170-48 42 38 46 106 8 148-16 18-38 28-60 30l-26 54-56-44c-42-14-68-58-58-100 4-16 12-30 22-40z" fill="#e3e1db" stroke-width="4"/>
+    <path d="M612 236c18-46 66-76 112-62 20 6 38 20 48 38-30-8-58-2-80 12-24 16-38 42-38 70-18-16-30-36-42-58z" fill="#1b1b1f" stroke-width="3"/>
+    <path d="M672 290c14-10 32-10 46 0" stroke-width="4"/>
+    <path d="M684 296c8 10 18 14 30 10" stroke-width="3"/>
+    <path d="M706 326c10 4 18 4 28 0" stroke-width="3"/>
+    <path d="M650 350c-4 18 4 30 18 34" stroke-width="3"/>
+    <path d="M784 246c14-6 26-4 36 4" stroke-width="3"/>
+  </g>
+  <g fill="#1b1b1f" opacity=".55">
+    <circle cx="120" cy="80" r="5"/>
+    <circle cx="152" cy="60" r="3"/>
+    <circle cx="92" cy="120" r="4"/>
+    <circle cx="790" cy="540" r="5"/>
+    <circle cx="822" cy="512" r="3"/>
+  </g>
+  <g fill="none" stroke="#2a2a2e" stroke-width="2" opacity=".8">
+    <path d="M500 520c40-26 90-26 130 0M520 545c34-18 70-18 104 0M545 570c24-12 50-12 74 0"/>
+  </g>
+  <path d="M-20 330c120-40 240-30 340 24s220 58 340 14v300H-20z" fill="#101114" opacity=".08"/>
+</svg>

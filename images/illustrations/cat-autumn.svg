@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="趴在落叶中的黑猫">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a7d7c"/>
+      <stop offset="1" stop-color="#4d5050"/>
+    </linearGradient>
+    <linearGradient id="cat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#232326"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#ground)"/>
+  <rect y="0" width="600" height="86" fill="#8b8d89"/>
+  <rect y="86" width="600" height="12" fill="#5d5f5c"/>
+  <g fill="#5c5f5d" opacity=".5">
+    <circle cx="60" cy="460" r="2"/><circle cx="120" cy="500" r="1.6"/><circle cx="500" cy="470" r="2"/><circle cx="540" cy="520" r="1.5"/>
+    <circle cx="340" cy="560" r="2"/><circle cx="80" cy="550" r="1.4"/><circle cx="420" cy="530" r="1.8"/>
+  </g>
+  <!-- stray leaves -->
+  <g>
+    <path d="M80 520c18-22 42-28 62-16-4 24-26 40-48 36-8-2-14-10-14-20z" fill="#c97a33"/>
+    <path d="M500 480c16-18 38-22 56-12-4 20-24 32-43 28-7-2-12-8-13-16z" fill="#a8552c"/>
+    <path d="M420 560c14-14 32-16 46-8-4 16-20 26-35 22-6-2-10-7-11-14z" fill="#d49a45"/>
+    <path d="M220 540c14-16 34-20 50-10-4 18-22 30-39 26-6-2-10-8-11-16z" fill="#8f492a"/>
+  </g>
+  <!-- cat body -->
+  <ellipse cx="300" cy="390" rx="190" ry="82" fill="url(#cat)"/>
+  <path d="M120 380c0-58 48-92 112-92 72 0 120 36 120 92 0 30-24 54-62 64l-8-58-34 62-38-66-30 66-42-60-2 60c-10-16-16-38-16-68z" fill="url(#cat)"/>
+  <!-- tail -->
+  <path d="M470 420c48 4 78 34 78 74 0 26-18 44-42 44-18 0-30-10-30-24 0-12 8-20 18-20 8 0 14 5 14 12" fill="none" stroke="#17171a" stroke-width="34" stroke-linecap="round"/>
+  <!-- leaves on back -->
+  <g>
+    <path d="M205 300l34-42 26 48z" fill="#d98a35"/>
+    <path d="M256 286l38-50 26 56z" fill="#c9652f"/>
+    <path d="M312 282l38-52 28 58z" fill="#e0a647"/>
+    <path d="M370 292l38-46 24 54z" fill="#a94f2a"/>
+    <path d="M422 312l38-38 18 50z" fill="#d98536"/>
+    <path d="M215 306l-30-26 2 54z" fill="#b95c2c"/>
+    <path d="M280 292l-24-40-8 58z" fill="#d28a37"/>
+  </g>
+  <!-- head -->
+  <circle cx="138" cy="344" r="64" fill="#1c1c20"/>
+  <path d="M88 312l-10-56 48 34z" fill="#1c1c20"/>
+  <path d="M184 306l16-52-46 28z" fill="#1c1c20"/>
+  <path d="M96 302l-4-30 24 18z" fill="#3b2a32"/>
+  <path d="M178 298l8-28-22 14z" fill="#3b2a32"/>
+  <g fill="#d7c56a">
+    <ellipse cx="118" cy="340" rx="12" ry="15"/>
+    <ellipse cx="158" cy="340" rx="12" ry="15"/>
+  </g>
+  <g fill="#141416">
+    <ellipse cx="118" cy="340" rx="4" ry="10"/>
+    <ellipse cx="158" cy="340" rx="4" ry="10"/>
+  </g>
+  <path d="M132 362h12l-6 8z" fill="#b06a6d"/>
+  <path d="M138 370v9M138 379c-5 5-12 5-17 0M138 379c5 5 12 5 17 0" stroke="#5d4747" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g stroke="#8f8880" stroke-width="2" opacity=".65">
+    <path d="M96 350l-30-6M96 358l-32 6M180 350l30-6M180 358l32 6"/>
+  </g>
+  <ellipse cx="250" cy="448" rx="26" ry="16" fill="#101012"/>
+  <ellipse cx="330" cy="448" rx="26" ry="16" fill="#101012"/>
+  <!-- foreground leaves -->
+  <g opacity=".95">
+    <path d="M40 560c26-30 60-34 86-16-8 28-40 46-66 38-10-3-17-11-20-22z" fill="#b96a2f"/>
+    <path d="M520 560c22-24 52-28 72-12-8 22-34 36-56 30-8-2-14-9-16-18z" fill="#cc8a3a"/>
+  </g>
+</svg>

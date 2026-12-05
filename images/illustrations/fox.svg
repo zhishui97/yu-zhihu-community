@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="360" height="420" role="img" aria-label="看山北极狐">
+  <defs>
+    <radialGradient id="bubble" cx=".38" cy=".3" r=".8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".62"/>
+      <stop offset=".4" stop-color="#e4f2ff" stop-opacity=".34"/>
+      <stop offset=".75" stop-color="#e6d0ff" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#9fd4ff" stop-opacity=".08"/>
+    </radialGradient>
+    <linearGradient id="bubbleRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9f7ff"/>
+      <stop offset=".38" stop-color="#f0d4ff"/>
+      <stop offset=".7" stop-color="#a9ecd8"/>
+      <stop offset="1" stop-color="#b7d0ff"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".72" stop-color="#eef3f7"/>
+      <stop offset="1" stop-color="#c8d4dd"/>
+    </linearGradient>
+    <linearGradient id="collar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f467c"/>
+      <stop offset="1" stop-color="#2f7fba"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 气泡 -->
+  <circle cx="180" cy="192" r="152" fill="url(#bubble)"/>
+  <circle cx="180" cy="192" r="152" fill="none" stroke="url(#bubbleRim)" stroke-width="3" opacity=".95"/>
+  <circle cx="180" cy="192" r="145" fill="none" stroke="#ffffff" stroke-width="1" opacity=".2"/>
+  <ellipse cx="112" cy="112" rx="46" ry="26" fill="#ffffff" opacity=".22" transform="rotate(-28 112 112)"/>
+  <circle cx="180" cy="24" r="11" fill="none" stroke="#a6acb4" stroke-width="3.5"/>
+
+  <!-- 狐狸 -->
+  <g transform="translate(180 230) scale(1.16) translate(-180 -230)">
+    <!-- 腿 -->
+    <path d="M146 338v32M214 338v32" stroke="#1b1b1f" stroke-width="15" stroke-linecap="round"/>
+    <ellipse cx="140" cy="374" rx="17" ry="11" fill="#1b1b1f"/>
+    <ellipse cx="220" cy="374" rx="17" ry="11" fill="#1b1b1f"/>
+
+    <!-- 身体 -->
+    <path d="M128 272c10-18 30-28 52-28s42 10 52 28l8 78c-18 12-38 18-60 18s-42-6-60-18z" fill="url(#fur)"/>
+    <path d="M124 294c-16 6-24 20-24 38 0 9 7 16 16 16h10v-40zM236 294c16 6 24 20 24 38 0 9-7 16-16 16h-10v-40z" fill="#d5e0e8"/>
+    <path d="M124 302c-14 8-20 22-18 38" stroke="#1b1b1f" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M236 302c14 8 20 22 18 38" stroke="#1b1b1f" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="102" cy="346" r="11" fill="#1b1b1f"/>
+    <circle cx="258" cy="346" r="11" fill="#1b1b1f"/>
+
+    <!-- 围巾/水手领 -->
+    <path d="M132 258c14-8 32-12 48-12s34 4 48 12l-8 18c-12-6-26-9-40-9s-28 3-40 9z" fill="url(#collar)"/>
+    <path d="M180 256v24" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M146 280c10-4 22-6 34-6s24 2 34 6" stroke="#5fa6d8" stroke-width="3" fill="none" opacity=".75"/>
+
+    <!-- 耳朵 -->
+    <path d="M106 160 140 82l34 58z" fill="url(#fur)"/>
+    <path d="M254 160 220 82l-34 58z" fill="url(#fur)"/>
+    <path d="M120 150l22-46 19 34z" fill="#1b1b1f" opacity=".9"/>
+    <path d="M240 150l-22-46-19 34z" fill="#1b1b1f" opacity=".9"/>
+
+    <!-- 头部 -->
+    <path d="M104 166c0-14 7-24 20-29l22 15h68l22-15c13 5 20 15 20 29 0 22-6 42-18 56-14 17-34 26-58 26s-44-9-58-26c-12-14-18-34-18-56z" fill="url(#fur)"/>
+    <path d="M104 166c0-14 7-24 20-29l22 15h68l22-15c13 5 20 15 20 29" fill="none" stroke="#c4d0d9" stroke-width="2"/>
+
+    <!-- 五官 -->
+    <path d="M136 181c8-6 18-6 26 0" stroke="#1b1b1f" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <ellipse cx="180" cy="207" rx="33" ry="26" fill="#1b1b1f"/>
+    <ellipse cx="171" cy="199" rx="9" ry="6" fill="#3d3d42" opacity=".65"/>
+    <path d="M160 236c6 4 12 6 20 6s14-2 20-6" stroke="#9aa6b0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M180 230v8" stroke="#9aa6b0" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

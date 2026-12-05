@@ -1,65 +1,66 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
    彧（yù）· 基础样式与设计 Token
    设计语言：极简、克制、高级灰 + 低饱和渐变点缀
    命名规范：所有 CSS 变量以 --fan- 开头
    ============================================================ */
 
-/* ---------- 设计 Token：日间模式 ---------- */
+/* ---------- 设计 Token：知式暗色（全站固定暗色） ---------- */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   /* 品牌色与渐变 */
-  --fan-primary: #4d6bfe;
-  --fan-primary-strong: #3a56e0;
-  --fan-primary-soft: rgba(77, 107, 254, 0.12);
-  --fan-primary-softer: rgba(77, 107, 254, 0.06);
-  --fan-gradient: linear-gradient(135deg, #5b7cfa 0%, #8a5cf6 100%);
+  --fan-primary: #558eff;
+  --fan-primary-strong: #3b6ff5;
+  --fan-primary-soft: rgba(85, 142, 255, 0.16);
+  --fan-primary-softer: rgba(85, 142, 255, 0.08);
+  --fan-gradient: linear-gradient(180deg, #5b90ff 0%, #2f6bf6 100%);
   --fan-gradient-warm: linear-gradient(135deg, #ff9a62 0%, #ff5d73 100%);
   --fan-gradient-mint: linear-gradient(135deg, #3ec9a7 0%, #2ea6f2 100%);
 
-  /* 中性色（高级灰） */
-  --fan-bg: #f4f5f8;
-  --fan-bg-deep: #e9ecf2;
-  --fan-surface: #ffffff;
-  --fan-surface-2: #f5f6fa;
-  --fan-text: #22252e;
-  --fan-text-2: #565d6e;
-  --fan-text-3: #9198ab;
-  --fan-border: #e8eaf1;
-  --fan-divider: #f0f2f6;
-  --fan-hairline: rgba(23, 26, 35, 0.05);
-  --fan-header-bg: rgba(255, 255, 255, 0.8);
-  --fan-nav-bg: rgba(255, 255, 255, 0.88);
+  /* 中性色（知乎暗色） */
+  --fan-bg: #1a1b1f;
+  --fan-bg-deep: #050506;
+  --fan-surface: #26262c;
+  --fan-surface-2: #2a2b30;
+  --fan-text: #f4f5f7;
+  --fan-text-2: #a7aab4;
+  --fan-text-3: #7e828d;
+  --fan-border: rgba(255, 255, 255, 0.09);
+  --fan-divider: rgba(255, 255, 255, 0.06);
+  --fan-hairline: rgba(255, 255, 255, 0.05);
+  --fan-header-bg: #1a1b1f;
+  --fan-nav-bg: #1a1b1f;
 
   /* 语义色 */
-  --fan-success: #2eb872;
-  --fan-success-soft: rgba(46, 184, 114, 0.12);
+  --fan-success: #3ddc97;
+  --fan-success-soft: rgba(61, 220, 151, 0.14);
   --fan-warning: #f5a623;
-  --fan-warning-soft: rgba(245, 166, 35, 0.12);
-  --fan-danger: #e5484d;
-  --fan-danger-soft: rgba(229, 72, 77, 0.12);
-  --fan-like: #ff5d73;
+  --fan-warning-soft: rgba(245, 166, 35, 0.14);
+  --fan-danger: #e05b57;
+  --fan-danger-soft: rgba(224, 91, 87, 0.16);
+  --fan-like: #ff6b81;
 
   /* 圆角 */
-  --fan-radius-sm: 8px;
-  --fan-radius-md: 12px;
-  --fan-radius-lg: 16px;
-  --fan-radius-xl: 24px;
+  --fan-radius-sm: 6px;
+  --fan-radius-md: 10px;
+  --fan-radius-lg: 14px;
+  --fan-radius-xl: 20px;
   --fan-radius-full: 999px;
 
-  /* 细腻多层阴影 */
-  --fan-shadow-xs: 0 1px 2px rgba(20, 24, 40, 0.05);
-  --fan-shadow-card: 0 1px 2px rgba(20, 24, 40, 0.04), 0 6px 18px rgba(20, 24, 40, 0.05);
-  --fan-shadow-card-hover: 0 2px 4px rgba(20, 24, 40, 0.05), 0 12px 32px rgba(20, 24, 40, 0.09);
-  --fan-shadow-pop: 0 12px 44px rgba(15, 17, 25, 0.18);
-  --fan-shadow-btn: 0 6px 16px rgba(77, 107, 254, 0.3);
+  /* 阴影（暗色下克制） */
+  --fan-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --fan-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --fan-shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --fan-shadow-pop: 0 12px 44px rgba(0, 0, 0, 0.6);
+  --fan-shadow-btn: 0 6px 16px rgba(31, 111, 255, 0.32);
 
   /* 动效曲线与时长 */
   --fan-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --fan-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --fan-dur: 0.24s;
+  --fan-dur: 0.22s;
 
-  /* 字体（全部为系统字体，零网络请求） */
+  /* 字体（系统字体，零网络请求） */
   --fan-font: -apple-system, BlinkMacSystemFont, "PingFang SC",
     "HarmonyOS Sans SC", "Source Han Sans SC", "Microsoft YaHei UI",
     "Microsoft YaHei", "Segoe UI", sans-serif;
@@ -67,48 +68,20 @@
     "JetBrains Mono", Consolas, "Courier New", monospace;
 
   /* 尺寸 */
-  --fan-header-h: 52px;
-  --fan-nav-h: 62px;
+  --fan-header-h: 56px;
+  --fan-nav-h: 58px;
   --fan-page-pad: 16px;
   --fan-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --fan-shimmer: rgba(255, 255, 255, 0.05);
+
+  /* 知乎画布宽度：截图 1280 / 3 ≈ 427 */
+  --fan-canvas: 430px;
 }
 
-/* ---------- 设计 Token：夜间模式（由内联脚本在首帧前挂载 data-theme） ---------- */
-:root[data-theme="dark"] {
+/* 任何 data-theme 都保持暗色，避免旧主题脚本把页面切亮 */
+:root[data-theme="dark"],
+:root[data-theme="light"] {
   color-scheme: dark;
-
-  --fan-primary: #6d8bff;
-  --fan-primary-strong: #8ba3ff;
-  --fan-primary-soft: rgba(109, 139, 255, 0.16);
-  --fan-primary-softer: rgba(109, 139, 255, 0.08);
-  --fan-gradient: linear-gradient(135deg, #5b7cfa 0%, #8a5cf6 100%);
-
-  --fan-bg: #0f1116;
-  --fan-bg-deep: #08090c;
-  --fan-surface: #171a21;
-  --fan-surface-2: #1f232d;
-  --fan-text: #e9ebf2;
-  --fan-text-2: #a9b0c3;
-  --fan-text-3: #697184;
-  --fan-border: #262b37;
-  --fan-divider: #1e222c;
-  --fan-hairline: rgba(255, 255, 255, 0.06);
-  --fan-header-bg: rgba(15, 17, 22, 0.8);
-  --fan-nav-bg: rgba(15, 17, 22, 0.88);
-
-  --fan-success: #34c98a;
-  --fan-success-soft: rgba(52, 201, 138, 0.14);
-  --fan-warning: #f6b43c;
-  --fan-warning-soft: rgba(246, 180, 60, 0.14);
-  --fan-danger: #f0616b;
-  --fan-danger-soft: rgba(240, 97, 107, 0.14);
-  --fan-like: #ff6b80;
-
-  --fan-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
-  --fan-shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.32);
-  --fan-shadow-pop: 0 12px 48px rgba(0, 0, 0, 0.5);
-  --fan-shadow-btn: 0 6px 16px rgba(91, 124, 250, 0.4);
-  --fan-shimmer: rgba(255, 255, 255, 0.05);
 }
 
 /* ---------- 重置样式 ---------- */
@@ -221,6 +194,18 @@ h1, h2, h3, h4, h5, h6 {
 /* 数字等宽，避免跳动 */
 .fan-num {
   font-variant-numeric: tabular-nums;
+}
+
+/* 内联图标兜底尺寸（具体上下文可覆盖） */
+.fan-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+/* hidden 属性优先于组件自身的 display，避免隐藏后仍占位 */
+[hidden] {
+  display: none !important;
 }
 
 /* ---------- 关键帧动画 ---------- */

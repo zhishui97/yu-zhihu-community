@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
    彧（yù）· 公共组件样式
    卡片 / 按钮 / 底部导航 / 选项卡 / 表单 / 开关 / 骨架屏 /
@@ -160,7 +161,7 @@
   color: transparent;
 }
 
-/* ---------- 底部导航栏 ---------- */
+/* ---------- 底部导航栏（知乎暗色：首页 / 看山 / + / 消息 / 我的） ---------- */
 .fan-nav {
   position: fixed;
   bottom: 0;
@@ -168,14 +169,16 @@
   z-index: 60;
   display: flex;
   width: 100%;
-  max-width: 750px;
+  max-width: var(--fan-canvas);
   height: calc(var(--fan-nav-h) + var(--fan-safe-bottom));
-  padding-bottom: var(--fan-safe-bottom);
+  padding: 5px 0 var(--fan-safe-bottom);
   transform: translateX(-50%);
   background: var(--fan-nav-bg);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
   border-top: 1px solid var(--fan-hairline);
+}
+/* hidden 属性必须能真正隐藏导航（否则发布页会被空导航条盖住底部按钮） */
+.fan-nav[hidden] {
+  display: none;
 }
 .fan-nav__item {
   position: relative;
@@ -184,29 +187,27 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  font-size: 11px;
-  color: var(--fan-text-3);
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--fan-text-2);
   transition: color var(--fan-dur) var(--fan-ease);
   -webkit-tap-highlight-color: transparent;
 }
 .fan-nav__icon {
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
   transition: transform var(--fan-dur) var(--fan-spring);
 }
 .fan-nav__label {
   line-height: 1;
 }
 .fan-nav__item.is-active {
-  color: var(--fan-primary);
+  color: #ffffff;
   font-weight: 600;
 }
-.fan-nav__item.is-active .fan-nav__icon {
-  transform: translateY(-1px);
-}
 .fan-nav__item:active .fan-nav__icon {
-  transform: scale(0.84);
+  transform: scale(0.86);
 }
 .fan-nav__badge {
   position: absolute;
@@ -225,32 +226,48 @@
   box-shadow: 0 2px 6px rgba(229, 72, 77, 0.4);
   animation: fan-badge-in var(--fan-dur) var(--fan-spring);
 }
-/* 居中"发布"按钮 */
+/* 未读红点（截图中的消息角标只有点，不显示数字） */
+.fan-nav__dot {
+  position: absolute;
+  top: 12px;
+  left: calc(50% + 7px);
+  width: 8px;
+  height: 8px;
+  background: #e05b57;
+  border-radius: 50%;
+}
+/* 我的：头像图标 */
+.fan-nav__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--fan-surface-2);
+}
+/* 居中「+」按钮 */
 .fan-nav__item--center {
-  justify-content: flex-end;
+  justify-content: center;
+  padding-bottom: 0;
 }
 .fan-nav__center {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 46px;
-  height: 46px;
-  margin-top: -14px;
-  color: #fff;
-  background: var(--fan-gradient);
-  border-radius: 50%;
-  box-shadow: var(--fan-shadow-btn);
-  transition: transform var(--fan-dur) var(--fan-ease), box-shadow var(--fan-dur) var(--fan-ease);
+  height: 36px;
+  color: #ffffff;
+  background: #1f6fff;
+  border-radius: 18px;
+  transition: transform var(--fan-dur) var(--fan-ease), filter var(--fan-dur) var(--fan-ease);
 }
 .fan-nav__item--center:active .fan-nav__center {
-  transform: scale(0.9);
-}
-.fan-nav__item--center.is-active .fan-nav__center {
-  box-shadow: 0 8px 22px rgba(91, 124, 250, 0.45);
+  transform: scale(0.92);
+  filter: brightness(0.9);
 }
 .fan-nav__center-icon {
   width: 22px;
   height: 22px;
+  stroke-width: 2.2;
 }
 
 /* ---------- 操作栏（点赞 / 评论 / 分享） ---------- */

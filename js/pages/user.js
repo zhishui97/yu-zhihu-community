@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-04 */
 /* ============================================================
    彧（yù）· 用户主页（他人主页）
    认证资料卡（关注切换 + 本地持久化）/ 数据统计
@@ -53,7 +54,7 @@ function renderProfile() {
         <div class="fan-u-profile__avatar">${fanAvatar(p.name, p.avatarSeed, 66)}</div>
         <div class="fan-u-profile__who">
           <h1 class="fan-u-profile__name">${escapeHtml(p.name)}
-            ${p.verified ? `<span class="fan-u-profile__badge">${svgOf('check')}已认证</span>` : ''}
+            ${p.verified ? `<span class="fan-u-profile__badge">${svgOf('check', 'fan-icon')}已认证</span>` : ''}
           </h1>
           <p class="fan-u-profile__bio">${escapeHtml(p.bio || '')}</p>
         </div>
@@ -118,7 +119,7 @@ function renderUList(key) {
 function activityHTML(a, i) {
   return `
   <article class="fan-card fan-u-activity" style="animation-delay:${i * 45}ms">
-    <span class="fan-u-activity__icon fan-u-activity__icon--${a.type}">${svgOf(ACT_ICON[a.type] || 'comment')}</span>
+    <span class="fan-u-activity__icon fan-u-activity__icon--${a.type}">${svgOf(ACT_ICON[a.type] || 'comment', 'fan-icon')}</span>
     <div class="fan-u-activity__text">
       ${escapeHtml(a.text)}
       <span class="fan-u-activity__time">${formatTime(a.time)}</span>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="深海热泉微生物">
+  <defs>
+    <radialGradient id="sea" cx=".5" cy=".35" r=".8">
+      <stop offset="0" stop-color="#123a4a"/>
+      <stop offset=".55" stop-color="#071824"/>
+      <stop offset="1" stop-color="#020609"/>
+    </radialGradient>
+    <radialGradient id="ventGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffb35b" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sea)"/>
+  <circle cx="226" cy="250" r="150" fill="url(#ventGlow)"/>
+  <g fill="#7fd4e8" opacity=".55">
+    <circle cx="56" cy="74" r="3"/><circle cx="110" cy="130" r="2"/><circle cx="320" cy="70" r="2.4"/>
+    <circle cx="360" cy="150" r="1.8"/><circle cx="88" cy="220" r="2.2"/><circle cx="300" cy="188" r="1.6"/>
+    <circle cx="152" cy="54" r="1.4"/><circle cx="270" cy="120" r="2"/>
+  </g>
+  <g fill="none" stroke="#4d8fa3" stroke-width="1.4" opacity=".35">
+    <path d="M20 330c80-30 160-26 240 10s100 30 140 10"/>
+    <path d="M0 360c100-20 200-10 300 22s100 10 100 10"/>
+  </g>
+  <path d="M116 400c10-70 26-112 66-128 32-12 62 0 78 26 12 20 26 60 30 102z" fill="#061014"/>
+  <path d="M190 276c-8-56 4-96 28-120 18-18 42-20 58-6 12 12 14 30 4 42-12 16-34 16-48 4-10-8-14-20-12-34-12 40-18 74-16 114z" fill="#0a1c22"/>
+  <path d="M222 240c8-24 26-36 42-28 12 6 16 20 8 30-8 10-22 10-30 2" fill="none" stroke="#ffb35b" stroke-width="4" opacity=".6"/>
+  <g fill="#ffc477" opacity=".8">
+    <circle cx="222" cy="206" r="4"/><circle cx="244" cy="184" r="3"/><circle cx="262" cy="166" r="2.4"/>
+    <circle cx="212" cy="226" r="2.6"/><circle cx="280" cy="150" r="2"/>
+  </g>
+  <g fill="#eaf6ff" opacity=".7">
+    <circle cx="230" cy="300" r="2"/><circle cx="260" cy="320" r="1.6"/><circle cx="300" cy="290" r="1.8"/>
+    <circle cx="180" cy="330" r="1.5"/><circle cx="140" cy="300" r="1.2"/>
+  </g>
+  <path d="M0 382c100-10 200 6 300 18" stroke="#2c5a68" stroke-width="2" opacity=".5" fill="none"/>
+</svg>

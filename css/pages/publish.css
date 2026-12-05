@@ -1,186 +1,330 @@
+/* 24002120314 樊博 · 2026-12-02 · 知乎暗色一比一还原 */
 /* ============================================================
-   彧（yù）· 发布页样式
-   提问 / 回答分段 / 分类单选 / 话题添加 / AI 润色
-   字数统计 / 发布按钮 / 成功动画弹层
+   彧（yù）· 发布页样式（知乎暗色还原）
+   全屏编辑器 / 媒体瓦片 / 工具栏 / 底部三入口
    ============================================================ */
 
-.fan-publish-card {
-  padding: 16px;
-  margin-bottom: 14px;
-}
-.fan-publish-card .fan-segment {
-  margin-bottom: 18px;
-}
-
-/* ---------- 区块标题 ---------- */
-.fan-pub-title {
+/* ---------- 顶栏 ---------- */
+.fan-pub-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
-  font-size: 13.5px;
-  font-weight: 600;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--fan-bg);
 }
-.fan-pub-title__meta {
-  display: flex;
+.fan-pub-draft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 15.5px;
+  color: var(--fan-text-2);
+}
+.fan-pub-draft .fan-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- 编辑器 ---------- */
+.fan-pub-compose {
+  padding: 0 16px 118px;
+}
+.fan-pub-circle {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  height: 38px;
+  margin: 2px 0 26px;
+  padding: 0 14px;
+  font-size: 16px;
+  color: #f4f5f7;
+  background: #26262c;
+  border-radius: var(--fan-radius-full);
+}
+.fan-pub-circle .fan-icon {
+  width: 19px;
+  height: 19px;
+  color: #c3c6cd;
+}
+.fan-pub-circle .fan-icon:last-child {
+  width: 15px;
+  height: 15px;
+  color: #8a8d96;
+}
+.fan-pub-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.fan-pub-title {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  font-size: 21px;
+  font-weight: 500;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.fan-pub-title::placeholder {
+  font-size: 18px;
   font-weight: 400;
   color: var(--fan-text-3);
 }
-.fan-pub-meta-icon {
-  width: 12px;
-  height: 12px;
-}
-.fan-field__counter {
+.fan-pub-body {
   display: block;
-  margin-top: 4px;
-  text-align: right;
-}
-
-/* ---------- 分类单选 ---------- */
-.fan-pub-cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.fan-pub-cat {
-  padding: 6px 14px;
-  font-size: 13px;
-  color: var(--fan-text-2);
-  background: var(--fan-surface-2);
-  border: 1px solid var(--fan-border);
-  border-radius: var(--fan-radius-full);
-  transition: color var(--fan-dur) var(--fan-ease), background-color var(--fan-dur) var(--fan-ease),
-    border-color var(--fan-dur) var(--fan-ease), transform var(--fan-dur) var(--fan-spring);
-}
-.fan-pub-cat:active {
-  transform: scale(0.94);
-}
-.fan-pub-cat.is-active {
-  color: var(--fan-primary);
-  font-weight: 500;
-  background: var(--fan-primary-soft);
-  border-color: var(--fan-primary);
-}
-
-/* ---------- 话题添加 ---------- */
-.fan-pub-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.fan-pub-topic {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 6px 5px 12px;
-  font-size: 12.5px;
-  color: var(--fan-primary);
-  background: var(--fan-primary-soft);
-  border-radius: var(--fan-radius-full);
-  animation: fan-pop 0.35s var(--fan-spring);
-}
-.fan-pub-topic__del {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  color: var(--fan-primary);
-  border-radius: 50%;
-}
-.fan-pub-topic__del .fan-icon {
-  width: 12px;
-  height: 12px;
-}
-.fan-pub-topic__del:active {
-  background: rgba(77, 107, 254, 0.16);
-}
-.fan-pub-topic-add {
-  flex: none;
-  min-width: 0;
-  padding: 6px 10px;
-  font-size: 12.5px;
-  color: var(--fan-text-3);
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+  padding: 0;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #e8e9ee;
   background: transparent;
-  border: 1px dashed var(--fan-border);
-  border-radius: var(--fan-radius-full);
-}
-.fan-pub-topic-add:focus {
+  border: none;
   outline: none;
-  color: var(--fan-primary);
-  border-color: var(--fan-primary);
+  resize: none;
 }
-
-/* ---------- 润色预览弹层 ---------- */
-.fan-polish-body {
-  text-align: left;
-}
-.fan-polish-block {
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  background: var(--fan-surface-2);
-  border-radius: var(--fan-radius-md);
-}
-.fan-polish-block__label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 11.5px;
+.fan-pub-body::placeholder {
   color: var(--fan-text-3);
 }
-.fan-polish-block__text {
-  font-size: 13.5px;
-  line-height: 1.8;
-  color: var(--fan-text-2);
-  word-break: break-all;
-}
-.fan-polish-block--new {
-  background: var(--fan-primary-soft);
-  border: 1px solid rgba(77, 107, 254, 0.28);
-}
-.fan-polish-block--new .fan-polish-block__text {
-  color: var(--fan-text);
-}
 
-/* ---------- 发布成功弹层 ---------- */
-.fan-success {
-  text-align: center;
-}
-.fan-success__icon {
+/* ---------- 媒体瓦片 ---------- */
+.fan-pub-media {
   display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fan-pub-media::-webkit-scrollbar {
+  display: none;
+}
+.fan-pub-media__tile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  margin: 8px auto 16px;
-  color: #fff;
-  background: linear-gradient(135deg, #3ec9a7, #2ea6f2);
-  border-radius: 50%;
-  box-shadow: 0 12px 28px rgba(46, 201, 167, 0.35);
-  animation: fan-pop 0.5s var(--fan-spring);
+  gap: 10px;
+  width: 126px;
+  height: 126px;
+  font-size: 16px;
+  color: var(--fan-text-2);
+  background: linear-gradient(160deg, #2b2b31 0%, #242429 100%);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
 }
-.fan-success__icon .fan-icon {
+.fan-pub-media__tile .fan-icon {
   width: 30px;
   height: 30px;
-  stroke-dasharray: 44;
-  stroke-dashoffset: 44;
-  animation: fan-draw 0.6s var(--fan-ease) 0.25s forwards;
+  color: #a7aab4;
 }
-.fan-success__title {
-  font-size: 17px;
-  font-weight: 700;
+.fan-pub-media__tile--ai {
+  color: #e8e9ee;
+  background: linear-gradient(160deg, #201e2f 0%, #242031 100%);
+  border-color: rgba(140, 110, 255, 0.35);
 }
-.fan-success__desc {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--fan-text-3);
+.fan-pub-media__tile--ai .fan-icon {
+  color: #a78bfa;
+}
+.fan-pub-media__preview {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 126px;
+  height: 126px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.fan-pub-media__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fan-pub-media__remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+}
+.fan-pub-media__remove .fan-icon {
+  width: 13px;
+  height: 13px;
 }
 
-/* ---------- 发布按钮 ---------- */
-.fan-publish-submit {
-  position: sticky;
-  bottom: 12px;
-  z-index: 10;
+/* ---------- 工具栏 ---------- */
+.fan-pub-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28px;
+}
+.fan-pub-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #e8e9ee;
+}
+.fan-pub-tool .fan-icon {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.7;
+}
+.fan-pub-tool:active {
+  opacity: 0.65;
+}
+.fan-pub-toolbar__divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.fan-pub-tool--magic {
+  color: #dfe2e8;
+}
+
+/* ---------- 分隔线 + 设置行 ---------- */
+.fan-pub-hr {
+  height: 1px;
+  margin: 22px 0 0;
+  background: rgba(255, 255, 255, 0.16);
+}
+.fan-pub-rows {
+  padding-top: 4px;
+}
+.fan-pub-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 0;
+  font-size: 17px;
+  color: #f2f3f5;
+  text-align: left;
+}
+.fan-pub-row__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: #f2f3f5;
+}
+.fan-pub-row__icon .fan-icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.7;
+}
+.fan-pub-row__text {
+  flex: 1;
+}
+.fan-pub-row__arrow {
+  width: 18px;
+  height: 18px;
+  color: var(--fan-text-3);
+}
+.fan-pub-settings {
+  padding: 0 0 10px 38px;
+}
+.fan-pub-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 15.5px;
+  color: #e8e9ee;
+}
+.fan-pub-setting + .fan-pub-setting {
+  border-top: 1px solid var(--fan-hairline);
+}
+
+/* ---------- 底部三入口 ---------- */
+.fan-pub-actions {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--fan-canvas);
+  padding: 10px 16px calc(10px + var(--fan-safe-bottom));
+  background: var(--fan-bg);
+  border-top: 1px solid var(--fan-hairline);
+  transform: translateX(-50%);
+}
+.fan-pub-action {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 54px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: transform var(--fan-dur) var(--fan-ease), filter var(--fan-dur) var(--fan-ease);
+}
+.fan-pub-action:active {
+  transform: scale(0.98);
+  filter: brightness(0.92);
+}
+.fan-pub-action__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+.fan-pub-action__icon .fan-icon {
+  width: 24px;
+  height: 24px;
+}
+.fan-pub-action--question {
+  color: #eafff7;
+  background: linear-gradient(180deg, #173b31 0%, #123028 100%);
+  border-color: #265246;
+}
+.fan-pub-action--question .fan-pub-action__icon {
+  color: #98e6ce;
+}
+.fan-pub-action--answer {
+  color: #eef5ff;
+  background: linear-gradient(180deg, #1c2b44 0%, #172239 100%);
+  border-color: #2c4166;
+}
+.fan-pub-action--answer .fan-pub-action__icon {
+  color: #89bbff;
+}
+.fan-pub-action--article {
+  color: #fff4e6;
+  background: linear-gradient(180deg, #3a2a14 0%, #2f2210 100%);
+  border-color: #55401e;
+}
+.fan-pub-action--article .fan-pub-action__icon {
+  color: #f0a63a;
+}
+
+/* ---------- 投票输入 ---------- */
+.fan-poll-form .fan-input {
+  width: 100%;
 }

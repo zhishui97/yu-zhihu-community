@@ -1,31 +1,18 @@
 <!DOCTYPE html>
-<!-- 24002120314 樊博 -->
+<!-- 24002120314 樊博 · 2026-12-04 -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f5f8">
+  <meta name="theme-color" content="#1a1b1f">
   <meta name="description" content="彧 - 移动端知识问答社区 · AI 直答">
   <title>彧 - 直答 - 24002120314 樊博</title>
   <link rel="icon" href="images/icons/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/fanbo.css">
   <link rel="stylesheet" href="css/pages/ai.css">
   <script>
-    /* 首帧前确定主题，避免夜间模式闪烁 */
-    (function () {
-      try {
-        var raw = localStorage.getItem('fan_theme');
-        var t = raw ? JSON.parse(raw) : null;
-        if (t !== 'dark' && t !== 'light') {
-          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    })();
+    /* 全站固定暗色，避免主题切换导致首帧闪烁 */
+    document.documentElement.setAttribute('data-theme', 'dark');
   </script>
 </head>
 <body>

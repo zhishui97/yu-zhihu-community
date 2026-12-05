@@ -26,3 +26,9 @@ npm-debug.log*
 
 # 操作系统缓存
 $RECYCLE.BIN/
+
+# 本地数据库与密钥（数据库文件可导出为 SQL 后提交）
+data/yu.db
+data/yu.db-shm
+data/yu.db-wal
+.env

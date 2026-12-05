@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="候鸟与磁场">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#182a3d"/>
+      <stop offset=".55" stop-color="#4b5d6b"/>
+      <stop offset="1" stop-color="#c9a06a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe1a8" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffb35b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <circle cx="280" cy="250" r="90" fill="url(#sun)"/>
+  <circle cx="280" cy="250" r="26" fill="#ffe9bf" opacity=".85"/>
+  <g fill="none" stroke="#dcecff" stroke-width="1.5" opacity=".32">
+    <path d="M-20 150c80-50 160-40 240 20s140 50 200-10"/>
+    <path d="M-20 190c80-50 160-40 240 20s140 50 200-10"/>
+    <path d="M-20 230c80-50 160-40 240 20s140 50 200-10"/>
+  </g>
+  <g fill="#10151a">
+    <path d="M80 130c14-10 30-10 44 0-8-2-14-1-22 5-8-6-14-7-22-5z"/>
+    <path d="M146 96c10-8 22-8 32 0-6-1-10 0-16 4-6-4-10-5-16-4z"/>
+    <path d="M210 140c12-9 26-9 38 0-7-2-12-1-19 4-7-5-12-6-19-4z"/>
+    <path d="M256 84c9-7 19-7 28 0-5-1-9 0-14 3-5-3-9-4-14-3z"/>
+    <path d="M316 120c11-8 23-8 34 0-6-1-11 0-17 4-6-4-11-5-17-4z"/>
+  </g>
+  <path d="M0 350c60-24 120-30 180-16s120 24 220 4v62H0z" fill="#11171a"/>
+  <path d="M0 374c90-20 180-16 270 8 60 16 100 16 130 2v16H0z" fill="#070a0b"/>
+  <g fill="#efdfb9" opacity=".65">
+    <circle cx="50" cy="70" r="2"/><circle cx="120" cy="60" r="1.4"/><circle cx="340" cy="70" r="1.8"/>
+    <circle cx="370" cy="160" r="1.4"/><circle cx="40" cy="190" r="1.2"/>
+  </g>
+  <path d="M60 280c30-16 60-18 90-6" stroke="#f0d6a0" stroke-width="2" opacity=".4" fill="none"/>
+</svg>

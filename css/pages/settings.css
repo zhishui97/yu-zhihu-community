@@ -1,3 +1,4 @@
+/* 24002120314 樊博 · 2026-12-04 */
 /* ============================================================
    彧（yù）· 设置页样式
    个人资料表单 / 头像选择弹层 / 主题模式与夜间开关
@@ -134,4 +135,18 @@
 .fan-dev__row b {
   font-weight: 600;
   color: var(--fan-text);
+}
+
+/* ---------- 设置行右侧箭头 ---------- */
+/* 与 mine.css 中的同名规则一致：SVG 不设尺寸会按默认的 300×150 渲染 */
+.fan-list-item__arrow {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--fan-text-3);
+}
+.fan-setting-row__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="实验室生物材料">
+  <defs>
+    <linearGradient id="lab" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1a1e"/>
+      <stop offset="1" stop-color="#030607"/>
+    </linearGradient>
+    <radialGradient id="dish" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#7ff2d0" stop-opacity=".8"/>
+      <stop offset=".55" stop-color="#2fc9a6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#2fc9a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9fe9e0" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#4d7f86" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#lab)"/>
+  <g stroke="#4a7a80" stroke-width="1.2" opacity=".25" fill="none">
+    <path d="M0 90h400M0 130h400M0 170h400M60 0v400M120 0v400M180 0v400M240 0v400M300 0v400M360 0v400"/>
+  </g>
+  <rect x="0" y="300" width="400" height="100" fill="#0a1012"/>
+  <ellipse cx="200" cy="300" rx="190" ry="24" fill="#132226" opacity=".8"/>
+  <ellipse cx="210" cy="282" rx="110" ry="42" fill="#0e1a1d" stroke="#3f666d" stroke-width="3"/>
+  <ellipse cx="210" cy="278" rx="94" ry="32" fill="url(#dish)"/>
+  <g fill="#8ff5d7" opacity=".75">
+    <circle cx="170" cy="270" r="8"/><circle cx="196" cy="286" r="6"/><circle cx="224" cy="268" r="7"/>
+    <circle cx="248" cy="282" r="5"/><circle cx="208" cy="258" r="4"/>
+  </g>
+  <g fill="none" stroke="#bff9e9" stroke-width="1.4" opacity=".55">
+    <path d="M160 262c14-16 34-20 50-8s18 30 6 40"/>
+    <path d="M238 252c12-10 26-8 34 4"/>
+  </g>
+  <g transform="translate(304 110) rotate(24)">
+    <rect x="-9" y="0" width="18" height="120" rx="8" fill="url(#glass)"/>
+    <rect x="-4" y="8" width="8" height="86" rx="4" fill="#7fe7d6" opacity=".45"/>
+    <path d="M-9 120h18l14 26H-23z" fill="url(#glass)"/>
+  </g>
+  <g fill="#8fe8dc" opacity=".5">
+    <circle cx="310" cy="270" r="3"/><circle cx="330" cy="250" r="2"/><circle cx="342" cy="286" r="2.4"/>
+  </g>
+  <g fill="none" stroke="#5d8b92" stroke-width="1.5" opacity=".5">
+    <path d="M40 150c30-20 60-20 90 0M270 150c24-16 48-16 72 0"/>
+  </g>
+</svg>
