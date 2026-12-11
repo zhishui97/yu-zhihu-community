@@ -1,85 +1,178 @@
-/* 24002120314 樊博 · 2026-12-04 */
+/* 24002120314 樊博 · 2026-12-09 */
 /* ============================================================
    彧（yù）· 搜索页
-   头部内联搜索栏 / 搜索历史与热门搜索
-   防抖实时过滤 / 关键词高亮 / 空状态与骨架屏
+   顶部大搜索卡 / 历史搜索 / 猜你想搜 / 搜索发现 / 按住提问
+   实时过滤 / 关键词高亮 / 空状态与错误重试
    ============================================================ */
 
-import { fetchQuestions } from '../api.js';
+import { fanFetchQuestions } from '../api.js';
 import {
-  initPage,
-  svgOf,
-  showModal,
-  showToast,
-  renderEmpty,
-  renderError,
+  fanInitPage,
+  fanSvgOf,
+  fanShowModal,
+  fanShowToast,
+  fanRenderEmpty,
+  fanRenderError,
 } from '../components.js';
-import { storage, formatNumber, escapeHtml, escapeRegExp, debounce, getQueryParam } from '../utils.js';
+import {
+  fanStorage,
+  fanFormatNumber,
+  fanEscapeHtml,
+  fanEscapeRegExp,
+  fanDebounce,
+  fanGetQueryParam,
+} from '../utils.js';
 
-/* ---------- 页面骨架：返回 + 内联搜索栏 ---------- */
-const { main } = initPage({
-  back: true,
+/* ---------- 顶部大搜索卡（返回 + 输入 + AI 搜索 + 搜索按钮） ---------- */
+const { main, header } = fanInitPage({
   nav: false,
   headerCustom: `
-    <div class="fan-header__inner">
-      <button type="button" class="fan-header__back" data-back aria-label="返回上一页">${svgOf('chevronLeft')}</button>
-      <div class="fan-search-bar">
-        ${svgOf('search', 'fan-search-bar__icon')}
-        <input type="search" id="searchInput" class="fan-search-bar__input"
+    <div class="fan-search-hero">
+      <div class="fan-search-hero__field">
+        <button type="button" class="fan-search-back" data-back aria-label="返回上一页">${fanSvgOf('chevronLeft')}</button>
+        <input type="search" id="searchInput" class="fan-search-hero__input"
           placeholder="搜索问题、话题、关键词" aria-label="搜索内容" autocomplete="off">
-        <button type="button" class="fan-search-bar__clear" id="searchClear" data-act="clear-input" hidden aria-label="清空输入">${svgOf('close', 'fan-icon')}</button>
       </div>
-      <button type="button" class="fan-search-go" id="searchGo" data-act="go">搜索</button>
+      <div class="fan-search-hero__actions">
+        <button type="button" class="fan-search-ai" data-act="ai-toggle" aria-pressed="false">
+          <span class="fan-search-ai__spark">${fanSvgOf('sparkle')}</span>
+          <span>AI 搜索</span>
+          <span class="fan-search-toggle" aria-hidden="true"><i></i></span>
+        </button>
+        <button type="button" class="fan-search-submit" data-act="go">搜索</button>
+      </div>
     </div>`,
 });
 
-const HOT_KEYWORDS = ['如何高效学习', 'AI 学习工具', '前端开发', '时间管理', '考研上岸', '图书馆', '深色模式', '知识管理'];
+header.classList.add('fan-header--search');
+main.classList.add('fan-search-main');
 
-let questionsCache = null;   // fetch 缓存，只请求一次
+const EYE_OFF_SVG = '<svg class="fan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.5 5.3A10.7 10.7 0 0 1 12 5c5.7 0 9 7 9 7a17 17 0 0 1-3.2 4.2"/><path d="M6.3 6.3C3.5 8.2 2 11 2 11s3.5 7 10 7a10.6 10.6 0 0 0 4.3-.9"/></svg>';
+
+const SAMPLE_HISTORY = ['如何高效学习前端开发', 'AI 学习工具', '时间管理', '知识管理体系', '图书馆资源'];
+
+const GUESS = [
+  { text: '长期熬夜的人后来怎么样了', hot: true },
+  { text: '为什么英语表达不了汉语', hot: false },
+  { text: '如何高效利用图书馆', hot: false },
+  { text: 'AI 学习工具真的有用吗', hot: true },
+  { text: '如何建立知识管理体系', hot: false },
+  { text: '旅行真的能让人找到自我吗', hot: false },
+  { text: '大学生如何建立稳定作息', hot: false },
+  { text: '如何评价小米 15 Ultra', hot: false },
+];
+
+const DISCOVER = [
+  { text: '长期熬夜的人，后来都怎么样了？', heat: '602 万', tag: '热', dot: 'hot' },
+  { text: '为什么英语表达不了汉语中「良揪」「Q弹」「筋道」等概念？', heat: '527 万', tag: '热', dot: 'hot' },
+  { text: '如何高效利用图书馆资源完成论文写作？', heat: '449 万', tag: '新', dot: 'new' },
+  { text: '为什么越来越多的人开始选择极简生活？', heat: '372 万', tag: '', dot: 'gray' },
+  { text: '普通人如何建立自己的知识管理体系？', heat: '367 万', tag: '', dot: 'gray' },
+  { text: '旅行真的能让人找到自我吗？', heat: '362 万', tag: '新', dot: 'new' },
+  { text: '大学生如何在大学期间建立稳定作息？', heat: '352 万', tag: '', dot: 'gray' },
+  { text: '如何评价小米 15 Ultra 的影像系统？', heat: '309 万', tag: '热', dot: 'hot' },
+  { text: '有哪些适合大学生的高质量免费学习资源？', heat: '298 万', tag: '新', dot: 'new' },
+];
+
+let questionsCache = null;
 let currentKw = '';
+let aiEnabled = false;
+let showAllHistory = false;
 
 main.innerHTML = `<div id="searchBody" aria-live="polite"></div>`;
 
 const input = document.getElementById('searchInput');
-const clearBtn = document.getElementById('searchClear');
 const body = document.getElementById('searchBody');
+const aiBtn = header.querySelector('[data-act="ai-toggle"]');
 
-/* ---------- 初始面板：历史 + 热门 ---------- */
+function getHistory() {
+  const stored = fanStorage.get('fan_search_history', null);
+  return Array.isArray(stored) ? stored : SAMPLE_HISTORY;
+}
+
+/* ---------- 初始面板：历史 / 猜你想搜 / 搜索发现 ---------- */
 function renderInitial() {
-  const history = storage.get('fan_search_history', []);
+  const history = getHistory();
+  const visibleHistory = showAllHistory ? history : history.slice(0, 3);
+  const historyHTML = visibleHistory.length
+    ? visibleHistory.map((h, i) => `
+        <button type="button" class="fan-search-history__chip${i === 0 ? ' is-wide' : ''}" data-chip="${fanEscapeHtml(h)}">${fanEscapeHtml(h)}</button>`).join('')
+    : '<p class="fan-search-empty">暂无搜索历史</p>';
+
   body.innerHTML = `
-    <section>
-      <h2 class="fan-search-panel__title">搜索历史
-        ${history.length ? `<button type="button" class="fan-search-panel__clear" data-act="clear-history">${svgOf('trash')}清空</button>` : ''}
+    <section class="fan-search-section">
+      <h2 class="fan-search-title">
+        <span class="fan-search-title__bar" aria-hidden="true"></span>
+        <span>历史搜索</span>
+        ${history.length ? `<button type="button" class="fan-search-title__action" data-act="clear-history" aria-label="清空搜索历史">${fanSvgOf('trash')}</button>` : ''}
       </h2>
-      <div class="fan-search-chips">
-        ${history.length
-          ? history.map((h) => `<button type="button" class="fan-search-chip" data-chip="${escapeHtml(h)}">${svgOf('clock')}${escapeHtml(h)}</button>`).join('')
-          : '<p style="font-size:12.5px;color:var(--fan-text-3)">暂无搜索历史，试试下面的热门搜索吧</p>'}
+      <div class="fan-search-history">
+        ${historyHTML}
+        ${history.length > 3 ? `<button type="button" class="fan-search-more" data-act="more-history" aria-label="${showAllHistory ? '收起历史' : '展开历史'}">${fanSvgOf('chevronDown')}</button>` : ''}
       </div>
     </section>
-    <section>
-      <h2 class="fan-search-panel__title">热门搜索</h2>
-      <div class="fan-card fan-search-hotlist">
-        ${HOT_KEYWORDS.map((t, i) => `
-          <button type="button" class="fan-search-hot" data-chip="${escapeHtml(t)}">
-            <span class="fan-search-hot__rank${i < 3 ? ' is-top' : ''}">${i + 1}</span>
-            <span class="fan-search-hot__title">${escapeHtml(t)}</span>
-            <span class="fan-search-hot__heat">${formatNumber(12000 - i * 1370)} 热度</span>
+
+    <section class="fan-search-section">
+      <h2 class="fan-search-title">
+        <span class="fan-search-title__bar" aria-hidden="true"></span>
+        <span>猜你想搜</span>
+        <span class="fan-search-title__actions">
+          <button type="button" class="fan-search-iconbtn" data-act="refresh-guess" aria-label="换一换">${fanSvgOf('refresh')}</button>
+          <button type="button" class="fan-search-iconbtn" data-act="toggle-guess" aria-label="隐藏猜你想搜">${EYE_OFF_SVG}</button>
+        </span>
+      </h2>
+      <div class="fan-search-guess" id="guessGrid">
+        ${GUESS.map((item) => `
+          <button type="button" class="fan-search-guess__item" data-chip="${fanEscapeHtml(item.text)}">
+            <span class="fan-search-guess__text">${fanEscapeHtml(item.text)}</span>
+            ${item.hot ? '<span class="fan-search-tag fan-search-tag--hot">热</span>' : ''}
           </button>`).join('')}
       </div>
-    </section>`;
+    </section>
+
+    <section class="fan-search-section fan-search-discover">
+      <h2 class="fan-search-title fan-search-title--discover">
+        <span class="fan-search-title__bar" aria-hidden="true"></span>
+        <span>搜索发现</span>
+      </h2>
+      <div class="fan-search-discover__list">
+        ${DISCOVER.map((item) => `
+          <button type="button" class="fan-search-discover__row" data-chip="${fanEscapeHtml(item.text)}">
+            <span class="fan-search-discover__dot fan-search-discover__dot--${item.dot}" aria-hidden="true"></span>
+            <span class="fan-search-discover__title">${fanEscapeHtml(item.text)}</span>
+            <span class="fan-search-discover__heat">${item.heat}</span>
+            ${item.tag ? `<span class="fan-search-tag fan-search-tag--${item.tag === '热' ? 'hot' : 'new'}">${item.tag}</span>` : '<span class="fan-search-tag fan-search-tag--blank"></span>'}
+          </button>`).join('')}
+      </div>
+    </section>
+
+    <button type="button" class="fan-search-ask" data-act="ask">
+      ${fanSvgOf('mic')}<span>按住提问</span>
+    </button>`;
 }
 
 /* ---------- 搜索历史 ---------- */
 function saveHistory(kw) {
-  const history = storage.get('fan_search_history', []);
-  storage.set('fan_search_history', [kw, ...history.filter((h) => h !== kw)].slice(0, 8));
+  const history = getHistory();
+  const next = [kw, ...history.filter((h) => h !== kw)].slice(0, 8);
+  fanStorage.set('fan_search_history', next);
+  showAllHistory = false;
 }
 
-/* ---------- 防抖实时搜索 ---------- */
-input.addEventListener('input', debounce(() => {
-  clearBtn.hidden = !input.value;
+function submitSearch() {
+  const kw = input.value.trim();
+  if (!kw) {
+    fanShowToast('请输入搜索关键词', { type: 'error' });
+    input.focus();
+    return;
+  }
+  saveHistory(kw);
+  currentKw = kw;
+  performSearch(kw);
+}
+
+/* ---------- 实时搜索 ---------- */
+input.addEventListener('input', fanDebounce(() => {
   const kw = input.value.trim();
   if (!kw) {
     currentKw = '';
@@ -99,10 +192,10 @@ async function performSearch(kw) {
         <div class="fan-skeleton" style="width:64%;height:12px;margin-top:8px"></div>
       </article>`.repeat(4);
     try {
-      questionsCache = await fetchQuestions();
+      questionsCache = await fanFetchQuestions();
     } catch (err) {
       body.innerHTML = '';
-      body.appendChild(renderError(err.message, () => performSearch(kw)));
+      body.appendChild(fanRenderError(err.message, () => performSearch(kw)));
       return;
     }
   }
@@ -113,26 +206,26 @@ async function performSearch(kw) {
   renderResults(kw, results);
 }
 
-/* ---------- 结果渲染（关键词高亮） ---------- */
+/* ---------- 结果渲染 ---------- */
 function highlight(text, kw) {
-  const safe = escapeHtml(text);
+  const safe = fanEscapeHtml(text);
   if (!kw) return safe;
-  const safeKw = escapeHtml(kw);
-  return safe.replace(new RegExp(escapeRegExp(safeKw), 'gi'), (m) => `<mark class="fan-search-mark">${m}</mark>`);
+  const safeKw = fanEscapeHtml(kw);
+  return safe.replace(new RegExp(fanEscapeRegExp(safeKw), 'gi'), (m) => `<mark class="fan-search-mark">${m}</mark>`);
 }
 
 function renderResults(kw, results) {
   if (!results.length) {
     body.innerHTML = '';
-    body.appendChild(renderEmpty({
+    body.appendChild(fanRenderEmpty({
       title: '没有找到相关内容',
-      desc: `没有与「${escapeHtml(kw)}」相关的问题，换个关键词试试`,
+      desc: `没有与「${fanEscapeHtml(kw)}」相关的问题，换个关键词试试`,
       actionHTML: '<button type="button" class="fan-btn fan-btn--soft" data-act="back-initial">返回搜索首页</button>',
     }));
     return;
   }
   body.innerHTML = `
-    <p style="margin:2px 2px 12px;font-size:13px;color:var(--fan-text-3)">共找到 <b style="color:var(--fan-primary)">${results.length}</b> 条相关结果</p>
+    <p class="fan-search-result-count">共找到 <b>${results.length}</b> 条相关结果</p>
     <div class="fan-search-results">
       ${results.map((q, i) => resultCard(q, kw, i)).join('')}
     </div>`;
@@ -144,70 +237,80 @@ function resultCard(q, kw, i) {
     <h3 class="fan-search-result__title">${highlight(q.title, kw)}</h3>
     <p class="fan-search-result__excerpt">${highlight(q.excerpt, kw)}</p>
     <p class="fan-search-result__meta">
-      <span>${svgOf('comment')}${formatNumber(q.answers)} 回答</span>
-      <span>${svgOf('heart')}${formatNumber(q.likes)} 赞同</span>
-      <span>${escapeHtml(q.category)}</span>
+      <span>${fanSvgOf('comment')}${fanFormatNumber(q.answers)} 回答</span>
+      <span>${fanSvgOf('heart')}${fanFormatNumber(q.likes)} 赞同</span>
+      <span>${fanEscapeHtml(q.category)}</span>
     </p>
   </article>`;
 }
 
-/* ---------- 交互委托 ---------- */
+/* ---------- 顶部搜索卡交互 ---------- */
+header.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="go"]')) {
+    submitSearch();
+    return;
+  }
+  if (e.target.closest('[data-act="ai-toggle"]')) {
+    aiEnabled = !aiEnabled;
+    aiBtn.classList.toggle('is-on', aiEnabled);
+    aiBtn.setAttribute('aria-pressed', String(aiEnabled));
+    fanShowToast(aiEnabled ? 'AI 搜索演示开关已开启' : 'AI 搜索已关闭');
+  }
+});
+
+/* ---------- 主内容交互 ---------- */
 main.addEventListener('click', async (e) => {
-  /* 清空输入 */
-  if (e.target.closest('[data-act="clear-input"]')) {
-    input.value = '';
-    clearBtn.hidden = true;
-    currentKw = '';
-    renderInitial();
-    input.focus();
-    return;
-  }
-  /* 搜索按钮 / 回车提交 */
-  if (e.target.closest('[data-act="go"]') || e.target.closest('[data-act="go"]')) {
-    const kw = input.value.trim();
-    if (!kw) {
-      showToast('请输入搜索关键词', { type: 'error' });
-      return;
-    }
-    saveHistory(kw);
-    currentKw = kw;
-    performSearch(kw);
-    return;
-  }
-  /* 历史 / 热门词点击 */
   const chip = e.target.closest('[data-chip]');
   if (chip) {
     const kw = chip.dataset.chip;
     input.value = kw;
-    clearBtn.hidden = false;
     saveHistory(kw);
     currentKw = kw;
     performSearch(kw);
     return;
   }
-  /* 清空历史 */
   if (e.target.closest('[data-act="clear-history"]')) {
-    const ok = await showModal({
+    const ok = await fanShowModal({
       title: '清空搜索历史',
       content: '<p style="font-size:13.5px;line-height:1.7;color:var(--fan-text-2)">将删除全部搜索历史记录，此操作不可恢复。</p>',
       confirmText: '清空',
     });
     if (ok) {
-      storage.remove('fan_search_history');
+      fanStorage.set('fan_search_history', []);
+      showAllHistory = false;
       renderInitial();
-      showToast('搜索历史已清空', { type: 'success' });
+      fanShowToast('搜索历史已清空', { type: 'success' });
     }
     return;
   }
-  /* 空状态返回 */
+  if (e.target.closest('[data-act="more-history"]')) {
+    showAllHistory = !showAllHistory;
+    renderInitial();
+    return;
+  }
+  if (e.target.closest('[data-act="refresh-guess"]')) {
+    renderInitial();
+    fanShowToast('已换一批', { type: 'success' });
+    return;
+  }
+  if (e.target.closest('[data-act="toggle-guess"]')) {
+    const grid = document.getElementById('guessGrid');
+    if (grid) {
+      grid.hidden = !grid.hidden;
+      fanShowToast(grid.hidden ? '已隐藏猜你想搜' : '已显示猜你想搜');
+    }
+    return;
+  }
   if (e.target.closest('[data-act="back-initial"]')) {
     input.value = '';
-    clearBtn.hidden = true;
     currentKw = '';
     renderInitial();
     return;
   }
-  /* 点击结果时记录关键词 */
+  if (e.target.closest('[data-act="ask"]')) {
+    fanShowToast('按住提问（演示入口）');
+    return;
+  }
   if (e.target.closest('.fan-search-result') && currentKw) {
     saveHistory(currentKw);
   }
@@ -216,26 +319,17 @@ main.addEventListener('click', async (e) => {
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.isComposing) {
     e.preventDefault();
-    const kw = input.value.trim();
-    if (!kw) {
-      showToast('请输入搜索关键词', { type: 'error' });
-      return;
-    }
-    saveHistory(kw);
-    currentKw = kw;
-    performSearch(kw);
+    submitSearch();
   }
 });
 
-/* ---------- 启动：支持首页搜索栏通过 ?q= 直达结果 ---------- */
-const initialKw = (getQueryParam('q') || '').trim();
+/* ---------- 启动：首页搜索栏 ?q= 直达结果 ---------- */
+const initialKw = (fanGetQueryParam('q') || '').trim();
 if (initialKw) {
   input.value = initialKw;
-  clearBtn.hidden = false;
   currentKw = initialKw;
   saveHistory(initialKw);
   performSearch(initialKw);
 } else {
   renderInitial();
-  input.focus();
 }

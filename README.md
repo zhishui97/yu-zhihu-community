@@ -54,7 +54,7 @@
 
 ### 环境要求
 
-- **Node.js 22+**（使用内置 `node:sqlite`，本机已确认可用）
+- **Node.js 24+**（使用内置 `node:sqlite`，本机已确认可用）
 - 任意现代浏览器（Chrome / Edge / Safari / Firefox）
 
 ### 方式一：一键启动（推荐，路径 A）
@@ -78,21 +78,24 @@ node server.js
 
 > ⚠️ 请勿直接双击 HTML 文件（`file://` 协议）打开；后台与 API 依赖 Node 服务。
 
-### 开源托管（GitHub / Gitee 公开仓库）
+### 开源托管（GitHub 公开仓库）
+
+公开仓库：<https://github.com/zhishui97/yu-zhihu-community>
 
 ```bash
-git remote add origin <你的仓库地址>
-git push -u origin main
+git clone https://github.com/zhishui97/yu-zhihu-community.git
+cd yu-zhihu-community
+node server.js
 ```
 
-托管后可通过 GitHub Pages / Gitee Pages 直接预览（纯静态站点，无需构建）。
+前台静态页面也可用 Live Server 预览；但后台管理、登录接口和路径 A 的 SQLite 数据必须通过 `node server.js` 启动，GitHub Pages / Gitee Pages 不能运行 Node 后端。
 
 ### 演示入口
 
 - 登录页支持验证码登录（演示验证码 **123456**）与密码登录（手机号 / 邮箱 + 正则校验），也可点击**「随便逛逛（游客模式）」**直接进入；
 - 后台管理页（`admin.html`）演示账号 **admin / 123456**；登录/注册后使用 token 保持状态，未登录会停留在登录页；
 - 发布页的 **AI 润色** 为本地规则模拟（优化标点、替换口语词），提交后内容写入 `localStorage`，可在回答详情页「我的回答」中查看；
-- 底栏「**看山**」为对齐知乎 AI 助手的入口，提问后由本地关键词规则匹配回答库生成答案，对话记录保存在 `localStorage`。
+- 底栏「**看山**」为对齐知乎 AI 助手的入口，优先调用服务端 `/api/ai/chat` 的真实 LLM，失败时回退本地关键词回答，对话记录保存在 `localStorage`。
 
 ## 4. 目录结构
 
@@ -264,7 +267,7 @@ docs: README 同步直答页（13 个页面 / 14 个交互 / 8 个接口）
 5. **answer.html 回答内部详情**：问题标题与回答数/关注数、作者信息与关注、赞同/听过、长篇回答正文、浮动下翻、评论区、底部赞同/反对/收藏/评论操作栏；首页任意问题卡点击进入对应回答；
 6. **mine.html 我的**：登录/游客双态资料卡、提问/回答/收藏三个 Tab、设置与后台管理入口、关于弹窗、退出登录确认；
 7. **settings.html 个人设置**：修改昵称/头像/简介、主题三档切换（浅色/深色/跟随系统，localStorage 持久化）、消息通知设置、清除缓存、退出登录；
-8. **admin.html 后台管理**：管理员登录/注册（演示账号 admin / 123456，token 持久化）、问题/回答/用户三个实体的新增/编辑/删除/搜索/分页、未登录接口拦截、仪表盘统计与 Canvas 图表（数据由本地统计接口实时计算）；数据写入 localStorage，清空后从 `data/admin.json` 重新初始化；
+8. **admin.html 后台管理**：管理员登录/注册（演示账号 admin / 123456，token 持久化）、问题/回答/用户三个实体的新增/编辑/删除/搜索/分页、未登录接口拦截、仪表盘统计与 Canvas 图表（数据由 `/api/admin/stats` 实时计算）；数据写入 SQLite（`data/yu.db`），首次启动从 `data/admin.json` 等种子数据建库；
 9. **login.html 登录 / register.html 独立注册**：手机号/邮箱验证码与密码登录、正则表单验证、canvas 图形验证码、服务端登录/注册接口、token 登录态保持；
 10. **publish.html 发布**：标题/内容/分类/话题、AI 润色（本地规则：优化标点、替换口语词）、发布确认模态框、写入 localStorage；
 11. **notification.html 消息通知**：赞/评论/关注/系统四类 Tab、未读数与底部导航角标联动、单条标记已读、全部已读；
@@ -319,7 +322,8 @@ docs: README 同步直答页（13 个页面 / 14 个交互 / 8 个接口）
 - **登录**：`/api/auth/login|register`，密码服务端 SHA-256 存储；登录页 canvas 图形验证码；独立 [register.html](register.html)。
 - **LLM**：服务端 `/api/ai/chat` 通过 SiliconFlow OpenAI 兼容接口调用 `deepseek-ai/DeepSeek-V4.1-Flash`；Key 配置在本地 `.env`（已忽略，不提交），未配置时看山自动回退本地检索回答。
 - **提示词记录**：[docs/24002120314-fanbo-prompt.md](docs/24002120314-fanbo-prompt.md)；页面/接口/后台截图在 [docs/screenshots/](docs/screenshots/)。
-- **启动**：关闭旧的 Python 静态服务后，双击 [start.bat](start.bat) 或执行 `node server.js`。Git 由作者自行上传。
+- **启动**：关闭旧的 Python 静态服务后，双击 [start.bat](start.bat) 或执行 `node server.js`。
+- **公开仓库**：<https://github.com/zhishui97/yu-zhihu-community>（Public，25 次提交）。
 
 ---
 

@@ -5,30 +5,30 @@
    浮动下翻 / 评论 / 底部投票操作栏
    ============================================================ */
 
-import { fetchAnswerDetail } from '../api.js';
+import { fanFetchAnswerDetail } from '../api.js';
 import {
-  initPage,
-  svgOf,
+  fanInitPage,
+  fanSvgOf,
   fanAvatar,
-  showToast,
-  renderError,
+  fanShowToast,
+  fanRenderError,
 } from '../components.js';
-import { storage, formatNumber, formatTime, escapeHtml, copyText, getQueryParam } from '../utils.js';
+import { fanStorage, fanFormatNumber, fanFormatTime, fanEscapeHtml, fanCopyText, fanGetQueryParam } from '../utils.js';
 
 /* ---------- 页面骨架：返回 + 邀请回答 / 写回答 ---------- */
-const { main, header } = initPage({
+const { main, header } = fanInitPage({
   nav: false,
   headerCustom: `
     <div class="fan-ans-top">
       <button type="button" class="fan-zh-icon-btn" data-back aria-label="返回上一页">
-        ${svgOf('chevronLeft')}
+        ${fanSvgOf('chevronLeft')}
       </button>
       <div class="fan-ans-top__actions">
         <button type="button" class="fan-ans-top__btn" data-act="invite">
-          ${svgOf('users')}<span>邀请回答</span>
+          ${fanSvgOf('users')}<span>邀请回答</span>
         </button>
         <button type="button" class="fan-ans-top__btn" data-act="write">
-          ${svgOf('edit')}<span>写回答</span>
+          ${fanSvgOf('edit')}<span>写回答</span>
         </button>
       </div>
     </div>`,
@@ -40,8 +40,8 @@ main.classList.add('fan-main--flush', 'fan-ans-main');
 let question = null;
 let answer = null;
 let bar = null;
-let vote = storage.get('fan_ans_vote', null);
-let collected = !!storage.get('fan_ans_collected', false);
+let vote = fanStorage.get('fan_ans_vote', null);
+let collected = !!fanStorage.get('fan_ans_collected', false);
 let followed = false;
 let commentCount = 0;
 
@@ -62,7 +62,7 @@ function avatarOf(size, cls) {
   const a = answer && answer.author;
   if (!a) return '';
   return a.avatar
-    ? `<img class="${cls}" src="${a.avatar}" alt="${escapeHtml(a.name)}" width="${size}" height="${size}" loading="lazy">`
+    ? `<img class="${cls}" src="${a.avatar}" alt="${fanEscapeHtml(a.name)}" width="${size}" height="${size}" loading="lazy">`
     : fanAvatar(a.name, answer.avatarSeed || 0, size, cls);
 }
 
@@ -72,8 +72,8 @@ function commentHTML(c) {
     <div class="fan-ans-comment">
       ${fanAvatar(c.name, 0, 28, 'fan-ans-comment__avatar')}
       <div class="fan-ans-comment__body">
-        <p class="fan-ans-comment__head"><b>${escapeHtml(c.name)}</b><span>${formatTime(c.time)}</span></p>
-        <p class="fan-ans-comment__text">${escapeHtml(c.text)}</p>
+        <p class="fan-ans-comment__head"><b>${fanEscapeHtml(c.name)}</b><span>${fanFormatTime(c.time)}</span></p>
+        <p class="fan-ans-comment__text">${fanEscapeHtml(c.text)}</p>
       </div>
     </div>`;
 }
@@ -88,10 +88,10 @@ function render() {
 
   main.innerHTML = `
     <article class="fan-ans-question">
-      <h1 class="fan-ans-question__title">${escapeHtml(q.title)}</h1>
+      <h1 class="fan-ans-question__title">${fanEscapeHtml(q.title)}</h1>
       <p class="fan-ans-question__meta">
-        彧 · ${answerCountText} 个回答 · ${formatNumber(q.followCount || 0)} 个关注
-        ${svgOf('chevronRight')}
+        彧 · ${answerCountText} 个回答 · ${fanFormatNumber(q.followCount || 0)} 个关注
+        ${fanSvgOf('chevronRight')}
       </p>
     </article>
     <div class="fan-ans-hr"></div>
@@ -100,20 +100,20 @@ function render() {
       ${avatarOf(48, 'fan-ans-author__avatar')}
       <div class="fan-ans-author__main">
         <p class="fan-ans-author__name">
-          ${escapeHtml(a.author.name)}
-          ${a.author.verified ? `<span class="fan-ans-author__badge" aria-label="认证用户">${svgOf('check')}</span>` : ''}
+          ${fanEscapeHtml(a.author.name)}
+          ${a.author.verified ? `<span class="fan-ans-author__badge" aria-label="认证用户">${fanSvgOf('check')}</span>` : ''}
         </p>
-        <p class="fan-ans-author__bio">${escapeHtml(a.author.bio || '')}</p>
+        <p class="fan-ans-author__bio">${fanEscapeHtml(a.author.bio || '')}</p>
       </div>
       <button type="button" class="fan-ans-follow" data-act="follow">+ 关注</button>
-      <button type="button" class="fan-ans-share" data-act="share" aria-label="分享这个回答">${svgOf('share')}</button>
+      <button type="button" class="fan-ans-share" data-act="share" aria-label="分享这个回答">${fanSvgOf('share')}</button>
     </section>
 
     <div class="fan-ans-agree-line">
       <span class="fan-ans-agree-line__left">
-        ${formatNumber(a.likes)} 人赞同了该回答 ${svgOf('chevronRight')}
+        ${fanFormatNumber(a.likes)} 人赞同了该回答 ${fanSvgOf('chevronRight')}
       </span>
-      <span class="fan-ans-listen">${svgOf('headphones')} ${a.listeners || 0} 人听过</span>
+      <span class="fan-ans-listen">${fanSvgOf('headphones')} ${a.listeners || 0} 人听过</span>
     </div>
 
     <div class="fan-ans-body">${a.content}</div>
@@ -129,12 +129,12 @@ function render() {
     </section>
 
     <button type="button" class="fan-ans-down" data-act="scroll-down" aria-label="继续浏览">
-      ${svgOf('chevronDown')}
+      ${fanSvgOf('chevronDown')}
     </button>`;
 
   const last = main.querySelector('.fan-ans-last__text');
   if (last) {
-    last.insertAdjacentHTML('afterend', `<span class="fan-ans-edit-mark" aria-hidden="true">${svgOf('edit')}</span>`);
+    last.insertAdjacentHTML('afterend', `<span class="fan-ans-edit-mark" aria-hidden="true">${fanSvgOf('edit')}</span>`);
   }
 
   renderBar();
@@ -154,27 +154,27 @@ function renderBar() {
   bar.innerHTML = `
     <div class="fan-ans-bar__author">
       ${avatarOf(28, 'fan-ans-bar__avatar')}
-      <span class="fan-ans-bar__name">${escapeHtml(a.author.name)}</span>
+      <span class="fan-ans-bar__name">${fanEscapeHtml(a.author.name)}</span>
       <button type="button" class="fan-ans-bar__follow" data-act="follow">+ 关注</button>
     </div>
     <div class="fan-ans-bar__acts">
       <button type="button" class="fan-ans-bar__act fan-ans-bar__act--vote" data-act="up" aria-label="赞同">
-        <span class="fan-ans-bar__count" data-up-count>${formatNumber(a.likes)}</span>
-        ${svgOf('upTriangle')}
+        <span class="fan-ans-bar__count" data-up-count>${fanFormatNumber(a.likes)}</span>
+        ${fanSvgOf('upTriangle')}
       </button>
       <button type="button" class="fan-ans-bar__act fan-ans-bar__act--down" data-act="down" aria-label="反对">
-        ${svgOf('upTriangle')}
+        ${fanSvgOf('upTriangle')}
       </button>
       <button type="button" class="fan-ans-bar__act" data-act="collect" aria-label="收藏">
-        <span class="fan-ans-bar__count" data-collect-count>${formatNumber(a.collects || 0)}</span>
-        ${svgOf('star')}
+        <span class="fan-ans-bar__count" data-collect-count>${fanFormatNumber(a.collects || 0)}</span>
+        ${fanSvgOf('star')}
       </button>
       <button type="button" class="fan-ans-bar__act" data-act="comments" aria-label="评论">
-        <span class="fan-ans-bar__count" data-comment-count>${formatNumber(commentCount)}</span>
-        ${svgOf('comment')}
+        <span class="fan-ans-bar__count" data-comment-count>${fanFormatNumber(commentCount)}</span>
+        ${fanSvgOf('comment')}
       </button>
       <button type="button" class="fan-ans-bar__act" data-act="more" aria-label="更多">
-        ${svgOf('more')}
+        ${fanSvgOf('more')}
       </button>
     </div>`;
   document.body.appendChild(bar);
@@ -186,7 +186,7 @@ function syncVote() {
   const upBtn = bar.querySelector('[data-act="up"]');
   const downBtn = bar.querySelector('[data-act="down"]');
   const countEl = bar.querySelector('[data-up-count]');
-  if (countEl) countEl.textContent = formatNumber(answer.likes + (vote === 'up' ? 1 : 0));
+  if (countEl) countEl.textContent = fanFormatNumber(answer.likes + (vote === 'up' ? 1 : 0));
   if (upBtn) upBtn.classList.toggle('is-active', vote === 'up');
   if (downBtn) downBtn.classList.toggle('is-active', vote === 'down');
 }
@@ -195,7 +195,7 @@ function syncCollect() {
   if (!bar || !answer) return;
   const btn = bar.querySelector('[data-act="collect"]');
   const countEl = bar.querySelector('[data-collect-count]');
-  if (countEl) countEl.textContent = formatNumber((answer.collects || 0) + (collected ? 1 : 0));
+  if (countEl) countEl.textContent = fanFormatNumber((answer.collects || 0) + (collected ? 1 : 0));
   if (btn) btn.classList.toggle('is-collected', collected);
 }
 
@@ -217,34 +217,34 @@ function bindActions(container) {
     if (act === 'follow') {
       followed = !followed;
       syncFollow();
-      showToast(followed ? `已关注${answer.author.name}` : '已取消关注', { type: followed ? 'success' : 'info' });
+      fanShowToast(followed ? `已关注${answer.author.name}` : '已取消关注', { type: followed ? 'success' : 'info' });
     } else if (act === 'share') {
-      copyText(location.href).then(() => showToast('链接已复制，快去分享吧', { type: 'success' }));
+      fanCopyText(location.href).then(() => fanShowToast('链接已复制，快去分享吧', { type: 'success' }));
     } else if (act === 'up') {
       vote = vote === 'up' ? null : 'up';
-      storage.set('fan_ans_vote', vote);
+      fanStorage.set('fan_ans_vote', vote);
       syncVote();
-      showToast(vote === 'up' ? '感谢你的赞同' : '已取消赞同', { type: vote === 'up' ? 'success' : 'info' });
+      fanShowToast(vote === 'up' ? '感谢你的赞同' : '已取消赞同', { type: vote === 'up' ? 'success' : 'info' });
     } else if (act === 'down') {
       vote = vote === 'down' ? null : 'down';
-      storage.set('fan_ans_vote', vote);
+      fanStorage.set('fan_ans_vote', vote);
       syncVote();
-      showToast(vote === 'down' ? '已标记为反对' : '已取消反对', { type: 'info' });
+      fanShowToast(vote === 'down' ? '已标记为反对' : '已取消反对', { type: 'info' });
     } else if (act === 'collect') {
       collected = !collected;
-      storage.set('fan_ans_collected', collected);
+      fanStorage.set('fan_ans_collected', collected);
       syncCollect();
-      showToast(collected ? '已收藏这个回答' : '已取消收藏', { type: collected ? 'success' : 'info' });
+      fanShowToast(collected ? '已收藏这个回答' : '已取消收藏', { type: collected ? 'success' : 'info' });
     } else if (act === 'comments') {
       const section = document.getElementById('ansComments');
       if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
       setTimeout(() => document.getElementById('ansCommentInput')?.focus(), 350);
     } else if (act === 'more') {
-      showToast('更多操作即将上线', { type: 'info' });
+      fanShowToast('更多操作即将上线', { type: 'info' });
     } else if (act === 'scroll-down') {
       window.scrollBy({ top: window.innerHeight * 0.72, behavior: 'smooth' });
     } else if (act === 'invite') {
-      copyText(location.href).then(() => showToast('邀请链接已复制', { type: 'success' }));
+      fanCopyText(location.href).then(() => fanShowToast('邀请链接已复制', { type: 'success' }));
     } else if (act === 'write') {
       location.href = 'publish.html';
     }
@@ -260,11 +260,11 @@ function bindCommentForm() {
     e.preventDefault();
     const text = input.value.trim();
     if (!text) {
-      showToast('评论内容不能为空', { type: 'error' });
+      fanShowToast('评论内容不能为空', { type: 'error' });
       input.focus();
       return;
     }
-    const me = storage.get('fan_user', { name: '水亦未止' });
+    const me = fanStorage.get('fan_user', { name: '水亦未止' });
     const item = { name: (me && me.name) || '水亦未止', text, time: new Date().toISOString() };
     const list = document.getElementById('ansCommentList');
     list.insertAdjacentHTML('afterbegin', commentHTML(item));
@@ -273,8 +273,8 @@ function bindCommentForm() {
     const titleEl = main.querySelector('[data-comment-title]');
     const barCount = bar && bar.querySelector('[data-comment-count]');
     if (titleEl) titleEl.textContent = commentCount;
-    if (barCount) barCount.textContent = formatNumber(commentCount);
-    showToast('评论成功', { type: 'success' });
+    if (barCount) barCount.textContent = fanFormatNumber(commentCount);
+    fanShowToast('评论成功', { type: 'success' });
   });
 }
 
@@ -286,20 +286,20 @@ async function load() {
     bar = null;
   }
   try {
-    const id = getQueryParam('id') || 'q1';
-    const item = await fetchAnswerDetail(id);
+    const id = fanGetQueryParam('id') || 'q1';
+    const item = await fanFetchAnswerDetail(id);
     question = item.question;
     answer = item.answer;
     render();
   } catch (err) {
     main.innerHTML = '';
-    main.appendChild(renderError(err.message, load));
+    main.appendChild(fanRenderError(err.message, load));
   }
 }
 
 header.addEventListener('click', (e) => {
   if (e.target.closest('[data-act="invite"]')) {
-    copyText(location.href).then(() => showToast('邀请链接已复制', { type: 'success' }));
+    fanCopyText(location.href).then(() => fanShowToast('邀请链接已复制', { type: 'success' }));
   } else if (e.target.closest('[data-act="write"]')) {
     location.href = 'publish.html';
   }

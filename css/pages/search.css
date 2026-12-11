@@ -1,161 +1,392 @@
-/* 24002120314 樊博 · 2026-12-04 */
+/* 24002120314 樊博 · 2026-12-09 */
 /* ============================================================
    彧（yù）· 搜索页样式
-   头部搜索栏 / 历史与热门 / 实时结果 / 关键词高亮
+   顶部大搜索卡 / 历史搜索 / 猜你想搜 / 搜索发现 / 按住提问
    ============================================================ */
 
-/* ---------- 头部搜索栏 ---------- */
-.fan-search-bar {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-}
-.fan-search-bar__icon {
-  position: absolute;
-  left: 13px;
-  width: 15px;
-  height: 15px;
-  color: var(--fan-text-3);
-  pointer-events: none;
-}
-.fan-search-bar__input {
-  width: 100%;
-  height: 36px;
-  padding: 0 34px 0 36px;
-  font-size: 13.5px;
-  color: var(--fan-text);
-  background: var(--fan-surface-2);
-  border: 1px solid var(--fan-border);
-  border-radius: var(--fan-radius-full);
-  transition: border-color var(--fan-dur) var(--fan-ease), box-shadow var(--fan-dur) var(--fan-ease);
-}
-.fan-search-bar__input:focus {
-  outline: none;
-  border-color: var(--fan-primary);
-  box-shadow: 0 0 0 3px var(--fan-primary-soft);
-}
-.fan-search-bar__clear {
-  position: absolute;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  color: var(--fan-text-3);
-  background: var(--fan-divider);
-  border-radius: 50%;
-}
-.fan-search-bar__clear .fan-icon {
-  width: 10px;
-  height: 10px;
-}
-.fan-search-go {
-  flex: none;
-  padding: 7px 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fan-primary);
+/* ---------- 顶部大搜索卡 ---------- */
+.fan-header--search {
+  padding: 0;
+  background: var(--fan-bg);
+  border-bottom: 0;
 }
 
-/* ---------- 搜索面板 ---------- */
-.fan-search-panel__title {
+.fan-search-hero {
+  margin: 8px 12px 2px;
+  padding: 8px 10px 9px;
+  background: #1d1e23;
+  border: 1px solid #30323a;
+  border-radius: 20px;
+}
+
+.fan-search-hero__field {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+}
+
+.fan-search-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -4px;
+  color: #f0f1f5;
+  border-radius: 50%;
+}
+.fan-search-back:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+.fan-search-back .fan-icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+
+.fan-search-hero__input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 4px;
+  font-size: 18px;
+  color: #f1f2f6;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.fan-search-hero__input::placeholder {
+  color: #747883;
+}
+.fan-search-hero__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.fan-search-hero__actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 2px 2px 12px;
+  padding: 3px 1px 0 4px;
+}
+
+.fan-search-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px 0 4px;
   font-size: 14px;
-  font-weight: 600;
+  color: #c4c8d2;
+  background: transparent;
+  border: 1px solid #3a3d47;
+  border-radius: 999px;
 }
-.fan-search-panel__title + .fan-search-panel__title {
-  margin-top: 22px;
-}
-.fan-search-panel__clear {
+.fan-search-ai__spark {
   display: inline-flex;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--fan-text-3);
+  color: #9b7cff;
 }
-.fan-search-panel__clear .fan-icon {
-  width: 13px;
-  height: 13px;
+.fan-search-ai__spark .fan-icon {
+  width: 17px;
+  height: 17px;
 }
-.fan-search-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.fan-search-toggle {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  margin-left: 1px;
+  background: #5a5e69;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
 }
-.fan-search-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 13px;
-  font-size: 12.5px;
-  color: var(--fan-text-2);
-  background: var(--fan-surface);
-  border: 1px solid var(--fan-border);
-  border-radius: var(--fan-radius-full);
-  animation: fan-pop 0.3s var(--fan-spring);
-  transition: color var(--fan-dur) var(--fan-ease), border-color var(--fan-dur) var(--fan-ease);
-}
-.fan-search-chip:active {
-  color: var(--fan-primary);
-  border-color: var(--fan-primary);
-}
-.fan-search-chip .fan-icon {
+.fan-search-toggle i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
   width: 12px;
   height: 12px;
+  background: #f4f5f7;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+.fan-search-ai.is-on .fan-search-toggle {
+  background: var(--fan-primary);
+}
+.fan-search-ai.is-on .fan-search-toggle i {
+  transform: translateX(12px);
+}
+
+.fan-search-submit {
+  height: 32px;
+  padding: 0 19px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #2f8cff;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(47, 140, 255, 0.26);
+}
+.fan-search-submit:active {
+  filter: brightness(0.92);
+}
+
+/* ---------- 页面主体 ---------- */
+.fan-search-main {
+  padding: 0 16px calc(92px + var(--fan-safe-bottom));
+  background: var(--fan-bg);
+}
+
+.fan-search-section {
+  padding: 0 1px;
+}
+
+.fan-search-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 15px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #f3f4f7;
+}
+.fan-search-title__bar {
+  display: inline-block;
+  flex: none;
+  width: 3px;
+  height: 18px;
+  margin-left: 1px;
+  background: #2f8cff;
+  border-radius: 3px;
+}
+.fan-search-title--discover .fan-search-title__bar {
+  background: #ff6b5e;
+}
+.fan-search-title__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  color: #8d919c;
+  border-radius: 50%;
+}
+.fan-search-title__action .fan-icon {
+  width: 18px;
+  height: 18px;
+}
+.fan-search-title__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.fan-search-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #858a96;
+  border-radius: 50%;
+}
+.fan-search-iconbtn .fan-icon {
+  width: 19px;
+  height: 19px;
+}
+.fan-search-iconbtn:active,
+.fan-search-title__action:active {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- 历史搜索 ---------- */
+.fan-search-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.fan-search-history__chip {
+  max-width: 100%;
+  padding: 9px 14px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.15;
+  color: #d9dbe2;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #26272e;
+  border-radius: 10px;
+}
+.fan-search-history__chip.is-wide {
+  flex: 0 0 100%;
+}
+.fan-search-history__chip:active {
+  background: #30323a;
+}
+.fan-search-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #a2a6b1;
+  background: #26272e;
+  border-radius: 50%;
+}
+.fan-search-more .fan-icon {
+  width: 18px;
+  height: 18px;
+}
+.fan-search-empty {
+  margin: 0;
+  font-size: 13px;
   color: var(--fan-text-3);
 }
 
-/* ---------- 热门搜索 ---------- */
-.fan-search-hotlist {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 4px 16px;
+/* ---------- 猜你想搜 ---------- */
+.fan-search-guess {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px 24px;
+  padding: 0 1px;
 }
-.fan-search-hot {
+.fan-search-guess[hidden] {
+  display: none;
+}
+.fan-search-guess__item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  cursor: pointer;
-}
-.fan-search-hot__rank {
-  flex: none;
-  width: 20px;
-  font-size: 15px;
-  font-weight: 700;
-  font-style: italic;
-  text-align: center;
-  color: var(--fan-text-3);
-  font-variant-numeric: tabular-nums;
-}
-.fan-search-hot__rank.is-top {
-  background: var(--fan-gradient-warm);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-.fan-search-hot__title {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 13.5px;
-  color: var(--fan-text-2);
+  padding: 0;
+  text-align: left;
+  color: #d8dbe2;
+}
+.fan-search-guess__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16.5px;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.fan-search-hot__heat {
+.fan-search-tag {
+  display: inline-flex;
   flex: none;
-  font-size: 11.5px;
-  color: var(--fan-text-3);
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 1;
+  border-radius: 3px;
+}
+.fan-search-tag--hot {
+  color: #d5534d;
+  border: 1px solid #7f3937;
+}
+.fan-search-tag--new {
+  color: #5b9dff;
+  border: 1px solid #315f9b;
+}
+.fan-search-tag--blank {
+  border-color: transparent;
+}
+
+/* ---------- 搜索发现 ---------- */
+.fan-search-discover__list {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+.fan-search-discover__row {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 0 1px;
+  overflow: hidden;
+  text-align: left;
+  color: #d7dae1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+}
+.fan-search-discover__row:last-child {
+  border-bottom: 0;
+}
+.fan-search-discover__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.fan-search-discover__dot--hot {
+  background: #ff7445;
+}
+.fan-search-discover__dot--new {
+  background: #3d8df5;
+}
+.fan-search-discover__dot--gray {
+  background: #737883;
+}
+.fan-search-discover__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-search-discover__heat {
+  flex: none;
+  font-size: 14px;
+  color: #737883;
+}
+.fan-search-discover__row .fan-search-tag {
+  margin-left: 0;
+}
+
+/* ---------- 按住提问 ---------- */
+.fan-search-ask {
+  position: fixed;
+  bottom: calc(22px + var(--fan-safe-bottom));
+  left: 50%;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 17px;
+  font-size: 15px;
+  color: #f4f5f7;
+  background: #3a3c45;
+  border-radius: 999px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+  transform: translateX(-50%);
+}
+.fan-search-ask .fan-icon {
+  width: 18px;
+  height: 18px;
+  color: #4b9dff;
 }
 
 /* ---------- 搜索结果 ---------- */
+.fan-search-result-count {
+  margin: 4px 2px 12px;
+  font-size: 13px;
+  color: var(--fan-text-3);
+}
+.fan-search-result-count b {
+  color: var(--fan-primary);
+}
 .fan-search-results {
   display: flex;
   flex-direction: column;
@@ -199,11 +430,10 @@
   height: 12px;
 }
 
-/* ---------- 关键词高亮 ---------- */
 .fan-search-mark {
   padding: 0 1px;
   color: var(--fan-primary);
   font-weight: 700;
-  background: linear-gradient(transparent 58%, rgba(77, 107, 254, 0.22) 58%);
+  background: linear-gradient(transparent 58%, rgba(47, 140, 255, 0.24) 58%);
   border-radius: 2px;
 }

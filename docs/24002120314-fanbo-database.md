@@ -16,7 +16,7 @@
 
 ## 2. 表结构
 
-### 2.1 `questions`（问题）
+### 2.1 `fan_questions`（问题）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -26,7 +26,7 @@
 | `author` | TEXT | 作者昵称 |
 | `excerpt` | TEXT | 列表摘要 |
 | `likes` | INTEGER | 赞同数 |
-| `comments` | INTEGER | 评论数 |
+| `fan_comments` | INTEGER | 评论数 |
 | `status` | TEXT | `published` 已发布 / `pending` 待审核 |
 | `time` | TEXT | 创建时间（ISO） |
 | `data` | TEXT JSON | 扩展字段：`tags`、`detail`、`feed_order`、`is_feed`、`feed_from`、`images`、`discuss`、`feed_author`、`collects`、`answer_count`、`follow_count`、`view_count` |
@@ -37,12 +37,12 @@
 { "seed": 2, "avatar": "images/avatars/qingye.svg", "followerText": "", "verified": false }
 ```
 
-### 2.2 `answers`（回答）
+### 2.2 `fan_answers`（回答）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `id` | TEXT PK | 回答 ID，如 `a1` |
-| `question_id` | TEXT | 关联 `questions.id` |
+| `question_id` | TEXT | 关联 `fan_questions.id` |
 | `question_title` | TEXT | 冗余的问题标题 |
 | `author` | TEXT | 作者昵称 |
 | `excerpt` | TEXT | 列表摘要 |
@@ -51,7 +51,7 @@
 | `time` | TEXT | 创建时间（ISO） |
 | `data` | TEXT JSON | `content`（HTML 全文）、`author_bio`、`avatar`、`avatar_seed`、`verified`、`collects`、`comment_count`、`listeners` |
 
-### 2.3 `users`（用户）
+### 2.3 `fan_users`（用户）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -64,17 +64,17 @@
 | `reg_time` | TEXT | 注册日期 |
 | `data` | TEXT JSON | 预留扩展字段（如头像种子） |
 
-### 2.4 `comments`（评论）
+### 2.4 `fan_comments`（评论）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `id` | INTEGER PK AUTOINCREMENT | 自增主键 |
-| `answer_id` | TEXT | 关联 `answers.id` |
+| `answer_id` | TEXT | 关联 `fan_answers.id` |
 | `name` | TEXT | 评论者昵称 |
 | `text` | TEXT | 评论内容 |
 | `time` | TEXT | 评论时间（ISO） |
 
-### 2.5 `admins`（管理员账号）
+### 2.5 `fan_admins`（管理员账号）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -84,7 +84,7 @@
 
 种子账号：`admin` / `123456`（仅用于课程演示，登录后可注册新管理员）。
 
-### 2.6 `accounts`（前台登录账号）
+### 2.6 `fan_accounts`（前台登录账号）
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -99,12 +99,12 @@
 
 ## 3. 关联关系
 
-- `answers.question_id` → `questions.id`：问题详情/回答列表按问题查询；
-- `comments.answer_id` → `answers.id`：回答详情/问题详情展示评论；
-- `questions.data.feed_order` 控制首页信息流顺序；
-- 后台问题编辑直接修改 `questions`，前台 `/api/feed` 会读取同一张表（前后台联动）；
-- 后台回答编辑直接修改 `answers.data.content`，前台 `/api/answers/:id` 会同步；
-- 后台用户管理修改 `users`，前台用户主页仍使用 `data/user.json` 的展示资料（用户资料展示与后台管理账号分离）。
+- `fan_answers.question_id` → `fan_questions.id`：问题详情/回答列表按问题查询；
+- `fan_comments.answer_id` → `fan_answers.id`：回答详情/问题详情展示评论；
+- `fan_questions.data.feed_order` 控制首页信息流顺序；
+- 后台问题编辑直接修改 `fan_questions`，前台 `/api/feed` 会读取同一张表（前后台联动）；
+- 后台回答编辑直接修改 `fan_answers.data.content`，前台 `/api/answers/:id` 会同步；
+- 后台用户管理修改 `fan_users`，前台用户主页仍使用 `data/user.json` 的展示资料（用户资料展示与后台管理账号分离）。
 
 ## 4. 测试数据
 
@@ -112,20 +112,20 @@
 
 | 文件 | 导入内容 | 条数 |
 | --- | --- | --- |
-| `data/admin.json` | questions / answers / users 种子 | 15 / 12 / 10 |
+| `data/admin.json` | fan_questions / fan_answers / fan_users 种子 | 15 / 12 / 10 |
 | `data/feed.json` | 首页卡片、热议条、作者与配图 | 8 条（q1–q8） |
 | `data/answers.json` | q1–q8 回答全文、评论、问题统计 | 8 组 |
 | `data/question_detail.json` | q1 问题详情、浏览数、标签 | 1 组 |
-| `data/comments`（由 answers.json 导入） | 回答评论 | 18 条 |
+| `fan_comments`（由 answers.json 导入） | 回答评论 | 18 条 |
 
 当前导出 SQL 的数据量：
 
-- `questions`：15
-- `answers`：12
-- `users`：10
-- `comments`：18
-- `admins`：1（admin）
-- `accounts`：0（首次登录/注册时创建）
+- `fan_questions`：15
+- `fan_answers`：12
+- `fan_users`：10
+- `fan_comments`：18
+- `fan_admins`：1（admin）
+- `fan_accounts`：0（首次登录/注册时创建）
 
 ## 5. 重建数据库
 
@@ -149,8 +149,8 @@ sqlite3 data/yu.db < database/yu.sql
 
 ## 6. 后台与鉴权数据流
 
-1. 管理员登录：`POST /api/admin/login` → 校验 `admins.password_hash` → 签发 HMAC token（2 小时）；
+1. 管理员登录：`POST /api/admin/login` → 校验 `fan_admins.password_hash` → 签发 HMAC token（2 小时）；
 2. 管理接口：`Authorization: Bearer <token>` → `requireAdmin()` 校验签名与过期时间 → 未登录返回 401；
 3. 三实体 CRUD：直接操作 SQLite 表；统计接口实时 `COUNT` + 近 7 天分组；
-4. 前台接口：读取同一张 `questions` / `answers` 表，因此后台修改会在前台下一轮请求中生效；
+4. 前台接口：读取同一张 `fan_questions` / `fan_answers` 表，因此后台修改会在前台下一轮请求中生效；
 5. 数据库文件与 `.env`（LLM Key）均不提交到 Git；提交的是 `database/yu.sql`、JSON 种子与源代码。

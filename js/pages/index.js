@@ -4,27 +4,27 @@
    搜索栏 / 频道 Tab / 推荐流 / 赞同·收藏·评论 / 下拉刷新 / 无限滚动
    ============================================================ */
 
-import { fetchFeed, fetchChannels } from '../api.js';
+import { fanFetchFeed, fanFetchChannels } from '../api.js';
 import {
-  initPage,
-  svgOf,
+  fanInitPage,
+  fanSvgOf,
   fanAvatar,
-  mountDrawer,
-  showToast,
-  renderEmpty,
-  renderError,
-  renderLoading,
-  renderListEnd,
+  fanMountDrawer,
+  fanShowToast,
+  fanRenderEmpty,
+  fanRenderError,
+  fanRenderLoading,
+  fanRenderListEnd,
 } from '../components.js';
-import { storage, formatNumber, escapeHtml, sleep, getQueryParam } from '../utils.js';
+import { fanStorage, fanFormatNumber, fanEscapeHtml, fanSleep, fanGetQueryParam } from '../utils.js';
 
 /* ---------- 页面骨架：搜索栏 + 抽屉 ---------- */
-const { main, header } = initPage({
+const { main, header } = fanInitPage({
   navActive: 'index',
   headerCustom: `
     <div class="fan-home-bar">
       <button type="button" class="fan-zh-icon-btn" data-act="menu" aria-label="打开菜单">
-        ${svgOf('menu')}
+        ${fanSvgOf('menu')}
       </button>
       <form class="fan-home-search" id="homeSearch" role="search">
         <input class="fan-home-search__input" id="homeSearchInput" type="search"
@@ -36,7 +36,7 @@ const { main, header } = initPage({
 main.classList.add('fan-main--flush');
 
 /* ---------- 侧边抽屉 ---------- */
-const toggleDrawer = mountDrawer();
+const toggleDrawer = fanMountDrawer();
 header.addEventListener('click', (e) => {
   if (e.target.closest('[data-act="menu"]')) toggleDrawer(true);
 });
@@ -44,21 +44,28 @@ header.addEventListener('click', (e) => {
 /* ---------- 搜索 ---------- */
 const searchForm = document.getElementById('homeSearch');
 const searchInput = document.getElementById('homeSearchInput');
+
+/* 点击搜索栏（输入框或空白处）直接进入搜索页；点击右侧「搜索」仍按关键词提交 */
+searchForm.addEventListener('click', (e) => {
+  if (e.target.closest('.fan-home-search__btn')) return;
+  location.href = 'search.html';
+});
+
 searchForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const q = searchInput.value.trim();
   if (!q) {
-    showToast('请输入搜索内容', { type: 'error' });
+    fanShowToast('请输入搜索内容', { type: 'error' });
     searchInput.focus();
     return;
   }
-  storage.set('fan_search_history', [q, ...storage.get('fan_search_history', []).filter((x) => x !== q)].slice(0, 10));
+  fanStorage.set('fan_search_history', [q, ...fanStorage.get('fan_search_history', []).filter((x) => x !== q)].slice(0, 10));
   location.href = `search.html?q=${encodeURIComponent(q)}`;
 });
 
 /* ---------- 频道 Tab ---------- */
 const CHANNELS = ['关注', '推荐', '热榜', '故事', '知识'];
-const queryChannel = getQueryParam('channel');
+const queryChannel = fanGetQueryParam('channel');
 let currentChannel = CHANNELS.includes(queryChannel) ? queryChannel : '推荐';
 
 main.innerHTML = `
@@ -66,12 +73,12 @@ main.innerHTML = `
     ${CHANNELS.map((c) => `
       <button type="button" class="fan-zh-tab${c === currentChannel ? ' is-active' : ''}" data-channel="${c}">${c}</button>`).join('')}
     <span class="fan-home-tabs__divider" aria-hidden="true"></span>
-    <button type="button" class="fan-home-tabs__tool" data-act="channels" aria-label="更多频道">${svgOf('menu')}</button>
+    <button type="button" class="fan-home-tabs__tool" data-act="channels" aria-label="更多频道">${fanSvgOf('menu')}</button>
     <button type="button" class="fan-home-tabs__listen" data-act="listen">听</button>
   </nav>
   <div class="fan-refresh" id="fanRefresh" aria-hidden="true">
     <div class="fan-refresh__inner">
-      <span class="fan-refresh__arrow">${svgOf('arrowDown')}</span>
+      <span class="fan-refresh__arrow">${fanSvgOf('arrowDown')}</span>
       <span data-refresh-text>下拉刷新</span>
     </div>
   </div>
@@ -90,9 +97,9 @@ tabsEl.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-act="channels"]')) {
-    showToast('频道管理：长按可拖动排序', { type: 'info' });
+    fanShowToast('频道管理：长按可拖动排序', { type: 'info' });
   } else if (e.target.closest('[data-act="listen"]')) {
-    showToast('「听」功能即将上线', { type: 'info' });
+    fanShowToast('「听」功能即将上线', { type: 'info' });
   }
 });
 
@@ -115,8 +122,8 @@ let isLoading = false;
 let hasMore = true;
 let isRefreshing = false;
 
-function upvotedIds() { return storage.get('fan_feed_upvoted', []); }
-function collectedIds() { return storage.get('fan_feed_collected', []); }
+function upvotedIds() { return fanStorage.get('fan_feed_upvoted', []); }
+function collectedIds() { return fanStorage.get('fan_feed_collected', []); }
 function isUpvoted(id) { return upvotedIds().includes(id); }
 function isCollected(id) { return collectedIds().includes(id); }
 
@@ -127,7 +134,7 @@ function feedHTML(item, index) {
   const images = item.images || [];
   const captions = item.imageCaptions || [];
   const fromLine = item.feedFrom
-    ? `<p class="fan-feed-from">${svgOf('sailboat', 'fan-icon')}${escapeHtml(item.feedFrom)}</p>`
+    ? `<p class="fan-feed-from">${fanSvgOf('sailboat', 'fan-icon')}${fanEscapeHtml(item.feedFrom)}</p>`
     : '';
   const authorAvatar = item.author.avatar
     ? `<img class="fan-feed-author__avatar fan-feed-author__avatar--img" src="${item.author.avatar}" alt="" width="26" height="26" loading="lazy">`
@@ -138,42 +145,42 @@ function feedHTML(item, index) {
   return `
   <article class="fan-feed-item" style="animation-delay:${Math.min(index, 6) * 40}ms" data-id="${item.id}" data-goto="${detailHref}">
     ${fromLine}
-    <h2 class="fan-feed-title" data-goto="${detailHref}" role="link" tabindex="0">${escapeHtml(item.title)}</h2>
+    <h2 class="fan-feed-title" data-goto="${detailHref}" role="link" tabindex="0">${fanEscapeHtml(item.title)}</h2>
     <div class="fan-feed-author">
       ${authorAvatar}
-      <span class="fan-feed-author__name">${escapeHtml(item.author.name)}</span>
-      ${item.author.verified ? `<span class="fan-feed-author__verified" aria-label="认证">${svgOf('check')}</span>` : ''}
-      ${item.author.followerText ? `<span class="fan-feed-author__follow">${escapeHtml(item.author.followerText)}</span>` : ''}
+      <span class="fan-feed-author__name">${fanEscapeHtml(item.author.name)}</span>
+      ${item.author.verified ? `<span class="fan-feed-author__verified" aria-label="认证">${fanSvgOf('check')}</span>` : ''}
+      ${item.author.followerText ? `<span class="fan-feed-author__follow">${fanEscapeHtml(item.author.followerText)}</span>` : ''}
     </div>
-    <p class="fan-feed-excerpt">${escapeHtml(item.excerpt)}</p>
+    <p class="fan-feed-excerpt">${fanEscapeHtml(item.excerpt)}</p>
     ${images.length ? `
       <div class="fan-feed-images fan-feed-images--${images.length}">
         ${images.map((src, i) => `
           <figure class="fan-feed-image-wrap">
             <img class="fan-feed-image" src="${src}" alt="回答配图 ${i + 1}" loading="lazy">
-            ${captions[i] ? `<figcaption class="fan-feed-image__caption">${escapeHtml(captions[i])}</figcaption>` : ''}
+            ${captions[i] ? `<figcaption class="fan-feed-image__caption">${fanEscapeHtml(captions[i])}</figcaption>` : ''}
           </figure>`).join('')}
       </div>` : ''}
     <div class="fan-feed-actions">
       <button type="button" class="fan-feed-action${upvoted ? ' is-active' : ''}" data-act="upvote" data-id="${item.id}" aria-pressed="${upvoted}">
-        ${svgOf('upTriangle', 'fan-icon')}<span data-count>${formatNumber(item.upvotes + (upvoted ? 1 : 0))}</span>
+        ${fanSvgOf('upTriangle', 'fan-icon')}<span data-count>${fanFormatNumber(item.upvotes + (upvoted ? 1 : 0))}</span>
       </button>
       <button type="button" class="fan-feed-action${collected ? ' is-collected' : ''}" data-act="collect" data-id="${item.id}" aria-pressed="${collected}">
-        ${svgOf('star', 'fan-icon')}<span data-count>${formatNumber(item.collects + (collected ? 1 : 0))}</span>
+        ${fanSvgOf('star', 'fan-icon')}<span data-count>${fanFormatNumber(item.collects + (collected ? 1 : 0))}</span>
       </button>
       <button type="button" class="fan-feed-action" data-act="comment" aria-label="评论">
-        ${svgOf('comment', 'fan-icon')}<span>${formatNumber(item.comments)}</span>
+        ${fanSvgOf('comment', 'fan-icon')}<span>${fanFormatNumber(item.comments)}</span>
       </button>
       <button type="button" class="fan-feed-action fan-feed-action--close" data-act="dismiss" aria-label="不感兴趣">
-        ${svgOf('close', 'fan-icon')}
+        ${fanSvgOf('close', 'fan-icon')}
       </button>
     </div>
     ${item.discuss ? `
       <button type="button" class="fan-feed-discuss" data-goto="${detailHref}">
-        ${svgOf('fire')}
-        <span class="fan-feed-discuss__text">${escapeHtml(item.discuss.text)}</span>
-        <span class="fan-feed-discuss__count">${escapeHtml(item.discuss.count)}</span>
-        ${svgOf('chevronRight', 'fan-feed-discuss__arrow')}
+        ${fanSvgOf('fire')}
+        <span class="fan-feed-discuss__text">${fanEscapeHtml(item.discuss.text)}</span>
+        <span class="fan-feed-discuss__count">${fanEscapeHtml(item.discuss.count)}</span>
+        ${fanSvgOf('chevronRight', 'fan-feed-discuss__arrow')}
       </button>` : ''}
   </article>`;
 }
@@ -185,11 +192,11 @@ function hotHTML(hot) {
   const topics = `
     <div class="fan-hot-topics">
       ${hot.topics.map((t) => `
-        <button type="button" class="fan-hot-topic" data-act="hot-topic" data-tag="${escapeHtml(t.tag)}">
-          <span class="fan-hot-topic__tag">${escapeHtml(t.tag)}</span>
+        <button type="button" class="fan-hot-topic" data-act="hot-topic" data-tag="${fanEscapeHtml(t.tag)}">
+          <span class="fan-hot-topic__tag">${fanEscapeHtml(t.tag)}</span>
           <span class="fan-hot-topic__meta">
             <span class="fan-hot-topic__avatars">${t.avatars.map((a) => fanAvatar(a.name, a.seed, 18, 'fan-hot-topic__avatar')).join('')}</span>
-            <span>${escapeHtml(t.heat)}</span>
+            <span>${fanEscapeHtml(t.heat)}</span>
           </span>
         </button>`).join('')}
     </div>`;
@@ -197,16 +204,16 @@ function hotHTML(hot) {
     <article class="fan-hot-item" data-goto="question.html?id=${encodeURIComponent(item.id)}" role="link" tabindex="0">
       <div class="fan-hot-rank">
         <span class="fan-hot-rank__num fan-hot-rank__num--${item.rank}">${item.rank}</span>
-        ${item.badge ? `<span class="fan-hot-rank__badge">${escapeHtml(item.badge)}</span>` : ''}
+        ${item.badge ? `<span class="fan-hot-rank__badge">${fanEscapeHtml(item.badge)}</span>` : ''}
       </div>
       <div class="fan-hot-body">
-        <h3 class="fan-hot-title">${escapeHtml(item.title)}</h3>
-        <p class="fan-hot-heat">${escapeHtml(item.heat)}${item.tag ? `<span class="fan-hot-tag">${escapeHtml(item.tag)}</span>` : ''}</p>
+        <h3 class="fan-hot-title">${fanEscapeHtml(item.title)}</h3>
+        <p class="fan-hot-heat">${fanEscapeHtml(item.heat)}${item.tag ? `<span class="fan-hot-tag">${fanEscapeHtml(item.tag)}</span>` : ''}</p>
         <div class="fan-hot-discuss">
-          ${svgOf('fire')}
-          <span class="fan-hot-discuss__text">${escapeHtml(item.discussText)}</span>
-          <span class="fan-hot-discuss__count">${escapeHtml(item.discussCount)}</span>
-          ${svgOf('chevronRight')}
+          ${fanSvgOf('fire')}
+          <span class="fan-hot-discuss__text">${fanEscapeHtml(item.discussText)}</span>
+          <span class="fan-hot-discuss__count">${fanEscapeHtml(item.discussCount)}</span>
+          ${fanSvgOf('chevronRight')}
         </div>
       </div>
       ${item.image ? `<img class="fan-hot-thumb" src="${item.image}" alt="" loading="lazy">` : ''}
@@ -214,8 +221,8 @@ function hotHTML(hot) {
   return `
     ${topics}
     <div class="fan-hot-section">
-      <span class="fan-hot-section__badge">${escapeHtml(hot.section.badge)}</span>
-      <span class="fan-hot-section__title">${escapeHtml(hot.section.title)}</span>
+      <span class="fan-hot-section__badge">${fanEscapeHtml(hot.section.badge)}</span>
+      <span class="fan-hot-section__title">${fanEscapeHtml(hot.section.title)}</span>
     </div>
     <div class="fan-hot-list">${items}</div>`;
 }
@@ -227,32 +234,32 @@ function storyHTML(story) {
   const banner = `
     <button type="button" class="fan-story-banner" data-act="story-member">
       <span class="fan-story-banner__main">
-        <b>${escapeHtml(story.membership.title)}</b>
-        <i>${escapeHtml(story.membership.sub)}${svgOf('chevronRight', 'fan-story-banner__arrow')}</i>
+        <b>${fanEscapeHtml(story.membership.title)}</b>
+        <i>${fanEscapeHtml(story.membership.sub)}${fanSvgOf('chevronRight', 'fan-story-banner__arrow')}</i>
       </span>
-      <span class="fan-story-banner__cta">${escapeHtml(story.membership.cta)}
-        <span class="fan-story-banner__cta-icon">${svgOf('arrowRight')}</span>
+      <span class="fan-story-banner__cta">${fanEscapeHtml(story.membership.cta)}
+        <span class="fan-story-banner__cta-icon">${fanSvgOf('arrowRight')}</span>
       </span>
     </button>`;
   const tools = `
     <div class="fan-story-tools">
       ${story.entries.map((e) => `
-        <button type="button" class="fan-story-tool" data-act="story-tool" data-label="${escapeHtml(e.label)}">
-          <span class="fan-story-tool__icon">${svgOf(e.icon)}</span><span>${escapeHtml(e.label)}</span>
+        <button type="button" class="fan-story-tool" data-act="story-tool" data-label="${fanEscapeHtml(e.label)}">
+          <span class="fan-story-tool__icon">${fanSvgOf(e.icon)}</span><span>${fanEscapeHtml(e.label)}</span>
         </button>`).join('')}
     </div>`;
   const tabs = story.rankingTabs.map((t, i) => `
-    <button type="button" class="fan-channel-ranktab${i === 0 ? ' is-active' : ''}" data-rank-tab>${escapeHtml(t)}</button>`).join('');
+    <button type="button" class="fan-channel-ranktab${i === 0 ? ' is-active' : ''}" data-rank-tab>${fanEscapeHtml(t)}</button>`).join('');
   const rows = story.ranking.map((item) => `
     <div class="fan-story-row">
       <img class="fan-story-cover" src="${item.cover}" alt="" loading="lazy">
       <div class="fan-story-info">
         <p class="fan-story-titleline">
           <span class="fan-channel-rank fan-channel-rank--${item.rank}">${item.rank}</span>
-          <span class="fan-story-title">${escapeHtml(item.title)}</span>
+          <span class="fan-story-title">${fanEscapeHtml(item.title)}</span>
         </p>
-        <p class="fan-story-likes">${escapeHtml(item.likes)}</p>
-        <p class="fan-story-tags">${escapeHtml(item.tags)}</p>
+        <p class="fan-story-likes">${fanEscapeHtml(item.likes)}</p>
+        <p class="fan-story-tags">${fanEscapeHtml(item.tags)}</p>
       </div>
       <div class="fan-story-side">
         <img class="fan-story-side__cover" src="${item.sideCover}" alt="" loading="lazy">
@@ -262,11 +269,11 @@ function storyHTML(story) {
   const daily = `
     <section class="fan-story-daily">
       <div class="fan-story-daily__head">
-        <h2 class="fan-channel-section-title">${escapeHtml(story.daily.title)}</h2>
-        <button type="button" class="fan-story-daily__action" data-act="daily-refresh">${escapeHtml(story.daily.action)}${svgOf('refresh')}</button>
+        <h2 class="fan-channel-section-title">${fanEscapeHtml(story.daily.title)}</h2>
+        <button type="button" class="fan-story-daily__action" data-act="daily-refresh">${fanEscapeHtml(story.daily.action)}${fanSvgOf('refresh')}</button>
       </div>
       <div class="fan-story-daily__row">
-        ${story.daily.items.map((it) => `<img class="fan-story-daily__cover" src="${it.image}" alt="${escapeHtml(it.title)}" loading="lazy">`).join('')}
+        ${story.daily.items.map((it) => `<img class="fan-story-daily__cover" src="${it.image}" alt="${fanEscapeHtml(it.title)}" loading="lazy">`).join('')}
       </div>
     </section>`;
   return `
@@ -286,21 +293,21 @@ function knowledgeHTML(knowledge) {
   const tools = `
     <div class="fan-know-tools">
       ${knowledge.entries.map((e) => `
-        <button type="button" class="fan-know-tool" data-act="know-tool" data-label="${escapeHtml(e.label)}">
-          <span class="fan-know-tool__icon">${svgOf(e.icon)}</span><span>${escapeHtml(e.label)}</span>
+        <button type="button" class="fan-know-tool" data-act="know-tool" data-label="${fanEscapeHtml(e.label)}">
+          <span class="fan-know-tool__icon">${fanSvgOf(e.icon)}</span><span>${fanEscapeHtml(e.label)}</span>
         </button>`).join('')}
     </div>`;
   const tabs = knowledge.rankingTabs.map((t, i) => `
-    <button type="button" class="fan-channel-ranktab${i === 0 ? ' is-active' : ''}" data-rank-tab>${escapeHtml(t)}</button>`).join('');
+    <button type="button" class="fan-channel-ranktab${i === 0 ? ' is-active' : ''}" data-rank-tab>${fanEscapeHtml(t)}</button>`).join('');
   const rows = knowledge.ranking.map((item) => `
     <div class="fan-know-row">
       <img class="fan-know-cover" src="${item.cover}" alt="" loading="lazy">
       <div class="fan-know-info">
         <p class="fan-know-titleline">
           <span class="fan-channel-rank fan-channel-rank--${item.rank}">${item.rank}</span>
-          <span class="fan-know-title">${escapeHtml(item.title)}</span>
+          <span class="fan-know-title">${fanEscapeHtml(item.title)}</span>
         </p>
-        <p class="fan-know-rating">评分 ${escapeHtml(item.rating)} · ${escapeHtml(item.category)}</p>
+        <p class="fan-know-rating">评分 ${fanEscapeHtml(item.rating)} · ${fanEscapeHtml(item.category)}</p>
       </div>
       <div class="fan-know-side">
         <img class="fan-know-side__cover" src="${item.sideCover}" alt="" loading="lazy">
@@ -309,8 +316,8 @@ function knowledgeHTML(knowledge) {
     </div>`).join('');
   const books = knowledge.booklist.items.map((it) => `
     <article class="fan-know-book fan-know-book--${it.tone}">
-      <h3 class="fan-know-book__title">${escapeHtml(it.title)}</h3>
-      <p class="fan-know-book__count">${escapeHtml(it.count)}</p>
+      <h3 class="fan-know-book__title">${fanEscapeHtml(it.title)}</h3>
+      <p class="fan-know-book__count">${fanEscapeHtml(it.count)}</p>
       <img class="fan-know-book__cover" src="${it.cover}" alt="" loading="lazy">
     </article>`).join('');
   return `
@@ -321,8 +328,8 @@ function knowledgeHTML(knowledge) {
     </section>
     <section class="fan-know-booklist">
       <div class="fan-know-booklist__head">
-        <h2 class="fan-channel-section-title">${escapeHtml(knowledge.booklist.title)}</h2>
-        <button type="button" class="fan-know-booklist__action" data-act="know-more">${escapeHtml(knowledge.booklist.action)}${svgOf('chevronRight')}</button>
+        <h2 class="fan-channel-section-title">${fanEscapeHtml(knowledge.booklist.title)}</h2>
+        <button type="button" class="fan-know-booklist__action" data-act="know-more">${fanEscapeHtml(knowledge.booklist.action)}${fanSvgOf('chevronRight')}</button>
       </div>
       <div class="fan-know-booklist__row">${books}</div>
     </section>`;
@@ -343,7 +350,7 @@ function setChannelMode(on) {
 async function ensureChannels() {
   if (channelData) return channelData;
   if (!channelPromise) {
-    channelPromise = fetchChannels()
+    channelPromise = fanFetchChannels()
       .then((data) => { channelData = data; return data; })
       .finally(() => { channelPromise = null; });
   }
@@ -354,13 +361,13 @@ async function renderChannelView(channel) {
   const listEl = setChannelMode(true);
   if (!channelData) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderLoading('正在加载频道…'));
+    listEl.appendChild(fanRenderLoading('正在加载频道…'));
     try {
       await ensureChannels();
     } catch (err) {
       if (currentChannel !== channel) return;
       listEl.innerHTML = '';
-      listEl.appendChild(renderError(err.message, renderCurrentChannel));
+      listEl.appendChild(fanRenderError(err.message, renderCurrentChannel));
       return;
     }
   }
@@ -381,13 +388,13 @@ function renderCurrentChannel() {
     currentPage = 0;
     hasMore = feedItems.length > PAGE_SIZE;
     renderPage(0, false, feedItems);
-    if (!hasMore) listEl.appendChild(renderListEnd('已经到底啦 · 彧'));
+    if (!hasMore) listEl.appendChild(fanRenderListEnd('已经到底啦 · 彧'));
     return;
   }
   if (currentChannel === '关注') {
     setChannelMode(true);
     listEl.innerHTML = '';
-    listEl.appendChild(renderEmpty({
+    listEl.appendChild(fanRenderEmpty({
       title: '关注的人还没有新动态',
       desc: '去推荐里逛逛，遇到喜欢的人记得关注',
       actionHTML: '<button type="button" class="fan-btn fan-btn--soft" data-channel-jump="推荐">去看看推荐</button>',
@@ -413,14 +420,14 @@ async function loadFirstPage({ force = false } = {}) {
   listEl.className = 'fan-feed';
   listEl.innerHTML = SKELETON.repeat(3);
   try {
-    const data = await fetchFeed({ force });
+    const data = await fanFetchFeed({ force });
     feedItems = data.list || [];
     currentPage = 0;
     hasMore = feedItems.length > PAGE_SIZE;
     renderCurrentChannel();
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderError(err.message, () => loadFirstPage({ force })));
+    listEl.appendChild(fanRenderError(err.message, () => loadFirstPage({ force })));
   }
 }
 
@@ -429,9 +436,9 @@ async function loadMore() {
   if (isLoading || !hasMore || isRefreshing || currentChannel !== '推荐') return;
   isLoading = true;
   const listEl = document.getElementById('feedList');
-  const loading = renderLoading('正在加载更多…');
+  const loading = fanRenderLoading('正在加载更多…');
   listEl.appendChild(loading);
-  await sleep(500);
+  await fanSleep(500);
   if (currentChannel !== '推荐') {
     loading.remove();
     isLoading = false;
@@ -441,7 +448,7 @@ async function loadMore() {
   renderPage(currentPage, true, feedItems);
   hasMore = (currentPage + 1) * PAGE_SIZE < feedItems.length;
   loading.remove();
-  if (!hasMore) listEl.appendChild(renderListEnd('已经到底啦 · 彧'));
+  if (!hasMore) listEl.appendChild(fanRenderListEnd('已经到底啦 · 彧'));
   isLoading = false;
 }
 
@@ -511,7 +518,7 @@ function initPullRefresh() {
     textEl.textContent = '正在刷新…';
     refreshCurrent().then(() => {
       textEl.textContent = '刷新成功';
-      showToast('已为你更新内容', { type: 'success' });
+      fanShowToast('已为你更新内容', { type: 'success' });
       setTimeout(() => {
         isRefreshing = false;
         refreshEl.classList.remove('is-refreshing');
@@ -542,24 +549,24 @@ main.addEventListener('click', (e) => {
     rankTab.closest('.fan-channel-ranktabs').querySelectorAll('[data-rank-tab]').forEach((b) => {
       b.classList.toggle('is-active', b === rankTab);
     });
-    showToast(`已切换到「${rankTab.textContent.trim()}」`, { type: 'info' });
+    fanShowToast(`已切换到「${rankTab.textContent.trim()}」`, { type: 'info' });
     return;
   }
 
   const hotTopic = e.target.closest('[data-act="hot-topic"]');
   if (hotTopic) {
-    showToast(`热搜话题：${hotTopic.dataset.tag}`, { type: 'info' });
+    fanShowToast(`热搜话题：${hotTopic.dataset.tag}`, { type: 'info' });
     return;
   }
 
   if (e.target.closest('[data-act="story-member"]')) {
-    showToast('盐选会员即将上线', { type: 'info' });
+    fanShowToast('盐选会员即将上线', { type: 'info' });
     return;
   }
 
   const channelTool = e.target.closest('[data-act="story-tool"], [data-act="know-tool"]');
   if (channelTool) {
-    showToast(`${channelTool.dataset.label}功能即将上线`, { type: 'info' });
+    fanShowToast(`${channelTool.dataset.label}功能即将上线`, { type: 'info' });
     return;
   }
 
@@ -571,7 +578,7 @@ main.addEventListener('click', (e) => {
   }
 
   if (e.target.closest('[data-act="know-more"]')) {
-    showToast('更多书单即将上线', { type: 'info' });
+    fanShowToast('更多书单即将上线', { type: 'info' });
     return;
   }
 
@@ -583,23 +590,23 @@ main.addEventListener('click', (e) => {
   if (act === 'upvote') {
     const list = upvotedIds();
     const active = list.includes(id);
-    storage.set('fan_feed_upvoted', active ? list.filter((x) => x !== id) : [...list, id]);
+    fanStorage.set('fan_feed_upvoted', active ? list.filter((x) => x !== id) : [...list, id]);
     btn.classList.toggle('is-active', !active);
     btn.setAttribute('aria-pressed', String(!active));
     const item = feedItems.find((x) => x.id === id);
     const countEl = btn.querySelector('[data-count]');
-    if (item && countEl) countEl.textContent = formatNumber(item.upvotes + (active ? 0 : 1));
-    showToast(active ? '已取消赞同' : '感谢你的赞同', { type: active ? 'info' : 'success' });
+    if (item && countEl) countEl.textContent = fanFormatNumber(item.upvotes + (active ? 0 : 1));
+    fanShowToast(active ? '已取消赞同' : '感谢你的赞同', { type: active ? 'info' : 'success' });
   } else if (act === 'collect') {
     const list = collectedIds();
     const active = list.includes(id);
-    storage.set('fan_feed_collected', active ? list.filter((x) => x !== id) : [...list, id]);
+    fanStorage.set('fan_feed_collected', active ? list.filter((x) => x !== id) : [...list, id]);
     btn.classList.toggle('is-collected', !active);
     btn.setAttribute('aria-pressed', String(!active));
     const item = feedItems.find((x) => x.id === id);
     const countEl = btn.querySelector('[data-count]');
-    if (item && countEl) countEl.textContent = formatNumber(item.collects + (active ? 0 : 1));
-    showToast(active ? '已取消收藏' : '已收藏', { type: active ? 'info' : 'success' });
+    if (item && countEl) countEl.textContent = fanFormatNumber(item.collects + (active ? 0 : 1));
+    fanShowToast(active ? '已取消收藏' : '已收藏', { type: active ? 'info' : 'success' });
   } else if (act === 'comment') {
     const item = feedItems.find((x) => x.id === id);
     const base = item && item.answerDetail ? 'answer.html' : 'question.html';
@@ -610,7 +617,7 @@ main.addEventListener('click', (e) => {
     card.style.transform = 'translateX(24px)';
     setTimeout(() => {
       card.remove();
-      showToast('将减少类似内容推荐', { type: 'info' });
+      fanShowToast('将减少类似内容推荐', { type: 'info' });
     }, 240);
   }
 });

@@ -4,31 +4,31 @@
    四个分类入口 / 富图标消息列表 / 未读红点 / 全部已读 / 角标联动
    ============================================================ */
 
-import { fetchNotifications } from '../api.js';
+import { fanFetchNotifications } from '../api.js';
 import {
-  initPage,
-  svgOf,
+  fanInitPage,
+  fanSvgOf,
   fanAvatar,
-  updateNavBadge,
-  showModal,
-  showToast,
-  renderEmpty,
-  renderError,
+  fanUpdateNavBadge,
+  fanShowModal,
+  fanShowToast,
+  fanRenderEmpty,
+  fanRenderError,
 } from '../components.js';
-import { storage, formatTime, escapeHtml } from '../utils.js';
+import { fanStorage, fanFormatTime, fanEscapeHtml } from '../utils.js';
 
 /* ---------- 页面骨架 ---------- */
-const { main, header } = initPage({
+const { main, header } = fanInitPage({
   navActive: 'notification',
   headerCustom: `
     <div class="fan-zh-bar fan-msg-bar">
       <h1 class="fan-zh-bar__title fan-zh-bar__title--center">消息</h1>
       <div class="fan-zh-bar__actions">
         <button type="button" class="fan-zh-icon-btn" data-act="archive" aria-label="消息归档">
-          ${svgOf('archive')}
+          ${fanSvgOf('archive')}
         </button>
         <button type="button" class="fan-zh-icon-btn" data-act="new-chat" aria-label="发起新消息">
-          ${svgOf('smilePlus')}
+          ${fanSvgOf('smilePlus')}
         </button>
       </div>
     </div>`,
@@ -49,7 +49,7 @@ main.innerHTML = `
   <div class="fan-msg-cats" id="msgCats" role="tablist" aria-label="消息分类">
     ${CATS.map((c) => `
       <button type="button" class="fan-msg-cat" data-cat="${c.key}" role="tab" aria-selected="false">
-        <span class="fan-msg-cat__icon">${svgOf(c.icon)}</span>
+        <span class="fan-msg-cat__icon">${fanSvgOf(c.icon)}</span>
         <span class="fan-msg-cat__label">${c.label}</span>
       </button>`).join('')}
   </div>
@@ -66,15 +66,15 @@ async function loadNotices() {
       ${'<div class="fan-msg-skeleton__row"><span class="fan-skeleton fan-skeleton--circle" style="width:48px;height:48px"></span><div><div class="fan-skeleton" style="width:220px;height:18px"></div><div class="fan-skeleton" style="width:280px;height:14px;margin-top:10px"></div></div></div>'.repeat(6)}
     </div>`;
   try {
-    const data = await fetchNotifications();
+    const data = await fanFetchNotifications();
     notices = data.list || [];
     const unread = notices.filter((n) => n.unread).length;
-    storage.set('fan_unread', unread);
-    updateNavBadge(unread);
+    fanStorage.set('fan_unread', unread);
+    fanUpdateNavBadge(unread);
     renderList();
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderError(err.message, loadNotices));
+    listEl.appendChild(fanRenderError(err.message, loadNotices));
   }
 }
 
@@ -109,20 +109,20 @@ function noticeHTML(n) {
   const both = n.date && n.badge;
   return `
   <article class="fan-msg-item${n.unread ? ' is-unread' : ''}" data-id="${n.id}" role="link" tabindex="0">
-    <span class="fan-msg-item__icon fan-msg-item__icon--${n.tone}">${svgOf(n.icon)}</span>
+    <span class="fan-msg-item__icon fan-msg-item__icon--${n.tone}">${fanSvgOf(n.icon)}</span>
     <div class="fan-msg-item__body">
       <div class="fan-msg-item__titleline">
-        <h3 class="fan-msg-item__title">${escapeHtml(n.title)}</h3>
-        ${n.muted ? `<span class="fan-msg-item__muted" aria-label="已静音">${svgOf('bellOff')}</span>` : ''}
+        <h3 class="fan-msg-item__title">${fanEscapeHtml(n.title)}</h3>
+        ${n.muted ? `<span class="fan-msg-item__muted" aria-label="已静音">${fanSvgOf('bellOff')}</span>` : ''}
       </div>
       <p class="fan-msg-item__sub">
         ${avatarsHTML(n)}
-        <span class="fan-msg-item__text">${escapeHtml(n.text)}</span>
+        <span class="fan-msg-item__text">${fanEscapeHtml(n.text)}</span>
       </p>
     </div>
     <div class="fan-msg-item__meta${both ? ' fan-msg-item__meta--spread' : ''}">
-      ${n.date ? `<span class="fan-msg-item__date">${escapeHtml(n.date)}</span>` : ''}
-      ${n.badge ? `<span class="fan-msg-item__badge">${escapeHtml(n.badge)}</span>` : ''}
+      ${n.date ? `<span class="fan-msg-item__date">${fanEscapeHtml(n.date)}</span>` : ''}
+      ${n.badge ? `<span class="fan-msg-item__badge">${fanEscapeHtml(n.badge)}</span>` : ''}
       ${n.dot ? '<span class="fan-msg-item__dot" aria-label="未读"></span>' : ''}
     </div>
   </article>`;
@@ -133,7 +133,7 @@ function renderList() {
   const items = visibleNotices();
   if (!items.length) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderEmpty({
+    listEl.appendChild(fanRenderEmpty({
       title: '暂无该类型的消息',
       desc: '去首页逛逛，很快就会有新消息啦',
     }));
@@ -160,13 +160,13 @@ main.addEventListener('click', async (e) => {
     n.unread = false;
     clearBadge(item);
     const unread = notices.filter((x) => x.unread).length;
-    storage.set('fan_unread', unread);
-    updateNavBadge(unread);
+    fanStorage.set('fan_unread', unread);
+    fanUpdateNavBadge(unread);
   }
   if (n.type === 'system' || n.type === 'research' || n.type === 'official') {
-    await showModal({
+    await fanShowModal({
       title: n.title,
-      content: `<p style="font-size:13.5px;line-height:1.8;color:var(--fan-text-2)">${escapeHtml(n.text)}</p>`,
+      content: `<p style="font-size:13.5px;line-height:1.8;color:var(--fan-text-2)">${fanEscapeHtml(n.text)}</p>`,
       showCancel: false,
       confirmText: '知道了',
     });
@@ -180,17 +180,17 @@ main.addEventListener('click', async (e) => {
     location.href = 'user.html';
     return;
   }
-  showToast('已读', { type: 'success' });
+  fanShowToast('已读', { type: 'success' });
 });
 
 /* ---------- 顶栏 ---------- */
 header.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="archive"]')) {
-    showToast('暂无需要归档的消息', { type: 'info' });
+    fanShowToast('暂无需要归档的消息', { type: 'info' });
     return;
   }
   if (e.target.closest('[data-act="new-chat"]')) {
-    showToast('发起新消息功能即将上线', { type: 'info' });
+    fanShowToast('发起新消息功能即将上线', { type: 'info' });
   }
 });
 

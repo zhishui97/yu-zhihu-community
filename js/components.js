@@ -6,14 +6,14 @@
    ============================================================ */
 
 import {
-  storage,
-  getTheme,
-  applyTheme,
-  formatNumber,
-  formatTime,
-  escapeHtml,
-  throttle,
-  copyText,
+  fanStorage,
+  fanGetTheme,
+  fanApplyTheme,
+  fanFormatNumber,
+  fanFormatTime,
+  fanEscapeHtml,
+  fanThrottle,
+  fanCopyText,
 } from './utils.js';
 
 /* ============================================================
@@ -110,7 +110,7 @@ const ICONS = {
 };
 
 /** 将图标名渲染为完整的内联 SVG（始终带 fan-icon，避免无尺寸 SVG 撑破布局） */
-export function svgOf(name, cls = '') {
+export function fanSvgOf(name, cls = '') {
   const classes = `fan-icon${cls ? ` ${cls}` : ''}`;
   return `<svg class="${classes}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
@@ -142,7 +142,7 @@ export function fanAvatar(name = '彧', seed = 0, size = 40, cls = '') {
       <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
     </linearGradient></defs>
     <rect width="48" height="48" rx="14" fill="url(#${gid})"/>
-    <text x="24" y="24" dominant-baseline="central" text-anchor="middle" font-size="${fontSize}" font-family="inherit" font-weight="600" fill="rgba(255,255,255,0.96)">${escapeHtml(char)}</text>
+    <text x="24" y="24" dominant-baseline="central" text-anchor="middle" font-size="${fontSize}" font-family="inherit" font-weight="600" fill="rgba(255,255,255,0.96)">${fanEscapeHtml(char)}</text>
   </svg>`;
 }
 
@@ -158,25 +158,25 @@ const NAV_ITEMS = [
 ];
 
 /** 当前用户头像（我的页与底栏保持一致） */
-export function meAvatarURL() {
-  const profile = storage.get('fan_profile', {}) || {};
+export function fanMeAvatarURL() {
+  const profile = fanStorage.get('fan_profile', {}) || {};
   return profile.avatarUrl || 'images/avatars/me.svg';
 }
 
 /** 构建底部导航 HTML */
 function buildNav(active) {
-  const unread = storage.get('fan_unread', 3);
+  const unread = fanStorage.get('fan_unread', 3);
   return NAV_ITEMS.map((it) => {
     const activeCls = it.key === active ? ' is-active' : '';
     const dot = it.dot && unread > 0 ? '<span class="fan-nav__dot" aria-hidden="true"></span>' : '';
     if (it.center) {
       return `<a class="fan-nav__item fan-nav__item--center${activeCls}" href="${it.href}" aria-label="发布">
-        <span class="fan-nav__center">${svgOf('plus', 'fan-nav__center-icon')}</span>
+        <span class="fan-nav__center">${fanSvgOf('plus', 'fan-nav__center-icon')}</span>
       </a>`;
     }
     const icon = it.avatar
-      ? `<img class="fan-nav__avatar" src="${meAvatarURL()}" alt="" width="24" height="24">`
-      : `<span class="fan-nav__icon">${svgOf(it.icon)}</span>`;
+      ? `<img class="fan-nav__avatar" src="${fanMeAvatarURL()}" alt="" width="24" height="24">`
+      : `<span class="fan-nav__icon">${fanSvgOf(it.icon)}</span>`;
     return `<a class="fan-nav__item${activeCls}" href="${it.href}" aria-label="${it.label}">
       ${icon}
       <span class="fan-nav__label">${it.label}</span>${dot}
@@ -185,8 +185,8 @@ function buildNav(active) {
 }
 
 /** 更新消息红点（截图只显示红点，不显示数字） */
-export function updateNavBadge(count) {
-  storage.set('fan_unread', count);
+export function fanUpdateNavBadge(count) {
+  fanStorage.set('fan_unread', count);
   const item = document.querySelector('.fan-nav [href="notification.html"]');
   if (!item) return;
   const dot = item.querySelector('.fan-nav__dot');
@@ -209,11 +209,11 @@ function handleHeaderClick(e) {
   }
   const themeBtn = e.target.closest('[data-toggle-theme]');
   if (themeBtn) {
-    const next = getTheme() === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    themeBtn.innerHTML = svgOf(next === 'dark' ? 'sun' : 'moon');
+    const next = fanGetTheme() === 'dark' ? 'light' : 'dark';
+    fanApplyTheme(next);
+    themeBtn.innerHTML = fanSvgOf(next === 'dark' ? 'sun' : 'moon');
     themeBtn.setAttribute('aria-label', next === 'dark' ? '切换到日间模式' : '切换到夜间模式');
-    showToast(next === 'dark' ? '已切换到夜间模式' : '已切换到日间模式', { type: 'info' });
+    fanShowToast(next === 'dark' ? '已切换到夜间模式' : '已切换到日间模式', { type: 'info' });
     return;
   }
   const goto = e.target.closest('[data-goto]');
@@ -247,7 +247,7 @@ function handleMainKeydown(e) {
  *   nav         是否显示底部导航
  *   navActive   底部导航高亮项 key
  */
-export function initPage({
+export function fanInitPage({
   title = '',
   back = false,
   header = true,
@@ -268,7 +268,7 @@ export function initPage({
     } else {
       headerEl.innerHTML = `
         <div class="fan-header__inner">
-          ${back ? `<button type="button" class="fan-header__back" data-back aria-label="返回上一页">${svgOf('chevronLeft')}</button>` : ''}
+          ${back ? `<button type="button" class="fan-header__back" data-back aria-label="返回上一页">${fanSvgOf('chevronLeft')}</button>` : ''}
           <h1 class="fan-header__title">${title}</h1>
           <div class="fan-header__right">${headerRight}</div>
         </div>`;
@@ -290,7 +290,7 @@ export function initPage({
 /* ============================================================
    三·五、侧边抽屉（首页 / 看山共用）
    ============================================================ */
-export function mountDrawer() {
+export function fanMountDrawer() {
   const drawer = document.createElement('div');
   drawer.className = 'fan-drawer';
   drawer.hidden = true;
@@ -300,12 +300,12 @@ export function mountDrawer() {
       <p class="fan-drawer__brand">彧</p>
       <p class="fan-drawer__sub">有问题，就会有答案</p>
       <nav class="fan-drawer__nav">
-        <a class="fan-drawer__item" href="index.html">${svgOf('home')}首页</a>
-        <a class="fan-drawer__item" href="explore.html">${svgOf('compass')}发现</a>
-        <a class="fan-drawer__item" href="search.html">${svgOf('search')}搜索</a>
-        <a class="fan-drawer__item" href="notification.html">${svgOf('messageSquare')}消息</a>
-        <a class="fan-drawer__item" href="mine.html">${svgOf('user')}我的</a>
-        <a class="fan-drawer__item" href="settings.html">${svgOf('settings')}设置</a>
+        <a class="fan-drawer__item" href="index.html">${fanSvgOf('home')}首页</a>
+        <a class="fan-drawer__item" href="explore.html">${fanSvgOf('compass')}发现</a>
+        <a class="fan-drawer__item" href="search.html">${fanSvgOf('search')}搜索</a>
+        <a class="fan-drawer__item" href="notification.html">${fanSvgOf('messageSquare')}消息</a>
+        <a class="fan-drawer__item" href="mine.html">${fanSvgOf('user')}我的</a>
+        <a class="fan-drawer__item" href="settings.html">${fanSvgOf('settings')}设置</a>
       </nav>
     </aside>`;
   document.body.appendChild(drawer);
@@ -336,18 +336,18 @@ export function mountDrawer() {
    四、Toast 轻提示
    ============================================================ */
 const TOAST_ICONS = {
-  success: svgOf('check'),
-  error: svgOf('close'),
-  info: svgOf('info'),
+  success: fanSvgOf('check'),
+  error: fanSvgOf('close'),
+  info: fanSvgOf('info'),
 };
 
-export function showToast(message, { type = 'info', duration = 2400 } = {}) {
+export function fanShowToast(message, { type = 'info', duration = 2400 } = {}) {
   const root = document.getElementById('fan-toast-root');
   if (!root) return;
   const toast = document.createElement('div');
   toast.className = `fan-toast fan-toast--${type}`;
   toast.setAttribute('role', 'status');
-  toast.innerHTML = `<span class="fan-toast__icon">${TOAST_ICONS[type] || ''}</span><span class="fan-toast__text">${escapeHtml(message)}</span>`;
+  toast.innerHTML = `<span class="fan-toast__icon">${TOAST_ICONS[type] || ''}</span><span class="fan-toast__text">${fanEscapeHtml(message)}</span>`;
   root.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add('is-show'));
   while (root.children.length > 3) root.firstChild.remove();
@@ -360,7 +360,7 @@ export function showToast(message, { type = 'info', duration = 2400 } = {}) {
 /* ============================================================
    五、模态框（Promise 风格，Esc / 点击遮罩取消）
    ============================================================ */
-export function showModal({
+export function fanShowModal({
   title = '提示',
   content = '',
   confirmText = '确定',
@@ -373,12 +373,12 @@ export function showModal({
     const overlay = document.createElement('div');
     overlay.className = 'fan-modal-overlay';
     overlay.innerHTML = `
-      <div class="fan-modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
-        <h3 class="fan-modal__title">${escapeHtml(title)}</h3>
+      <div class="fan-modal" role="dialog" aria-modal="true" aria-label="${fanEscapeHtml(title)}">
+        <h3 class="fan-modal__title">${fanEscapeHtml(title)}</h3>
         <div class="fan-modal__body">${content}</div>
         <div class="fan-modal__actions">
-          ${showCancel ? `<button type="button" class="fan-btn fan-btn--ghost" data-act="cancel">${escapeHtml(cancelText)}</button>` : ''}
-          <button type="button" class="fan-btn ${danger ? 'fan-btn--danger' : 'fan-btn--primary'}" data-act="confirm">${escapeHtml(confirmText)}</button>
+          ${showCancel ? `<button type="button" class="fan-btn fan-btn--ghost" data-act="cancel">${fanEscapeHtml(cancelText)}</button>` : ''}
+          <button type="button" class="fan-btn ${danger ? 'fan-btn--danger' : 'fan-btn--primary'}" data-act="confirm">${fanEscapeHtml(confirmText)}</button>
         </div>
       </div>`;
     const close = (val) => {
@@ -442,9 +442,9 @@ function animateLike(btn, onChange) {
   btn.classList.toggle('is-liked', next);
   btn.setAttribute('aria-pressed', String(next));
   const iconEl = btn.querySelector('[data-like-icon]');
-  if (iconEl) iconEl.innerHTML = svgOf(next ? 'heartFill' : 'heart');
+  if (iconEl) iconEl.innerHTML = fanSvgOf(next ? 'heartFill' : 'heart');
   const countEl = btn.querySelector('[data-like-count]');
-  if (countEl) countEl.textContent = formatNumber(newCount);
+  if (countEl) countEl.textContent = fanFormatNumber(newCount);
   // 弹跳动画（移除后强制回流以重新触发）
   btn.classList.remove('fan-act--pop');
   void btn.offsetWidth;
@@ -454,7 +454,7 @@ function animateLike(btn, onChange) {
 }
 
 /** 在容器上委托点赞事件 */
-export function bindLike(container, onChange) {
+export function fanBindLike(container, onChange) {
   container.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-act="like"]');
     if (!btn) return;
@@ -464,41 +464,41 @@ export function bindLike(container, onChange) {
 }
 
 /* 分享委托：复制当前页面链接 */
-export function bindShare(container) {
+export function fanBindShare(container) {
   container.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-act="share"]');
     if (!btn) return;
     const card = btn.closest('[data-id]');
     const id = card ? card.dataset.id : '';
     const link = `${location.origin}${location.pathname}${id ? `?id=${id}` : ''}`;
-    copyText(link).then(() => showToast('链接已复制，快去分享吧', { type: 'success' }));
+    fanCopyText(link).then(() => fanShowToast('链接已复制，快去分享吧', { type: 'success' }));
   });
 }
 
 /* ============================================================
    七、评论渲染 + 展开/折叠 + 添加评论
    ============================================================ */
-export function renderComments(comments = []) {
+export function fanRenderComments(comments = []) {
   if (!comments.length) {
     return `<div class="fan-comments is-empty"><p class="fan-comments__empty-text">还没有评论，来抢沙发～</p></div>`;
   }
   const items = comments
     .map((c, i) => `
       <div class="fan-comment${i >= 2 ? ' fan-comment--more' : ''}" style="animation-delay:${i * 40}ms">
-        <p class="fan-comment__meta"><b>${escapeHtml(c.name)}</b><span>${formatTime(c.time)}</span></p>
-        <p class="fan-comment__text">${escapeHtml(c.text)}</p>
+        <p class="fan-comment__meta"><b>${fanEscapeHtml(c.name)}</b><span>${fanFormatTime(c.time)}</span></p>
+        <p class="fan-comment__text">${fanEscapeHtml(c.text)}</p>
       </div>`)
     .join('');
   const foldBtn = comments.length > 2
     ? `<button type="button" class="fan-comment-more" data-comments-toggle aria-expanded="false">
-        <span data-comments-toggle-text>展开全部 ${comments.length} 条评论</span>${svgOf('chevronDown', 'fan-comment-more__icon')}
+        <span data-comments-toggle-text>展开全部 ${comments.length} 条评论</span>${fanSvgOf('chevronDown', 'fan-comment-more__icon')}
       </button>`
     : '';
   return `<div class="fan-comments">${items}${foldBtn}</div>`;
 }
 
 /** 评论交互委托：展开/收起 + 发表评论 */
-export function bindComments(container) {
+export function fanBindComments(container) {
   container.addEventListener('click', (e) => {
     const toggle = e.target.closest('[data-comments-toggle]');
     if (!toggle) return;
@@ -531,7 +531,7 @@ export function bindComments(container) {
 function submitComment(input) {
   const text = input.value.trim();
   if (!text) {
-    showToast('评论内容不能为空', { type: 'error' });
+    fanShowToast('评论内容不能为空', { type: 'error' });
     return;
   }
   const listWrap = input.closest('.fan-comment-form').parentElement.querySelector('.fan-comments');
@@ -540,19 +540,19 @@ function submitComment(input) {
     listWrap.classList.remove('is-empty');
     listWrap.innerHTML = '';
   }
-  const me = storage.get('fan_user', { name: '我' });
+  const me = fanStorage.get('fan_user', { name: '我' });
   const item = document.createElement('div');
   item.className = 'fan-comment fan-comment--new';
-  item.innerHTML = `<p class="fan-comment__meta"><b>${escapeHtml(me.name || '我')}</b><span>刚刚</span></p><p class="fan-comment__text">${escapeHtml(text)}</p>`;
+  item.innerHTML = `<p class="fan-comment__meta"><b>${fanEscapeHtml(me.name || '我')}</b><span>刚刚</span></p><p class="fan-comment__text">${fanEscapeHtml(text)}</p>`;
   listWrap.insertBefore(item, listWrap.querySelector('[data-comments-toggle]'));
   input.value = '';
-  showToast('评论成功', { type: 'success' });
+  fanShowToast('评论成功', { type: 'success' });
 }
 
 /* ============================================================
    八、富文本展开 / 折叠（超出 maxHeight 自动折叠）
    ============================================================ */
-export function bindRichFold(container, maxHeight = 200) {
+export function fanBindRichFold(container, maxHeight = 200) {
   container.querySelectorAll('.fan-rich-wrap').forEach((wrap) => {
     const rich = wrap.querySelector('.fan-rich');
     if (!rich) return;
@@ -596,56 +596,56 @@ const ERROR_SVG = `<svg viewBox="0 0 120 90" fill="none" class="fan-empty__svg" 
   <path d="m84.8 64.8 6.4 6.4M91.2 64.8l-6.4 6.4" stroke="var(--fan-danger)" stroke-width="2.5" stroke-linecap="round"/>
 </svg>`;
 
-export function renderEmpty({ title = '这里空空如也', desc = '', actionHTML = '' } = {}) {
+export function fanRenderEmpty({ title = '这里空空如也', desc = '', actionHTML = '' } = {}) {
   const el = document.createElement('div');
   el.className = 'fan-empty';
   el.innerHTML = `
     ${EMPTY_SVG}
-    <p class="fan-empty__title">${escapeHtml(title)}</p>
-    ${desc ? `<p class="fan-empty__desc">${escapeHtml(desc)}</p>` : ''}
+    <p class="fan-empty__title">${fanEscapeHtml(title)}</p>
+    ${desc ? `<p class="fan-empty__desc">${fanEscapeHtml(desc)}</p>` : ''}
     ${actionHTML ? `<div class="fan-empty__action">${actionHTML}</div>` : ''}`;
   return el;
 }
 
-export function renderError(message = '数据加载失败', onRetry = null) {
+export function fanRenderError(message = '数据加载失败', onRetry = null) {
   const el = document.createElement('div');
   el.className = 'fan-empty fan-error';
   el.innerHTML = `
     ${ERROR_SVG}
-    <p class="fan-empty__title">${escapeHtml(message)}</p>
+    <p class="fan-empty__title">${fanEscapeHtml(message)}</p>
     <p class="fan-empty__desc">请确认已通过本地服务器打开页面（如 Live Server 或 python -m http.server），并检查 data/ 目录下的 Mock 数据</p>
     ${onRetry ? '<div class="fan-empty__action"><button type="button" class="fan-btn fan-btn--soft" data-retry>重新加载</button></div>' : ''}`;
   if (onRetry) el.querySelector('[data-retry]').addEventListener('click', onRetry);
   return el;
 }
 
-export function renderLoading(text = '正在加载…') {
+export function fanRenderLoading(text = '正在加载…') {
   const el = document.createElement('div');
   el.className = 'fan-loading';
-  el.innerHTML = `<svg class="fan-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="14 44"/></svg><span>${escapeHtml(text)}</span>`;
+  el.innerHTML = `<svg class="fan-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="14 44"/></svg><span>${fanEscapeHtml(text)}</span>`;
   return el;
 }
 
-export function renderListEnd(text = '已经到底啦') {
+export function fanRenderListEnd(text = '已经到底啦') {
   const el = document.createElement('div');
   el.className = 'fan-list-end';
-  el.innerHTML = `<span></span>${escapeHtml(text)}<span></span>`;
+  el.innerHTML = `<span></span>${fanEscapeHtml(text)}<span></span>`;
   return el;
 }
 
 /* ============================================================
    十、返回顶部
    ============================================================ */
-export function mountBackTop({ noNav = false } = {}) {
+export function fanMountBackTop({ noNav = false } = {}) {
   if (document.querySelector('.fan-backtop')) return;
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = `fan-backtop${noNav ? ' fan-backtop--no-nav' : ''}`;
   btn.setAttribute('aria-label', '返回顶部');
   btn.setAttribute('aria-hidden', 'true');
-  btn.innerHTML = svgOf('arrowUp', 'fan-icon');
+  btn.innerHTML = fanSvgOf('arrowUp', 'fan-icon');
   btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  const toggle = throttle(() => {
+  const toggle = fanThrottle(() => {
     const show = window.scrollY > 480;
     btn.classList.toggle('is-visible', show);
     btn.setAttribute('aria-hidden', String(!show));

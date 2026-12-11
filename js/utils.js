@@ -5,10 +5,10 @@
    ============================================================ */
 
 /** 延迟指定毫秒数（配合 async/await 使用） */
-export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const fanSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** 防抖：事件停止触发 wait 毫秒后才执行（搜索实时过滤等场景） */
-export function debounce(fn, wait = 200) {
+export function fanDebounce(fn, wait = 200) {
   let timer = null;
   return function (...args) {
     clearTimeout(timer);
@@ -17,7 +17,7 @@ export function debounce(fn, wait = 200) {
 }
 
 /** 节流：每 wait 毫秒内最多执行一次（滚动监听等场景） */
-export function throttle(fn, wait = 120) {
+export function fanThrottle(fn, wait = 120) {
   let last = 0;
   let timer = null;
   return function (...args) {
@@ -37,7 +37,7 @@ export function throttle(fn, wait = 120) {
 }
 
 /** 数字格式化：12345 → 1.2万 */
-export function formatNumber(num) {
+export function fanFormatNumber(num) {
   const n = Number(num) || 0;
   if (n >= 10000) {
     const v = (n / 10000).toFixed(1);
@@ -47,7 +47,7 @@ export function formatNumber(num) {
 }
 
 /** 相对时间格式化：刚刚 / N 分钟前 / N 小时前 / 昨天 / N 天前 / 具体日期 */
-export function formatTime(time) {
+export function fanFormatTime(time) {
   if (!time) return '';
   const date = new Date(time);
   if (Number.isNaN(date.getTime())) return String(time);
@@ -69,24 +69,24 @@ export function formatTime(time) {
 }
 
 /** HTML 转义，防止 XSS（所有用户内容渲染前必须经过此函数） */
-export function escapeHtml(str) {
+export function fanEscapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, (ch) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
   ));
 }
 
 /** 转义正则特殊字符（搜索关键词高亮用） */
-export function escapeRegExp(str) {
+export function fanEscapeRegExp(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** 生成短随机 ID */
-export function uid(prefix = 'id') {
+export function fanUid(prefix = 'id') {
   return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
 /** localStorage 封装：自动 JSON 序列化 + 异常兜底 */
-export const storage = {
+export const fanStorage = {
   get(key, fallback = null) {
     try {
       const raw = localStorage.getItem(key);
@@ -114,25 +114,25 @@ export const storage = {
 const THEME_KEY = 'fan_theme';
 
 /** 获取当前主题：知乎式还原固定为暗色 */
-export function getTheme() {
+export function fanGetTheme() {
   return 'dark';
 }
 
 /** 应用主题：固定暗色，保留函数签名以兼容旧页面设置项 */
-export function applyTheme() {
+export function fanApplyTheme() {
   document.documentElement.setAttribute('data-theme', 'dark');
-  storage.set(THEME_KEY, 'dark');
+  fanStorage.set(THEME_KEY, 'dark');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', '#1a1b1f');
 }
 
 /** 读取 URL 查询参数 */
-export function getQueryParam(key) {
+export function fanGetQueryParam(key) {
   return new URLSearchParams(location.search).get(key);
 }
 
 /** 复制文本到剪贴板（带 execCommand 降级方案） */
-export async function copyText(text) {
+export async function fanCopyText(text) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);

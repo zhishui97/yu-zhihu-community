@@ -5,22 +5,22 @@
    圆桌 / 盐选 / 分类关注 / 骨架屏与空状态
    ============================================================ */
 
-import { fetchCategories } from '../api.js';
+import { fanFetchCategories } from '../api.js';
 import {
-  initPage,
-  svgOf,
+  fanInitPage,
+  fanSvgOf,
   fanAvatar,
-  showToast,
-  renderEmpty,
-  renderError,
+  fanShowToast,
+  fanRenderEmpty,
+  fanRenderError,
 } from '../components.js';
-import { storage, formatNumber, escapeHtml, debounce } from '../utils.js';
+import { fanStorage, fanFormatNumber, fanEscapeHtml, fanDebounce } from '../utils.js';
 
 /* ---------- 页面骨架：默认头部 + 右侧搜索入口 ---------- */
-const { main } = initPage({
+const { main } = fanInitPage({
   navActive: 'explore',
   title: '发现',
-  headerRight: `<button type="button" class="fan-icon-btn" data-goto="search.html" aria-label="前往搜索页">${svgOf('search')}</button>`,
+  headerRight: `<button type="button" class="fan-icon-btn" data-goto="search.html" aria-label="前往搜索页">${fanSvgOf('search')}</button>`,
 });
 
 /* ---------- 栏目配置 ---------- */
@@ -87,7 +87,7 @@ const BANNERS = [
 /* ---------- 状态 ---------- */
 let categoriesData = null;                                    // fetch 缓存的全量数据
 let currentTab = 'recommend';
-let followedCats = storage.get('fan_followed_cats', []);       // 已关注的分类 id
+let followedCats = fanStorage.get('fan_followed_cats', []);       // 已关注的分类 id
 
 /* ---------- 页面结构：活动轮播 + 吸顶 Tab + 搜索过滤 + 内容区 ---------- */
 main.innerHTML = `
@@ -100,7 +100,7 @@ main.innerHTML = `
   </div>
   <div class="fan-explore-filter">
     <div class="fan-explore-filter__input-wrap">
-      ${svgOf('search', 'fan-explore-filter__icon')}
+      ${fanSvgOf('search', 'fan-explore-filter__icon')}
       <input type="search" id="exploreFilter" class="fan-explore-filter__input"
         placeholder="搜索当前栏目" aria-label="搜索当前栏目" autocomplete="off">
     </div>
@@ -128,7 +128,7 @@ document.getElementById('exploreTabs').addEventListener('click', (e) => {
 });
 
 /* ---------- 搜索过滤（防抖 220ms） ---------- */
-document.getElementById('exploreFilter').addEventListener('input', debounce(() => {
+document.getElementById('exploreFilter').addEventListener('input', fanDebounce(() => {
   renderTabContent(false);
 }, 220));
 
@@ -148,11 +148,11 @@ async function loadData() {
   listEl.innerHTML = '';
   listEl.appendChild(renderSkeleton());
   try {
-    categoriesData = await fetchCategories();
+    categoriesData = await fanFetchCategories();
     renderTabContent(false);
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderError(err.message, loadData));
+    listEl.appendChild(fanRenderError(err.message, loadData));
   }
 }
 
@@ -185,7 +185,7 @@ function renderTabContent(withSkeleton) {
   const items = filterItems(currentList());
   listEl.innerHTML = '';
   if (!items.length) {
-    listEl.appendChild(renderEmpty({
+    listEl.appendChild(fanRenderEmpty({
       title: '没有找到相关内容',
       desc: '换个关键词试试，或切换到其他栏目看看',
       actionHTML: '<button type="button" class="fan-btn fan-btn--soft" data-clear-filter>清除搜索</button>',
@@ -242,14 +242,14 @@ function recommendCard(item, delay) {
   <article class="fan-card fan-card--hover fan-ex-card" style="animation-delay:${delay}ms" data-goto="question.html?id=${item.id}" role="link" tabindex="0">
     <div class="fan-ex-card__cover" style="background:${COVERS[item.cover % COVERS.length]}">
       ${coverDecoHTML()}
-      <span class="fan-ex-card__type">${escapeHtml(item.type)}</span>
+      <span class="fan-ex-card__type">${fanEscapeHtml(item.type)}</span>
     </div>
     <div class="fan-ex-card__body">
-      <h3 class="fan-ex-card__title">${escapeHtml(item.title)}</h3>
-      <p class="fan-ex-card__desc">${escapeHtml(item.desc)}</p>
+      <h3 class="fan-ex-card__title">${fanEscapeHtml(item.title)}</h3>
+      <p class="fan-ex-card__desc">${fanEscapeHtml(item.desc)}</p>
       <div class="fan-ex-card__foot">
-        <span class="fan-ex-card__author">${fanAvatar(item.author.name, item.author.seed, 20)}${escapeHtml(item.author.name)}</span>
-        <span class="fan-ex-card__likes">${svgOf('heart')}${formatNumber(item.likes)}</span>
+        <span class="fan-ex-card__author">${fanAvatar(item.author.name, item.author.seed, 20)}${fanEscapeHtml(item.author.name)}</span>
+        <span class="fan-ex-card__likes">${fanSvgOf('heart')}${fanFormatNumber(item.likes)}</span>
       </div>
     </div>
   </article>`;
@@ -264,10 +264,10 @@ function hotRow(item, delay) {
   <article class="fan-ex-hot" style="animation-delay:${delay}ms" data-goto="question.html?id=${item.rank}" role="link" tabindex="0">
     <span class="fan-ex-hot__rank${item.rank <= 3 ? ' is-top' : ''}">${item.rank}</span>
     <div class="fan-ex-hot__body">
-      <h3 class="fan-ex-hot__title">${escapeHtml(item.title)}</h3>
-      <p class="fan-ex-hot__excerpt">${escapeHtml(item.excerpt)}</p>
+      <h3 class="fan-ex-hot__title">${fanEscapeHtml(item.title)}</h3>
+      <p class="fan-ex-hot__excerpt">${fanEscapeHtml(item.excerpt)}</p>
       <span class="fan-ex-hot__heat ${item.trend === 'up' ? 'is-up' : item.trend === 'down' ? 'is-down' : ''}">
-        ${svgOf(trend)}${formatNumber(item.heat)} 热度</span>
+        ${fanSvgOf(trend)}${fanFormatNumber(item.heat)} 热度</span>
     </div>
   </article>`;
 }
@@ -277,16 +277,16 @@ function roundCard(item, delay) {
   return `
   <article class="fan-card fan-card--hover fan-ex-round" style="animation-delay:${delay}ms;--theme:${COVERS[item.theme % COVERS.length]}" data-goto="question.html?id=${item.id}" role="link" tabindex="0">
     <div class="fan-ex-round__head">
-      <span class="fan-ex-round__icon">${svgOf('diamond')}</span>
-      <h3 class="fan-ex-round__title">${escapeHtml(item.title)}</h3>
+      <span class="fan-ex-round__icon">${fanSvgOf('diamond')}</span>
+      <h3 class="fan-ex-round__title">${fanEscapeHtml(item.title)}</h3>
     </div>
-    <p class="fan-ex-round__desc">${escapeHtml(item.desc)}</p>
+    <p class="fan-ex-round__desc">${fanEscapeHtml(item.desc)}</p>
     <div class="fan-ex-round__foot">
       <span class="fan-ex-round__hosts">
         ${item.hosts.map((h) => fanAvatar(h.name, h.seed, 22)).join('')}
-        ${escapeHtml(item.hosts.map((h) => h.name).join('、'))}
+        ${fanEscapeHtml(item.hosts.map((h) => h.name).join('、'))}
       </span>
-      <span class="fan-ex-round__meta">${formatNumber(item.answers)} 回答 · ${formatNumber(item.follows)} 关注</span>
+      <span class="fan-ex-round__meta">${fanFormatNumber(item.answers)} 回答 · ${fanFormatNumber(item.follows)} 关注</span>
     </div>
   </article>`;
 }
@@ -296,13 +296,13 @@ function yanxuanRow(item, delay) {
   const free = item.price === '免费';
   return `
   <article class="fan-card fan-ex-yx" style="animation-delay:${delay}ms">
-    <div class="fan-ex-yx__cover" style="background:${COVERS[item.cover % COVERS.length]}">${svgOf(item.type === '盐选课程' ? 'award' : 'book')}</div>
+    <div class="fan-ex-yx__cover" style="background:${COVERS[item.cover % COVERS.length]}">${fanSvgOf(item.type === '盐选课程' ? 'award' : 'book')}</div>
     <div class="fan-ex-yx__body">
-      <span class="fan-tag fan-tag--warn">${escapeHtml(item.type)}</span>
-      <h3 class="fan-ex-yx__title">${escapeHtml(item.title)}</h3>
-      <p class="fan-ex-yx__desc">${escapeHtml(item.author)} · ${escapeHtml(item.desc)}</p>
+      <span class="fan-tag fan-tag--warn">${fanEscapeHtml(item.type)}</span>
+      <h3 class="fan-ex-yx__title">${fanEscapeHtml(item.title)}</h3>
+      <p class="fan-ex-yx__desc">${fanEscapeHtml(item.author)} · ${fanEscapeHtml(item.desc)}</p>
     </div>
-    <span class="fan-ex-yx__price${free ? ' is-free' : ''}">${escapeHtml(item.price)}</span>
+    <span class="fan-ex-yx__price${free ? ' is-free' : ''}">${fanEscapeHtml(item.price)}</span>
   </article>`;
 }
 
@@ -311,11 +311,11 @@ function categoryCard(item, delay) {
   const followed = followedCats.includes(item.id);
   return `
   <article class="fan-card fan-card--hover fan-ex-cat" style="animation-delay:${delay}ms">
-    <div class="fan-ex-cat__icon" style="background:${item.color}1f;color:${item.color}">${svgOf(item.icon)}</div>
-    <h3 class="fan-ex-cat__name">${escapeHtml(item.name)}</h3>
-    <p class="fan-ex-cat__desc">${escapeHtml(item.desc)}</p>
+    <div class="fan-ex-cat__icon" style="background:${item.color}1f;color:${item.color}">${fanSvgOf(item.icon)}</div>
+    <h3 class="fan-ex-cat__name">${fanEscapeHtml(item.name)}</h3>
+    <p class="fan-ex-cat__desc">${fanEscapeHtml(item.desc)}</p>
     <div class="fan-ex-cat__foot">
-      <span class="fan-ex-cat__follows">${formatNumber(item.follows)} 关注</span>
+      <span class="fan-ex-cat__follows">${fanFormatNumber(item.follows)} 关注</span>
       <button type="button" class="fan-btn fan-btn--sm ${followed ? 'fan-btn--ghost' : 'fan-btn--soft'}" data-act="follow-cat" data-id="${item.id}">${followed ? '已关注' : '+ 关注'}</button>
     </div>
   </article>`;
@@ -328,11 +328,11 @@ main.addEventListener('click', (e) => {
     const id = followBtn.dataset.id;
     const followed = followedCats.includes(id);
     followedCats = followed ? followedCats.filter((x) => x !== id) : [...followedCats, id];
-    storage.set('fan_followed_cats', followedCats);
+    fanStorage.set('fan_followed_cats', followedCats);
     followBtn.classList.toggle('fan-btn--soft', !followed);
     followBtn.classList.toggle('fan-btn--ghost', followed);
     followBtn.textContent = followed ? '已关注' : '+ 关注';
-    showToast(followed ? '已关注该分类' : '已取消关注', { type: followed ? 'success' : 'info' });
+    fanShowToast(followed ? '已关注该分类' : '已取消关注', { type: followed ? 'success' : 'info' });
     return;
   }
   const clearBtn = e.target.closest('[data-clear-filter]');

@@ -254,7 +254,7 @@ GET /api/questions?kw=熬夜
 | `POST /api/admin/login` | `username`, `password` | 返回 `{ username, token, expires }` |
 | `POST /api/admin/register` | `username`, `password` | 账号唯一，注册后直接返回 token |
 
-演示账号：`admin / 123456`（服务端 SQLite `admins` 表，密码 SHA-256 哈希）。
+演示账号：`admin / 123456`（服务端 SQLite `fan_admins` 表，密码 SHA-256 哈希）。
 
 ### 3.2 仪表盘统计
 

@@ -2,7 +2,7 @@
 /* ============================================================
    彧（yù）· 路径 A 后端
    - 静态资源服务
-   - SQLite 真实数据库（questions / answers / users / comments / admins）
+   - SQLite 真实数据库（fan_questions / fan_answers / fan_users / fan_comments / fan_admins / fan_accounts）
    - 前台列表 / 详情 / 搜索 / 回答详情 API
    - 管理员登录注册、token 鉴权、三实体 CRUD、统计接口
    ============================================================ */
@@ -43,8 +43,31 @@ const TOKEN_TTL = 2 * 60 * 60 * 1000;
 const db = new DatabaseSync(DB_FILE);
 db.exec('PRAGMA journal_mode = WAL;');
 
+/* 兼容旧数据库：把未加前缀的表迁移为 fan_ 前缀。
+   这是幂等操作；新库或已迁移库不会重复执行。 */
+const LEGACY_TABLES = [
+  ['questions', 'fan_questions'],
+  ['answers', 'fan_answers'],
+  ['users', 'fan_users'],
+  ['comments', 'fan_comments'],
+  ['admins', 'fan_admins'],
+  ['accounts', 'fan_accounts'],
+];
+function migrateLegacyTables() {
+  const exists = (name) => db.prepare(
+    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?"
+  ).get(name);
+  for (const [oldName, newName] of LEGACY_TABLES) {
+    if (exists(oldName) && !exists(newName)) {
+      db.exec(`ALTER TABLE "${oldName}" RENAME TO "${newName}"`);
+      console.log(`migrated table: ${oldName} -> ${newName}`);
+    }
+  }
+}
+migrateLegacyTables();
+
 const SCHEMA = `
-CREATE TABLE IF NOT EXISTS questions (
+CREATE TABLE IF NOT EXISTS fan_questions (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   category TEXT,
@@ -56,7 +79,7 @@ CREATE TABLE IF NOT EXISTS questions (
   time TEXT,
   data TEXT
 );
-CREATE TABLE IF NOT EXISTS answers (
+CREATE TABLE IF NOT EXISTS fan_answers (
   id TEXT PRIMARY KEY,
   question_id TEXT,
   question_title TEXT,
@@ -67,7 +90,7 @@ CREATE TABLE IF NOT EXISTS answers (
   time TEXT,
   data TEXT
 );
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS fan_users (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   bio TEXT,
@@ -77,19 +100,19 @@ CREATE TABLE IF NOT EXISTS users (
   reg_time TEXT,
   data TEXT
 );
-CREATE TABLE IF NOT EXISTS comments (
+CREATE TABLE IF NOT EXISTS fan_comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   answer_id TEXT,
   name TEXT,
   text TEXT,
   time TEXT
 );
-CREATE TABLE IF NOT EXISTS admins (
+CREATE TABLE IF NOT EXISTS fan_admins (
   username TEXT PRIMARY KEY,
   password_hash TEXT NOT NULL,
   created_at TEXT
 );
-CREATE TABLE IF NOT EXISTS accounts (
+CREATE TABLE IF NOT EXISTS fan_accounts (
   account TEXT PRIMARY KEY,
   name TEXT,
   password_hash TEXT,
@@ -223,7 +246,7 @@ function parseData(row) {
    初始化种子数据（仅当数据库为空时）
    ============================================================ */
 function seed() {
-  const qCount = db.prepare('SELECT COUNT(*) AS n FROM questions').get().n;
+  const qCount = db.prepare('SELECT COUNT(*) AS n FROM fan_questions').get().n;
   if (qCount > 0) return;
 
   const feed = readData('feed.json').data;
@@ -235,7 +258,7 @@ function seed() {
   feed.list.forEach((item, index) => { feedById[item.id] = { ...item, _order: index + 1 }; });
 
   const insertQuestion = db.prepare(`
-    INSERT INTO questions (id, title, category, author, excerpt, likes, comments, status, time, data)
+    INSERT INTO fan_questions (id, title, category, author, excerpt, likes, comments, status, time, data)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   admin.questions.forEach((q, i) => {
     const f = feedById[q.id];
@@ -280,10 +303,10 @@ function seed() {
   });
 
   const insertAnswer = db.prepare(`
-    INSERT INTO answers (id, question_id, question_title, author, excerpt, likes, status, time, data)
+    INSERT INTO fan_answers (id, question_id, question_title, author, excerpt, likes, status, time, data)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const insertComment = db.prepare(
-    'INSERT INTO comments (answer_id, name, text, time) VALUES (?, ?, ?, ?)',
+    'INSERT INTO fan_comments (answer_id, name, text, time) VALUES (?, ?, ?, ?)',
   );
   admin.answers.forEach((a, i) => {
     const qid = `q${i + 1}`;
@@ -321,7 +344,7 @@ function seed() {
   });
 
   const insertUser = db.prepare(`
-    INSERT INTO users (id, name, bio, posts, followers, status, reg_time, data)
+    INSERT INTO fan_users (id, name, bio, posts, followers, status, reg_time, data)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
   admin.users.forEach((u) => {
     insertUser.run(
@@ -336,9 +359,9 @@ function seed() {
     );
   });
 
-  const adminCount = db.prepare('SELECT COUNT(*) AS n FROM admins').get().n;
+  const adminCount = db.prepare('SELECT COUNT(*) AS n FROM fan_admins').get().n;
   if (adminCount === 0) {
-    db.prepare('INSERT INTO admins (username, password_hash, created_at) VALUES (?, ?, ?)')
+    db.prepare('INSERT INTO fan_admins (username, password_hash, created_at) VALUES (?, ?, ?)')
       .run('admin', hashPassword('123456'), new Date().toISOString());
   }
   console.log('database seeded');
@@ -350,17 +373,17 @@ seed();
    前台数据 API
    ============================================================ */
 function questionRow(id) {
-  return db.prepare('SELECT * FROM questions WHERE id = ?').get(id);
+  return db.prepare('SELECT * FROM fan_questions WHERE id = ?').get(id);
 }
 
 function questionAnswers(id) {
   return db.prepare(
-    "SELECT * FROM answers WHERE question_id = ? AND status = 'published' ORDER BY likes DESC",
+    "SELECT * FROM fan_answers WHERE question_id = ? AND status = 'published' ORDER BY likes DESC",
   ).all(id);
 }
 
 function answerComments(answerId) {
-  return db.prepare('SELECT name, text, time FROM comments WHERE answer_id = ? ORDER BY id ASC')
+  return db.prepare('SELECT name, text, time FROM fan_comments WHERE answer_id = ? ORDER BY id ASC')
     .all(answerId);
 }
 
@@ -402,14 +425,14 @@ function buildAnswer(row) {
 
 function feedList() {
   const rows = db.prepare(
-    "SELECT * FROM questions WHERE status = 'published' ORDER BY time DESC",
+    "SELECT * FROM fan_questions WHERE status = 'published' ORDER BY time DESC",
   ).all();
   return rows
     .map((row) => {
       const data = parseData(row);
       if (!data.is_feed) return null;
       const hasAnswer = db.prepare(
-        "SELECT COUNT(*) AS n FROM answers WHERE question_id = ? AND status = 'published'",
+        "SELECT COUNT(*) AS n FROM fan_answers WHERE question_id = ? AND status = 'published'",
       ).get(row.id).n > 0;
       return {
         id: row.id,
@@ -453,7 +476,7 @@ async function handleFrontAPI(req, res, url) {
 
   if (pathname === '/api/questions') {
     const kw = (url.searchParams.get('kw') || '').trim();
-    const rows = db.prepare("SELECT * FROM questions WHERE status = 'published'").all();
+    const rows = db.prepare("SELECT * FROM fan_questions WHERE status = 'published'").all();
     const list = rows
       .filter((row) => {
         if (!kw) return true;
@@ -519,11 +542,11 @@ async function handleFrontAPI(req, res, url) {
     if (mode === 'password' && (password.length < 6 || password.length > 20)) {
       return fail(res, 400, '密码长度需为 6-20 个字符');
     }
-    let row = db.prepare('SELECT * FROM accounts WHERE account = ?').get(account);
+    let row = db.prepare('SELECT * FROM fan_accounts WHERE account = ?').get(account);
     let name;
     if (!row) {
       name = isEmail(account) ? account.split('@')[0] : `用户${account.slice(-4)}`;
-      db.prepare(`INSERT INTO accounts (account,name,password_hash,phone,email,created_at)
+      db.prepare(`INSERT INTO fan_accounts (account,name,password_hash,phone,email,created_at)
         VALUES (?,?,?,?,?,?)`).run(
         account,
         name,
@@ -532,7 +555,7 @@ async function handleFrontAPI(req, res, url) {
         isEmail(account) ? account : null,
         new Date().toISOString(),
       );
-      row = db.prepare('SELECT * FROM accounts WHERE account = ?').get(account);
+      row = db.prepare('SELECT * FROM fan_accounts WHERE account = ?').get(account);
     } else {
       name = row.name || (isEmail(account) ? account.split('@')[0] : `用户${account.slice(-4)}`);
       if (mode === 'password') {
@@ -557,10 +580,10 @@ async function handleFrontAPI(req, res, url) {
     if (password.length < 6 || password.length > 20) {
       return fail(res, 400, '密码长度需为 6-20 个字符');
     }
-    if (db.prepare('SELECT 1 FROM accounts WHERE account = ?').get(account)) {
+    if (db.prepare('SELECT 1 FROM fan_accounts WHERE account = ?').get(account)) {
       return fail(res, 409, '该手机号或邮箱已注册');
     }
-    db.prepare(`INSERT INTO accounts (account,name,password_hash,phone,email,created_at)
+    db.prepare(`INSERT INTO fan_accounts (account,name,password_hash,phone,email,created_at)
       VALUES (?,?,?,?,?,?)`).run(
       account,
       name,
@@ -645,7 +668,7 @@ async function handleFrontAPI(req, res, url) {
 /* ============================================================
    管理员 API
    ============================================================ */
-const ENTITY_TABLE = { questions: 'questions', answers: 'answers', users: 'users' };
+const ENTITY_TABLE = { questions: 'fan_questions', answers: 'fan_answers', users: 'fan_users' };
 const ENTITY_SEARCH = {
   questions: ['title', 'category', 'author', 'excerpt', 'status'],
   answers: ['question_title', 'author', 'excerpt', 'status'],
@@ -703,12 +726,12 @@ function adminRow(entity, row) {
 function adminStats() {
   const count = (sql) => db.prepare(sql).get().n;
   const totals = {
-    questions: count('SELECT COUNT(*) AS n FROM questions'),
-    answers: count('SELECT COUNT(*) AS n FROM answers'),
-    users: count('SELECT COUNT(*) AS n FROM users'),
-    pending: count("SELECT COUNT(*) AS n FROM questions WHERE status = 'pending'")
-      + count("SELECT COUNT(*) AS n FROM answers WHERE status = 'pending'"),
-    bannedUsers: count("SELECT COUNT(*) AS n FROM users WHERE status = 'banned'"),
+    questions: count('SELECT COUNT(*) AS n FROM fan_questions'),
+    answers: count('SELECT COUNT(*) AS n FROM fan_answers'),
+    users: count('SELECT COUNT(*) AS n FROM fan_users'),
+    pending: count("SELECT COUNT(*) AS n FROM fan_questions WHERE status = 'pending'")
+      + count("SELECT COUNT(*) AS n FROM fan_answers WHERE status = 'pending'"),
+    bannedUsers: count("SELECT COUNT(*) AS n FROM fan_users WHERE status = 'banned'"),
   };
   const day = 86400000;
   const today = new Date();
@@ -725,11 +748,11 @@ function adminStats() {
     if (Number.isNaN(d.getTime())) return '';
     return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   };
-  db.prepare('SELECT time FROM questions').all().forEach((r) => {
+  db.prepare('SELECT time FROM fan_questions').all().forEach((r) => {
     const slot = byKey.get(keyOf(r.time));
     if (slot) slot.questions += 1;
   });
-  db.prepare('SELECT time FROM answers').all().forEach((r) => {
+  db.prepare('SELECT time FROM fan_answers').all().forEach((r) => {
     const slot = byKey.get(keyOf(r.time));
     if (slot) slot.answers += 1;
   });
@@ -783,7 +806,7 @@ function adminCreate(entity, payload) {
       follow_count: 0,
       view_count: 0,
     };
-    db.prepare(`INSERT INTO questions (id,title,category,author,excerpt,likes,comments,status,time,data)
+    db.prepare(`INSERT INTO fan_questions (id,title,category,author,excerpt,likes,comments,status,time,data)
       VALUES (?,?,?,?,?,?,?,?,?,?)`).run(
       id, payload.title, payload.category || '未分类', payload.author || '匿名',
       payload.excerpt || '', Number(payload.likes) || 0, Number(payload.comments) || 0,
@@ -792,7 +815,7 @@ function adminCreate(entity, payload) {
     return adminQuestionRow(questionRow(id));
   }
   if (entity === 'answers') {
-    const q = db.prepare('SELECT id FROM questions WHERE title = ?').get(payload.questionTitle || '');
+    const q = db.prepare('SELECT id FROM fan_questions WHERE title = ?').get(payload.questionTitle || '');
     const data = {
       content: payload.content || `<p>${escapeHtml(payload.excerpt || '')}</p>`,
       author_bio: '社区答主',
@@ -803,21 +826,21 @@ function adminCreate(entity, payload) {
       comment_count: 0,
       listeners: 0,
     };
-    db.prepare(`INSERT INTO answers (id,question_id,question_title,author,excerpt,likes,status,time,data)
+    db.prepare(`INSERT INTO fan_answers (id,question_id,question_title,author,excerpt,likes,status,time,data)
       VALUES (?,?,?,?,?,?,?,?,?)`).run(
       id, q ? q.id : null, payload.questionTitle || '', payload.author || '匿名',
       payload.excerpt || '', Number(payload.likes) || 0, payload.status || 'published',
       now, JSON.stringify(data),
     );
-    return adminAnswerRow(db.prepare('SELECT * FROM answers WHERE id = ?').get(id));
+    return adminAnswerRow(db.prepare('SELECT * FROM fan_answers WHERE id = ?').get(id));
   }
-  db.prepare(`INSERT INTO users (id,name,bio,posts,followers,status,reg_time,data)
+  db.prepare(`INSERT INTO fan_users (id,name,bio,posts,followers,status,reg_time,data)
     VALUES (?,?,?,?,?,?,?,?)`).run(
     id, payload.name || '新用户', payload.bio || '', Number(payload.posts) || 0,
     Number(payload.followers) || 0, payload.status || 'normal',
     now.slice(0, 10), JSON.stringify({ avatar_seed: 0 }),
   );
-  return adminUserRow(db.prepare('SELECT * FROM users WHERE id = ?').get(id));
+  return adminUserRow(db.prepare('SELECT * FROM fan_users WHERE id = ?').get(id));
 }
 
 function adminUpdate(entity, id, payload) {
@@ -829,7 +852,7 @@ function adminUpdate(entity, id, payload) {
       data.tags = [payload.category];
     }
     if (payload.detail !== undefined) data.detail = payload.detail;
-    db.prepare(`UPDATE questions SET title=?, category=?, author=?, excerpt=?, likes=?, comments=?, status=?, data=? WHERE id=?`)
+    db.prepare(`UPDATE fan_questions SET title=?, category=?, author=?, excerpt=?, likes=?, comments=?, status=?, data=? WHERE id=?`)
       .run(
         payload.title ?? row.title,
         payload.category ?? row.category,
@@ -844,12 +867,12 @@ function adminUpdate(entity, id, payload) {
     return adminQuestionRow(questionRow(id));
   }
   if (entity === 'answers') {
-    const row = db.prepare('SELECT * FROM answers WHERE id = ?').get(id);
+    const row = db.prepare('SELECT * FROM fan_answers WHERE id = ?').get(id);
     if (!row) throw Object.assign(new Error('记录不存在'), { status: 404 });
     const data = parseData(row);
     if (payload.content !== undefined) data.content = payload.content;
-    const q = db.prepare('SELECT id FROM questions WHERE title = ?').get(payload.questionTitle || row.question_title);
-    db.prepare(`UPDATE answers SET question_id=?, question_title=?, author=?, excerpt=?, likes=?, status=?, data=? WHERE id=?`)
+    const q = db.prepare('SELECT id FROM fan_questions WHERE title = ?').get(payload.questionTitle || row.question_title);
+    db.prepare(`UPDATE fan_answers SET question_id=?, question_title=?, author=?, excerpt=?, likes=?, status=?, data=? WHERE id=?`)
       .run(
         q ? q.id : row.question_id,
         payload.questionTitle ?? row.question_title,
@@ -860,11 +883,11 @@ function adminUpdate(entity, id, payload) {
         JSON.stringify(data),
         id,
       );
-    return adminAnswerRow(db.prepare('SELECT * FROM answers WHERE id = ?').get(id));
+    return adminAnswerRow(db.prepare('SELECT * FROM fan_answers WHERE id = ?').get(id));
   }
-  const row = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  const row = db.prepare('SELECT * FROM fan_users WHERE id = ?').get(id);
   if (!row) throw Object.assign(new Error('记录不存在'), { status: 404 });
-  db.prepare('UPDATE users SET name=?, bio=?, posts=?, followers=?, status=? WHERE id=?')
+  db.prepare('UPDATE fan_users SET name=?, bio=?, posts=?, followers=?, status=? WHERE id=?')
     .run(
       payload.name ?? row.name,
       payload.bio ?? row.bio,
@@ -873,7 +896,7 @@ function adminUpdate(entity, id, payload) {
       payload.status ?? row.status,
       id,
     );
-  return adminUserRow(db.prepare('SELECT * FROM users WHERE id = ?').get(id));
+  return adminUserRow(db.prepare('SELECT * FROM fan_users WHERE id = ?').get(id));
 }
 
 function adminDelete(entity, id) {
@@ -888,7 +911,7 @@ async function handleAdminAPI(req, res, url) {
   const pathname = url.pathname;
   if (pathname === '/api/admin/login' && req.method === 'POST') {
     const body = await readBody(req);
-    const row = db.prepare('SELECT * FROM admins WHERE username = ?').get(String(body.username || '').trim());
+    const row = db.prepare('SELECT * FROM fan_admins WHERE username = ?').get(String(body.username || '').trim());
     if (!row || row.password_hash !== hashPassword(body.password || '')) {
       return fail(res, 401, '账号或密码错误');
     }
@@ -902,10 +925,10 @@ async function handleAdminAPI(req, res, url) {
     const password = String(body.password || '');
     if (username.length < 3 || username.length > 20) return fail(res, 400, '账号长度需为 3-20 个字符');
     if (password.length < 6 || password.length > 20) return fail(res, 400, '密码长度需为 6-20 个字符');
-    if (db.prepare('SELECT 1 FROM admins WHERE username = ?').get(username)) {
+    if (db.prepare('SELECT 1 FROM fan_admins WHERE username = ?').get(username)) {
       return fail(res, 409, '该账号已存在');
     }
-    db.prepare('INSERT INTO admins (username, password_hash, created_at) VALUES (?,?,?)')
+    db.prepare('INSERT INTO fan_admins (username, password_hash, created_at) VALUES (?,?,?)')
       .run(username, hashPassword(password), new Date().toISOString());
     const expires = Date.now() + TOKEN_TTL;
     const token = signToken({ role: 'admin', username, exp: expires });
@@ -976,7 +999,8 @@ function serveStatic(req, res, url) {
   let pathname = decodeURIComponent(url.pathname);
   if (pathname === '/') pathname = '/index.html';
   const file = path.normalize(path.join(ROOT, pathname));
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+  const relative = path.relative(ROOT, file);
+  if (relative.startsWith('..') || path.isAbsolute(relative) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('404 Not Found');
     return;

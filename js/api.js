@@ -5,14 +5,14 @@
    静态服务器 / Live Server 下自动回退到 data/*.json。
    ============================================================ */
 
-import { sleep } from './utils.js';
+import { fanSleep } from './utils.js';
 
 const API_BASE = 'api/';
 const DATA_BASE = 'data/';
 const memoryCache = new Map();
 
 /* ---------- 本地静态 JSON（回退） ---------- */
-export async function fetchJSON(file, { force = false, timeout = 6000, delay = true } = {}) {
+export async function fanFetchJSON(file, { force = false, timeout = 6000, delay = true } = {}) {
   const key = `data:${file}`;
   if (!force && memoryCache.has(key)) return memoryCache.get(key);
 
@@ -23,7 +23,7 @@ export async function fetchJSON(file, { force = false, timeout = 6000, delay = t
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     if (!json || json.code !== 0) throw new Error(json?.message || '接口返回异常');
-    if (delay) await sleep(200 + Math.random() * 250);
+    if (delay) await fanSleep(200 + Math.random() * 250);
     memoryCache.set(key, json.data);
     return json.data;
   } catch (err) {
@@ -55,7 +55,7 @@ async function fetchAPI(pathname, { force = false, timeout = 6000, delay = true 
     }
     const json = await res.json();
     if (!json || json.code !== 0) throw new Error(json?.message || '接口返回异常');
-    if (delay) await sleep(100 + Math.random() * 180);
+    if (delay) await fanSleep(100 + Math.random() * 180);
     memoryCache.set(key, json.data);
     return json.data;
   } catch (err) {
@@ -96,7 +96,7 @@ async function apiOrStatic(pathname, staticFile, opts, transform) {
   try {
     return await fetchAPI(pathname, opts);
   } catch {
-    const data = await fetchJSON(staticFile, opts);
+    const data = await fanFetchJSON(staticFile, opts);
     return transform ? transform(data) : data;
   }
 }
@@ -106,16 +106,16 @@ async function apiOrStatic(pathname, staticFile, opts, transform) {
    ============================================================ */
 
 /** 首页推荐流 */
-export const fetchFeed = (opts) => apiOrStatic('feed', 'feed.json', opts);
+export const fanFetchFeed = (opts) => apiOrStatic('feed', 'feed.json', opts);
 
 /** 问题列表（搜索用） */
-export const fetchQuestions = (opts = {}) => {
+export const fanFetchQuestions = (opts = {}) => {
   const kw = opts && opts.kw ? `?kw=${encodeURIComponent(opts.kw)}` : '';
   return apiOrStatic(`questions${kw}`, 'questions.json', opts);
 };
 
 /** 问题详情 + 回答列表（URL 传参 id） */
-export function fetchQuestionDetail(id = 'q1', opts = {}) {
+export function fanFetchQuestionDetail(id = 'q1', opts = {}) {
   if (id && typeof id === 'object') {
     opts = id;
     id = 'q1';
@@ -128,7 +128,7 @@ export function fetchQuestionDetail(id = 'q1', opts = {}) {
 }
 
 /** 回答内部详情（按问题 id 取） */
-export function fetchAnswerDetail(id = 'q1', opts = {}) {
+export function fanFetchAnswerDetail(id = 'q1', opts = {}) {
   if (id && typeof id === 'object') {
     opts = id;
     id = 'q1';
@@ -142,29 +142,29 @@ export function fetchAnswerDetail(id = 'q1', opts = {}) {
 }
 
 /** 首页频道（热榜 / 故事 / 知识） */
-export const fetchChannels = (opts) => apiOrStatic('channels', 'channels.json', opts);
+export const fanFetchChannels = (opts) => apiOrStatic('channels', 'channels.json', opts);
 
 /** 用户信息（我的 + 他人主页） */
-export const fetchUser = (opts) => apiOrStatic('user', 'user.json', opts);
+export const fanFetchUser = (opts) => apiOrStatic('user', 'user.json', opts);
 
 /** 消息通知 */
-export const fetchNotifications = (opts) => apiOrStatic('notifications', 'notifications.json', opts);
+export const fanFetchNotifications = (opts) => apiOrStatic('notifications', 'notifications.json', opts);
 
 /** AI 直答（欢迎语 + 猜你想问 + 问答库） */
-export const fetchAI = (opts) => apiOrStatic('ai', 'ai.json', opts);
+export const fanFetchAI = (opts) => apiOrStatic('ai', 'ai.json', opts);
 
 /* ---------- 登录 / 注册 ---------- */
-export const loginAccount = (payload) => postAPI('auth/login', payload);
-export const registerAccount = (payload) => postAPI('auth/register', payload);
+export const fanLoginAccount = (payload) => postAPI('auth/login', payload);
+export const fanRegisterAccount = (payload) => postAPI('auth/register', payload);
 
 /* ---------- LLM 看山 ---------- */
-export const fetchAIChat = (question) => postAPI('ai/chat', { question }, { timeout: 35000 });
+export const fanFetchAIChat = (question) => postAPI('ai/chat', { question }, { timeout: 35000 });
 
 /* ---------- 纯静态数据 ---------- */
-export const fetchCategories = (opts) => fetchJSON('categories.json', opts);
+export const fanFetchCategories = (opts) => fanFetchJSON('categories.json', opts);
 
 /** 后台种子（旧接口保留；后台页面使用 js/adminApi.js） */
-export const fetchAdmin = (opts) => fetchJSON('admin.json', opts);
+export const fanFetchAdmin = (opts) => fanFetchJSON('admin.json', opts);
 
-/** 兼容旧调用；回答页已改用 fetchAnswerDetail */
-export const fetchAnswers = (opts) => fetchJSON('answers.json', opts);
+/** 兼容旧调用；回答页已改用 fanFetchAnswerDetail */
+export const fanFetchAnswers = (opts) => fanFetchJSON('answers.json', opts);

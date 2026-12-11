@@ -6,16 +6,16 @@
    - 仪表盘统计（由 Node + SQLite 统计接口返回）
    ============================================================ */
 
-import { storage } from './utils.js';
+import { fanStorage } from './utils.js';
 
 const API = '/api/admin';
 const TOKEN_KEY = 'fan_admin_token';
 
 function readSession() {
-  const session = storage.get(TOKEN_KEY, null);
+  const session = fanStorage.get(TOKEN_KEY, null);
   if (!session || !session.token || !session.expires) return null;
   if (session.expires <= Date.now()) {
-    storage.remove(TOKEN_KEY);
+    fanStorage.remove(TOKEN_KEY);
     return null;
   }
   return session;
@@ -28,12 +28,12 @@ function saveSession(data) {
     expires: data.expires,
     loginAt: new Date().toISOString(),
   };
-  storage.set(TOKEN_KEY, session);
+  fanStorage.set(TOKEN_KEY, session);
   return session;
 }
 
 /** 供页面初始化判断是否已登录 */
-export function getAdminSession() {
+export function fanGetAdminSession() {
   return readSession();
 }
 
@@ -66,7 +66,7 @@ async function request(pathname, { method = 'GET', body = null, auth = true } = 
     /* 非 JSON 响应 */
   }
   if (!res.ok || !json || json.code !== 0) {
-    if (res.status === 401) storage.remove(TOKEN_KEY);
+    if (res.status === 401) fanStorage.remove(TOKEN_KEY);
     const err = new Error((json && json.message) || `HTTP ${res.status}`);
     err.code = res.status === 401 ? 401 : ((json && json.code) || res.status);
     throw err;
@@ -75,7 +75,7 @@ async function request(pathname, { method = 'GET', body = null, auth = true } = 
 }
 
 /** 管理员登录 */
-export async function adminLogin(username, password) {
+export async function fanAdminLogin(username, password) {
   const data = await request('/login', {
     method: 'POST',
     body: { username, password },
@@ -85,7 +85,7 @@ export async function adminLogin(username, password) {
 }
 
 /** 管理员注册（服务端自动登录） */
-export async function adminRegister(username, password) {
+export async function fanAdminRegister(username, password) {
   const data = await request('/register', {
     method: 'POST',
     body: { username, password },
@@ -95,17 +95,17 @@ export async function adminRegister(username, password) {
 }
 
 /** 退出后台 */
-export function adminLogout() {
-  storage.remove(TOKEN_KEY);
+export function fanAdminLogout() {
+  fanStorage.remove(TOKEN_KEY);
 }
 
 /** 仪表盘统计 */
-export function adminStats() {
+export function fanAdminStats() {
   return request('/stats');
 }
 
 /** 实体列表（搜索 + 分页） */
-export function adminList(entity, { page = 1, size = 5, keyword = '' } = {}) {
+export function fanAdminList(entity, { page = 1, size = 5, keyword = '' } = {}) {
   const params = new URLSearchParams({
     page: String(page),
     size: String(size),
@@ -115,16 +115,16 @@ export function adminList(entity, { page = 1, size = 5, keyword = '' } = {}) {
 }
 
 /** 新增实体 */
-export function adminCreate(entity, payload) {
+export function fanAdminCreate(entity, payload) {
   return request(`/${entity}`, { method: 'POST', body: payload });
 }
 
 /** 更新实体 */
-export function adminUpdate(entity, id, payload) {
+export function fanAdminUpdate(entity, id, payload) {
   return request(`/${entity}/${encodeURIComponent(id)}`, { method: 'PUT', body: payload });
 }
 
 /** 删除实体 */
-export function adminDelete(entity, id) {
+export function fanAdminDelete(entity, id) {
   return request(`/${entity}/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

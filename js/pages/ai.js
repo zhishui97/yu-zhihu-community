@@ -5,34 +5,34 @@
    正在思考动画 / 新对话 / 对话持久化
    ============================================================ */
 
-import { fetchAI, fetchAIChat } from '../api.js';
+import { fanFetchAI, fanFetchAIChat } from '../api.js';
 import {
-  initPage,
-  svgOf,
-  mountDrawer,
-  showToast,
-  showModal,
-  renderError,
+  fanInitPage,
+  fanSvgOf,
+  fanMountDrawer,
+  fanShowToast,
+  fanShowModal,
+  fanRenderError,
 } from '../components.js';
-import { storage, escapeHtml, copyText, sleep } from '../utils.js';
+import { fanStorage, fanEscapeHtml, fanCopyText, fanSleep } from '../utils.js';
 
 /* ---------- 页面骨架 ---------- */
-const { main, header } = initPage({
+const { main, header } = fanInitPage({
   navActive: 'ai',
   headerCustom: `
     <div class="fan-zh-bar fan-ai-bar">
       <button type="button" class="fan-zh-icon-btn" data-act="menu" aria-label="打开菜单">
-        ${svgOf('menu')}
+        ${fanSvgOf('menu')}
       </button>
       <button type="button" class="fan-ai-bar__title" data-act="about">
-        看山${svgOf('chevronRight')}
+        看山${fanSvgOf('chevronRight')}
       </button>
       <div class="fan-zh-bar__actions">
         <button type="button" class="fan-zh-icon-btn" data-act="history" aria-label="历史对话">
-          ${svgOf('bookOpen')}
+          ${fanSvgOf('bookOpen')}
         </button>
         <button type="button" class="fan-zh-icon-btn" data-act="new" aria-label="开始新对话">
-          ${svgOf('smilePlus')}
+          ${fanSvgOf('smilePlus')}
         </button>
       </div>
     </div>`,
@@ -40,7 +40,7 @@ const { main, header } = initPage({
 main.classList.add('fan-main--flush', 'fan-ai-main');
 header.classList.add('fan-header--plain');
 
-const toggleDrawer = mountDrawer();
+const toggleDrawer = fanMountDrawer();
 
 /* ---------- 页面结构 ---------- */
 main.innerHTML = `
@@ -52,17 +52,17 @@ main.innerHTML = `
   <section class="fan-ai-chat" id="aiChat" aria-live="polite"></section>
   <div class="fan-ai-bottom">
     <div class="fan-ai-quick" aria-label="快捷指令">
-      <button type="button" class="fan-ai-quick__chip" data-prompt="推荐一些今天值得看的内容">${svgOf('sailboat')}逛一逛</button>
-      <button type="button" class="fan-ai-quick__chip" data-prompt="陪我聊聊天吧">${svgOf('comment')}聊一聊</button>
-      <button type="button" class="fan-ai-quick__chip" data-prompt="给我讲一个短故事">${svgOf('book')}来篇故事</button>
-      <button type="button" class="fan-ai-quick__chip" data-prompt="给我一些创作灵感">${svgOf('bulb')}创作灵感</button>
-      <button type="button" class="fan-ai-quick__chip" data-prompt="今日热榜有哪些">${svgOf('fire')}看热榜</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="推荐一些今天值得看的内容">${fanSvgOf('sailboat')}逛一逛</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="陪我聊聊天吧">${fanSvgOf('comment')}聊一聊</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="给我讲一个短故事">${fanSvgOf('book')}来篇故事</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="给我一些创作灵感">${fanSvgOf('bulb')}创作灵感</button>
+      <button type="button" class="fan-ai-quick__chip" data-prompt="今日热榜有哪些">${fanSvgOf('fire')}看热榜</button>
     </div>
     <form class="fan-ai-inputbar" id="aiForm">
       <input class="fan-ai-inputbar__input" id="aiInput" type="text"
         placeholder="发消息或按住说话..." autocomplete="off" aria-label="给看山发消息" maxlength="120">
       <button type="button" class="fan-ai-inputbar__mic" data-act="voice" aria-label="语音输入">
-        ${svgOf('mic', 'fan-icon')}
+        ${fanSvgOf('mic', 'fan-icon')}
       </button>
     </form>
   </div>`;
@@ -76,7 +76,7 @@ const formEl = document.getElementById('aiForm');
 const inputEl = document.getElementById('aiInput');
 
 let AI = null;
-let history = storage.get('fan_ai_chat', []);
+let history = fanStorage.get('fan_ai_chat', []);
 let waiting = false;
 let typingEl = null;
 
@@ -84,14 +84,14 @@ let typingEl = null;
 function renderWelcome() {
   greetingEl.textContent = AI.greeting.title;
   suggestsEl.innerHTML = AI.suggests.map((s) => `
-    <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${escapeHtml(s.text)}">
-      <span>${escapeHtml(s.text)}</span>${svgOf('arrowUpRight')}
+    <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${fanEscapeHtml(s.text)}">
+      <span>${fanEscapeHtml(s.text)}</span>${fanSvgOf('arrowUpRight')}
     </button>`).join('');
 }
 
 /* ---------- LLM 返回的轻量 Markdown 只保留安全格式 ---------- */
 function formatText(text) {
-  let out = escapeHtml(text);
+  let out = fanEscapeHtml(text);
   out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
   out = out.replace(/^#{1,4}\s+/, '');
@@ -104,13 +104,13 @@ function refsHTML(refs = []) {
   if (!refs.length) return '';
   return `
     <div class="fan-ai-refs">
-      <p class="fan-ai-refs__title">${svgOf('search')}参考了 ${refs.length} 条社区回答</p>
+      <p class="fan-ai-refs__title">${fanSvgOf('search')}参考了 ${refs.length} 条社区回答</p>
       ${refs.map((r, i) => `
         <div class="fan-ai-ref" data-goto="question.html" role="link" tabindex="0">
           <span class="fan-ai-ref__num">${i + 1}</span>
           <div class="fan-ai-ref__body">
-            <p class="fan-ai-ref__title">${escapeHtml(r.title)}</p>
-            <p class="fan-ai-ref__meta">${escapeHtml(r.meta)}</p>
+            <p class="fan-ai-ref__title">${fanEscapeHtml(r.title)}</p>
+            <p class="fan-ai-ref__meta">${fanEscapeHtml(r.meta)}</p>
           </div>
         </div>`).join('')}
     </div>`;
@@ -120,7 +120,7 @@ function refsHTML(refs = []) {
 function msgHTML(msg, index) {
   if (msg.role === 'user') {
     return `<div class="fan-ai-msg fan-ai-msg--user">
-      <div class="fan-ai-msg__bubble">${escapeHtml(msg.text)}</div>
+      <div class="fan-ai-msg__bubble">${fanEscapeHtml(msg.text)}</div>
     </div>`;
   }
   return `
@@ -131,9 +131,9 @@ function msgHTML(msg, index) {
         ${refsHTML(msg.refs)}
       </div>
       <div class="fan-ai-msg__acts">
-        <button type="button" class="fan-ai-act" data-act="copy">${svgOf('edit')}复制</button>
-        <button type="button" class="fan-ai-act${msg.liked ? ' is-liked' : ''}" data-act="agree" aria-pressed="${msg.liked}">${svgOf(msg.liked ? 'heartFill' : 'heart')}<span data-agree-count>${msg.likes}</span></button>
-        <button type="button" class="fan-ai-act" data-act="regen">${svgOf('refresh')}重新生成</button>
+        <button type="button" class="fan-ai-act" data-act="copy">${fanSvgOf('edit')}复制</button>
+        <button type="button" class="fan-ai-act${msg.liked ? ' is-liked' : ''}" data-act="agree" aria-pressed="${msg.liked}">${fanSvgOf(msg.liked ? 'heartFill' : 'heart')}<span data-agree-count>${msg.likes}</span></button>
+        <button type="button" class="fan-ai-act" data-act="regen">${fanSvgOf('refresh')}重新生成</button>
       </div>
       <p class="fan-ai-disclaimer">内容由 AI 生成，仅供参考</p>
     </div>`;
@@ -192,7 +192,7 @@ function matchAnswer(question) {
 
 function save() {
   if (history.length > 40) history = history.slice(-40);
-  storage.set('fan_ai_chat', history);
+  fanStorage.set('fan_ai_chat', history);
 }
 
 /* ---------- 优先真实 LLM，失败回退本地规则 ---------- */
@@ -201,7 +201,7 @@ let fallbackNotified = false;
 async function requestAnswer(question) {
   const started = Date.now();
   try {
-    const result = await fetchAIChat(question);
+    const result = await fanFetchAIChat(question);
     const paras = String(result.answer || '')
       .split(/\n+/)
       .map((line) => line.trim())
@@ -211,10 +211,10 @@ async function requestAnswer(question) {
   } catch (err) {
     const local = matchAnswer(question);
     const remain = Math.max(0, 550 - (Date.now() - started));
-    if (remain) await sleep(remain);
+    if (remain) await fanSleep(remain);
     if (!fallbackNotified) {
       fallbackNotified = true;
-      showToast('LLM 暂不可用，本次使用本地检索回答', { type: 'info' });
+      fanShowToast('LLM 暂不可用，本次使用本地检索回答', { type: 'info' });
     }
     return { ...local, source: 'local' };
   }
@@ -225,7 +225,7 @@ async function send(text) {
   const question = String(text || '').trim();
   if (!question || waiting) return;
   if (!AI) {
-    showToast('看山数据未就绪，请刷新页面重试', { type: 'error' });
+    fanShowToast('看山数据未就绪，请刷新页面重试', { type: 'error' });
     return;
   }
   history.push({ role: 'user', text: question });
@@ -265,7 +265,7 @@ async function regenerate(index) {
   renderChat();
   scrollToEnd();
   waiting = false;
-  showToast('已重新生成回答', { type: 'success' });
+  fanShowToast('已重新生成回答', { type: 'success' });
 }
 
 /* ---------- 事件：欢迎区 & 对话操作 ---------- */
@@ -287,13 +287,13 @@ main.addEventListener('click', (e) => {
   if (!msg) return;
   const act = actBtn.dataset.act;
   if (act === 'copy') {
-    copyText(msg.paras.join('\n')).then(() => showToast('回答已复制到剪贴板', { type: 'success' }));
+    fanCopyText(msg.paras.join('\n')).then(() => fanShowToast('回答已复制到剪贴板', { type: 'success' }));
   } else if (act === 'agree') {
     msg.liked = !msg.liked;
     msg.likes += msg.liked ? 1 : -1;
     actBtn.classList.toggle('is-liked', msg.liked);
     actBtn.setAttribute('aria-pressed', String(msg.liked));
-    actBtn.innerHTML = `${svgOf(msg.liked ? 'heartFill' : 'heart')}<span data-agree-count>${msg.likes}</span>`;
+    actBtn.innerHTML = `${fanSvgOf(msg.liked ? 'heartFill' : 'heart')}<span data-agree-count>${msg.likes}</span>`;
     save();
   } else if (act === 'regen') {
     regenerate(Number(msgEl.dataset.index));
@@ -313,7 +313,7 @@ inputEl.addEventListener('keydown', (e) => {
   }
 });
 document.querySelector('.fan-ai-inputbar__mic').addEventListener('click', () => {
-  showToast('语音输入即将上线，先打字和我聊聊吧', { type: 'info' });
+  fanShowToast('语音输入即将上线，先打字和我聊聊吧', { type: 'info' });
 });
 
 /* ---------- 顶栏 ---------- */
@@ -323,7 +323,7 @@ header.addEventListener('click', async (e) => {
     return;
   }
   if (e.target.closest('[data-act="about"]')) {
-    await showModal({
+    await fanShowModal({
       title: '看山',
       content: `<div class="fan-ai-about"><p>看山是彧里的 AI 助手，喜欢听你脑子里冒出来的新念头。</p><p>它会先检索社区里的回答，再给出有参考来源的回复。回答由本地规则生成，仅供学习参考。</p></div>`,
       showCancel: false,
@@ -332,15 +332,15 @@ header.addEventListener('click', async (e) => {
     return;
   }
   if (e.target.closest('[data-act="history"]')) {
-    showToast('暂时没有更多历史对话', { type: 'info' });
+    fanShowToast('暂时没有更多历史对话', { type: 'info' });
     return;
   }
   if (e.target.closest('[data-act="new"]')) {
     if (!history.length) {
-      showToast('当前已经是新对话', { type: 'info' });
+      fanShowToast('当前已经是新对话', { type: 'info' });
       return;
     }
-    const ok = await showModal({
+    const ok = await fanShowModal({
       title: '开始新对话',
       content: '<p>当前对话记录将被清空，确定开始新对话吗？</p>',
       confirmText: '开始新对话',
@@ -348,10 +348,10 @@ header.addEventListener('click', async (e) => {
     });
     if (!ok) return;
     history = [];
-    storage.set('fan_ai_chat', []);
+    fanStorage.set('fan_ai_chat', []);
     renderChat();
     renderingWelcomeFallback();
-    showToast('已开始新对话', { type: 'success' });
+    fanShowToast('已开始新对话', { type: 'success' });
   }
 });
 
@@ -359,8 +359,8 @@ function renderingWelcomeFallback() {
   if (AI) {
     greetingEl.textContent = AI.greeting.title;
     suggestsEl.innerHTML = AI.suggests.map((s) => `
-      <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${escapeHtml(s.text)}">
-        <span>${escapeHtml(s.text)}</span>${svgOf('arrowUpRight')}
+      <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${fanEscapeHtml(s.text)}">
+        <span>${fanEscapeHtml(s.text)}</span>${fanSvgOf('arrowUpRight')}
       </button>`).join('');
   }
 }
@@ -369,9 +369,9 @@ function renderingWelcomeFallback() {
 async function init() {
   renderChat();
   try {
-    AI = await fetchAI();
+    AI = await fanFetchAI();
   } catch (err) {
-    chatEl.appendChild(renderError('看山数据加载失败', init));
+    chatEl.appendChild(fanRenderError('看山数据加载失败', init));
     return;
   }
   renderWelcome();

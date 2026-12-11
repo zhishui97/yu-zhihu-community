@@ -5,48 +5,48 @@
    点赞粒子 / 收藏 / 分享 / 底部写回答栏 / 返回顶部
    ============================================================ */
 
-import { fetchQuestionDetail } from '../api.js';
+import { fanFetchQuestionDetail } from '../api.js';
 import {
-  initPage,
-  svgOf,
+  fanInitPage,
+  fanSvgOf,
   fanAvatar,
-  bindLike,
-  bindShare,
-  bindComments,
-  bindRichFold,
-  renderComments,
-  renderError,
-  mountBackTop,
-  showToast,
+  fanBindLike,
+  fanBindShare,
+  fanBindComments,
+  fanBindRichFold,
+  fanRenderComments,
+  fanRenderError,
+  fanMountBackTop,
+  fanShowToast,
 } from '../components.js';
-import { storage, formatNumber, formatTime, escapeHtml, getQueryParam } from '../utils.js';
+import { fanStorage, fanFormatNumber, fanFormatTime, fanEscapeHtml, fanGetQueryParam } from '../utils.js';
 
-const qid = getQueryParam('id') || 'q1';
+const qid = fanGetQueryParam('id') || 'q1';
 
 /* ---------- 页面骨架：返回头部 + 无底部导航（自定义底栏） ---------- */
-const { main } = initPage({ back: true, nav: false, title: '问题详情' });
+const { main } = fanInitPage({ back: true, nav: false, title: '问题详情' });
 
 main.innerHTML = `
   <section id="questionCard" aria-label="问题内容"></section>
   <section class="fan-answers" id="answerList" aria-label="回答列表"></section>`;
 
 /* ---------- 底部写回答操作栏 ---------- */
-const bookmarked = storage.get('fan_bookmarks', []).includes(qid);
+const bookmarked = fanStorage.get('fan_bookmarks', []).includes(qid);
 const qbar = document.createElement('div');
 qbar.className = 'fan-qbar';
 qbar.innerHTML = `
   <div class="fan-qbar__inner">
     <button type="button" class="fan-qbar__write" data-goto="answer.html" aria-label="写下你的回答">
-      ${svgOf('edit', 'fan-icon')}<span>写下你的回答…</span>
+      ${fanSvgOf('edit', 'fan-icon')}<span>写下你的回答…</span>
     </button>
     <button type="button" class="fan-qbar__act" data-act="like" data-id="${qid}" data-liked="0" data-count="1268" aria-pressed="false" aria-label="赞同问题">
-      <span data-like-icon>${svgOf('heart')}</span><span data-like-count>1268</span>
+      <span data-like-icon>${fanSvgOf('heart')}</span><span data-like-count>1268</span>
     </button>
     <button type="button" class="fan-qbar__act${bookmarked ? ' is-active' : ''}" data-act="bookmark" aria-label="收藏问题">
-      ${svgOf('bookmark', 'fan-icon')}<span>${bookmarked ? '已收藏' : '收藏'}</span>
+      ${fanSvgOf('bookmark', 'fan-icon')}<span>${bookmarked ? '已收藏' : '收藏'}</span>
     </button>
     <button type="button" class="fan-qbar__act" data-act="share" aria-label="分享问题">
-      ${svgOf('share', 'fan-icon')}<span>分享</span>
+      ${fanSvgOf('share', 'fan-icon')}<span>分享</span>
     </button>
   </div>`;
 document.body.appendChild(qbar);
@@ -55,12 +55,12 @@ document.body.appendChild(qbar);
 qbar.addEventListener('click', (e) => {
   const bm = e.target.closest('[data-act="bookmark"]');
   if (bm) {
-    const list = storage.get('fan_bookmarks', []);
+    const list = fanStorage.get('fan_bookmarks', []);
     const has = list.includes(qid);
-    storage.set('fan_bookmarks', has ? list.filter((x) => x !== qid) : [...list, qid]);
+    fanStorage.set('fan_bookmarks', has ? list.filter((x) => x !== qid) : [...list, qid]);
     bm.classList.toggle('is-active', !has);
     bm.querySelector('span').textContent = has ? '收藏' : '已收藏';
-    showToast(has ? '已取消收藏' : '已收藏，可在个人中心查看', { type: has ? 'info' : 'success' });
+    fanShowToast(has ? '已取消收藏' : '已收藏，可在个人中心查看', { type: has ? 'info' : 'success' });
     return;
   }
   const goto = e.target.closest('[data-goto]');
@@ -97,13 +97,13 @@ async function loadQuestion() {
   cardEl.innerHTML = QUESTION_SKELETON;
   listEl.innerHTML = ANSWER_SKELETON.repeat(3);
   try {
-    const data = await fetchQuestionDetail(qid);
+    const data = await fanFetchQuestionDetail(qid);
     renderQuestion(data.question);
     renderAnswers(data.answers);
     afterRender();
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(renderError(err.message, loadQuestion));
+    listEl.appendChild(fanRenderError(err.message, loadQuestion));
   }
 }
 
@@ -112,15 +112,15 @@ function renderQuestion(q) {
   const cardEl = document.getElementById('questionCard');
   cardEl.innerHTML = `
     <article class="fan-card fan-qcard">
-      <div class="fan-qcard__tags">${q.tags.map((t) => `<span class="fan-tag"># ${escapeHtml(t)}</span>`).join('')}</div>
-      <h1 class="fan-qcard__title">${escapeHtml(q.title)}</h1>
-      <p class="fan-qcard__detail">${escapeHtml(q.detail)}</p>
+      <div class="fan-qcard__tags">${q.tags.map((t) => `<span class="fan-tag"># ${fanEscapeHtml(t)}</span>`).join('')}</div>
+      <h1 class="fan-qcard__title">${fanEscapeHtml(q.title)}</h1>
+      <p class="fan-qcard__detail">${fanEscapeHtml(q.detail)}</p>
       <div class="fan-qcard__meta">
         <div class="fan-qcard__author">
           ${fanAvatar(q.author.name, q.author.seed, 34)}
           <div>
-            <p class="fan-qcard__author-name">${escapeHtml(q.author.name)}</p>
-            <p class="fan-qcard__author-sub">${formatTime(q.time)} · ${formatNumber(q.viewCount)} 浏览 · ${formatNumber(q.followCount)} 关注</p>
+            <p class="fan-qcard__author-name">${fanEscapeHtml(q.author.name)}</p>
+            <p class="fan-qcard__author-sub">${fanFormatTime(q.time)} · ${fanFormatNumber(q.viewCount)} 浏览 · ${fanFormatNumber(q.followCount)} 关注</p>
           </div>
         </div>
         <button type="button" class="fan-btn fan-btn--sm fan-btn--primary" data-act="follow" data-followed="0" aria-pressed="false">关注问题</button>
@@ -135,46 +135,46 @@ function renderAnswers(answers) {
     <div class="fan-answers__head">
       <h2 class="fan-answers__title">${answers.length} 个回答</h2>
       <button type="button" class="fan-answers__sort" data-act="sort" aria-label="排序方式">
-        ${svgOf('trendingUp', 'fan-icon')}默认排序${svgOf('chevronDown', 'fan-icon')}
+        ${fanSvgOf('trendingUp', 'fan-icon')}默认排序${fanSvgOf('chevronDown', 'fan-icon')}
       </button>
     </div>
     ${answers.map(answerCardHTML).join('')}`;
 }
 
 function answerCardHTML(a, i) {
-  const liked = storage.get('fan_liked', []).includes(a.id);
+  const liked = fanStorage.get('fan_liked', []).includes(a.id);
   return `
   <article class="fan-card fan-answer" style="animation-delay:${i * 60}ms" data-id="${a.id}">
     <div class="fan-answer__head">
       ${fanAvatar(a.author.name, a.avatarSeed, 40)}
       <div class="fan-answer__who">
-        <p class="fan-answer__name">${escapeHtml(a.author.name)}</p>
-        <p class="fan-answer__bio">${escapeHtml(a.author.bio || '')}</p>
+        <p class="fan-answer__name">${fanEscapeHtml(a.author.name)}</p>
+        <p class="fan-answer__bio">${fanEscapeHtml(a.author.bio || '')}</p>
       </div>
       <button type="button" class="fan-btn fan-btn--sm fan-btn--ghost" data-act="follow-author" data-followed="0" aria-pressed="false">关注</button>
     </div>
     <div class="fan-rich-wrap">
       <div class="fan-rich">${a.content}</div>
       <button type="button" class="fan-fold-btn" data-fold hidden aria-expanded="false">
-        <span data-fold-text>展开全文</span>${svgOf('chevronDown', 'fan-icon')}
+        <span data-fold-text>展开全文</span>${fanSvgOf('chevronDown', 'fan-icon')}
       </button>
     </div>
-    <p class="fan-answer__time">发布于 ${formatTime(a.time)}</p>
+    <p class="fan-answer__time">发布于 ${fanFormatTime(a.time)}</p>
     <div class="fan-acts fan-answer__acts">
       <button type="button" class="fan-act${liked ? ' is-liked' : ''}" data-act="like" data-liked="${liked ? 1 : 0}" data-count="${a.likes}" aria-pressed="${liked}" aria-label="赞同这个回答">
-        <span class="fan-act__icon" data-like-icon>${svgOf(liked ? 'heartFill' : 'heart')}</span>
-        <span class="fan-act__count" data-like-count>${formatNumber(a.likes)}</span>
+        <span class="fan-act__icon" data-like-icon>${fanSvgOf(liked ? 'heartFill' : 'heart')}</span>
+        <span class="fan-act__count" data-like-count>${fanFormatNumber(a.likes)}</span>
       </button>
       <button type="button" class="fan-act" data-act="toggle-comments" aria-expanded="false" aria-label="查看评论">
-        ${svgOf('comment', 'fan-icon')}<span>${a.comments.length} 条评论</span>
+        ${fanSvgOf('comment', 'fan-icon')}<span>${a.comments.length} 条评论</span>
       </button>
-      <button type="button" class="fan-act" data-act="share" aria-label="分享这个回答">${svgOf('share', 'fan-icon')}</button>
+      <button type="button" class="fan-act" data-act="share" aria-label="分享这个回答">${fanSvgOf('share', 'fan-icon')}</button>
     </div>
     <div class="fan-answer__comments is-hidden" aria-label="评论区">
-      ${renderComments(a.comments)}
+      ${fanRenderComments(a.comments)}
       <div class="fan-comment-form">
         <input type="text" class="fan-comment-form__input" data-comment-input placeholder="友善评论，理性发言" aria-label="写下你的评论" maxlength="200" autocomplete="off">
-        <button type="button" class="fan-comment-form__send" data-comment-send aria-label="发送评论">${svgOf('send', 'fan-icon')}</button>
+        <button type="button" class="fan-comment-form__send" data-comment-send aria-label="发送评论">${fanSvgOf('send', 'fan-icon')}</button>
       </div>
     </div>
   </article>`;
@@ -191,7 +191,7 @@ main.addEventListener('click', (e) => {
     followBtn.classList.toggle('fan-btn--ghost', nowFollowed);
     followBtn.classList.toggle('fan-btn--primary', !nowFollowed);
     followBtn.textContent = nowFollowed ? '已关注' : '关注问题';
-    showToast(nowFollowed ? '已关注该问题' : '已取消关注', { type: nowFollowed ? 'success' : 'info' });
+    fanShowToast(nowFollowed ? '已关注该问题' : '已取消关注', { type: nowFollowed ? 'success' : 'info' });
     return;
   }
   /* 关注回答者 */
@@ -203,7 +203,7 @@ main.addEventListener('click', (e) => {
     authorBtn.classList.toggle('fan-btn--primary', !nowFollowed);
     authorBtn.classList.toggle('fan-btn--ghost', nowFollowed);
     authorBtn.textContent = nowFollowed ? '已关注' : '关注';
-    showToast(nowFollowed ? '已关注该作者' : '已取消关注', { type: nowFollowed ? 'success' : 'info' });
+    fanShowToast(nowFollowed ? '已关注该作者' : '已取消关注', { type: nowFollowed ? 'success' : 'info' });
     return;
   }
   /* 展开 / 收起评论区 */
@@ -217,25 +217,25 @@ main.addEventListener('click', (e) => {
   }
   /* 排序（演示数据） */
   const sortBtn = e.target.closest('[data-act="sort"]');
-  if (sortBtn) showToast('当前为默认排序（按热度）', { type: 'info' });
+  if (sortBtn) fanShowToast('当前为默认排序（按热度）', { type: 'info' });
 });
 
 /* ---------- 渲染后绑定公共组件 ---------- */
 function afterRender() {
-  bindRichFold(main, 200);
-  bindLike(main, persistLike);
-  bindLike(qbar, persistLike);
-  bindShare(main);
-  bindShare(qbar);
-  bindComments(main);
-  mountBackTop({ noNav: true });
+  fanBindRichFold(main, 200);
+  fanBindLike(main, persistLike);
+  fanBindLike(qbar, persistLike);
+  fanBindShare(main);
+  fanBindShare(qbar);
+  fanBindComments(main);
+  fanMountBackTop({ noNav: true });
 }
 
 function persistLike(liked, btn) {
   const id = btn.closest('[data-id]')?.dataset.id || qid;
-  const likedList = storage.get('fan_liked', []);
-  storage.set('fan_liked', liked ? [...likedList, id] : likedList.filter((x) => x !== id));
-  showToast(liked ? '感谢你的赞同' : '已取消赞同', { type: liked ? 'success' : 'info' });
+  const likedList = fanStorage.get('fan_liked', []);
+  fanStorage.set('fan_liked', liked ? [...likedList, id] : likedList.filter((x) => x !== id));
+  fanShowToast(liked ? '感谢你的赞同' : '已取消赞同', { type: liked ? 'success' : 'info' });
 }
 
 /* ---------- 启动 ---------- */

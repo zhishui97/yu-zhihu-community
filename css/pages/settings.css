@@ -1,18 +1,28 @@
-/* 24002120314 樊博 · 2026-12-04 */
+/* 24002120314 樊博 · 2026-12-09 */
 /* ============================================================
    彧（yù）· 设置页样式
-   个人资料表单 / 头像选择弹层 / 主题模式与夜间开关
-   通知开关 / 通用操作 / 开发者信息
+   分组标题 / 暗色设置卡 / 开关 / 链接行 / 退出与版权
    ============================================================ */
 
 .fan-settings-section {
-  margin-bottom: 12px;
+  margin: 0 0 16px;
+}
+.fan-settings-section:first-child {
+  margin-top: 4px;
 }
 .fan-settings-section__title {
-  margin: 0 2px 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--fan-text-2);
+  margin: 0 2px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #858a95;
+  letter-spacing: 0.2px;
+}
+
+.fan-settings-card {
+  overflow: hidden;
+  background: #26272e;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
 }
 
 /* ---------- 设置行 ---------- */
@@ -21,132 +31,122 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 16px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  color: #f1f2f5;
+  text-align: left;
+  background: transparent;
+  border: 0;
 }
 .fan-setting-row + .fan-setting-row {
-  border-top: 1px solid var(--fan-divider);
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+.fan-setting-row--link {
+  cursor: pointer;
+}
+.fan-setting-row--link:active {
+  background: rgba(255, 255, 255, 0.035);
+}
+.fan-setting-row__main {
+  flex: 1;
+  min-width: 0;
 }
 .fan-setting-row__label {
-  flex: none;
-  font-size: 14px;
-  color: var(--fan-text);
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #f1f2f5;
 }
 .fan-setting-row__desc {
-  margin-top: 2px;
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
   font-size: 11.5px;
-  color: var(--fan-text-3);
+  line-height: 1.45;
+  color: #7f838e;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.fan-setting-row__control {
+.fan-setting-row__value {
+  display: inline-flex;
   flex: none;
-  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  max-width: 52%;
+  overflow: hidden;
+  font-size: 13px;
+  color: #8c909b;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.fan-setting-row__hint {
-  font-size: 12px;
-  color: var(--fan-text-3);
-}
-
-/* ---------- 头像行 ---------- */
-.fan-avatar-row {
-  align-items: center;
-}
-.fan-avatar-row__preview {
-  flex: none;
-}
-.fan-avatar-row__preview .fan-avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-}
-
-/* ---------- 头像选择弹层 ---------- */
-.fan-avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  justify-items: center;
-  padding: 6px 2px;
-}
-.fan-avatar-cell {
-  padding: 4px;
-  border-radius: var(--fan-radius-md);
-  border: 2px solid transparent;
-  transition: border-color var(--fan-dur) var(--fan-ease), transform var(--fan-dur) var(--fan-spring);
-}
-.fan-avatar-cell:active {
-  transform: scale(0.92);
-}
-.fan-avatar-cell.is-active {
-  border-color: var(--fan-primary);
-  box-shadow: 0 0 0 3px var(--fan-primary-soft);
-}
-
-/* ---------- 主题模式 Tabs ---------- */
-.fan-theme-tabs {
-  width: 218px;
-  padding: 4px;
-  background: var(--fan-surface-2);
-  border: 1px solid var(--fan-border);
-  border-radius: var(--fan-radius-md);
-}
-.fan-theme-tabs .fan-tabs__item {
-  flex: 1;
-  padding: 7px 0;
-  font-size: 12.5px;
-  border-radius: 9px;
-}
-.fan-theme-tabs .fan-tabs__item.is-active {
-  color: var(--fan-primary);
-  background: var(--fan-surface);
-  box-shadow: var(--fan-shadow-xs);
-}
-.fan-theme-tabs .fan-tabs__indicator {
-  display: none;
-}
-
-/* ---------- 个人资料表单 ---------- */
-.fan-profile-form {
-  padding: 4px 16px 16px;
-}
-.fan-profile-form .fan-field:last-of-type {
-  margin-bottom: 18px;
-}
-
-/* ---------- 开发者信息 ---------- */
-.fan-dev {
-  padding: 4px 16px;
-}
-.fan-dev__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 46px;
-  font-size: 13.5px;
-  border-bottom: 1px solid var(--fan-divider);
-}
-.fan-dev__row:last-child {
-  border-bottom: 0;
-}
-.fan-dev__row span {
-  color: var(--fan-text-3);
-}
-.fan-dev__row b {
-  font-weight: 600;
-  color: var(--fan-text);
-}
-
-/* ---------- 设置行右侧箭头 ---------- */
-/* 与 mine.css 中的同名规则一致：SVG 不设尺寸会按默认的 300×150 渲染 */
-.fan-list-item__arrow {
+.fan-setting-row__value .fan-icon {
   flex: none;
   width: 15px;
   height: 15px;
-  color: var(--fan-text-3);
+  color: #626772;
 }
-.fan-setting-row__hint {
+
+/* 开关：当前组件的 46 × 26 尺寸与参考图接近 */
+.fan-setting-row .fan-switch {
+  flex: none;
+}
+
+/* ---------- 身份管理 ---------- */
+.fan-setting-identity {
+  max-width: 55%;
+}
+.fan-setting-identity__avatar {
+  display: inline-flex;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.fan-setting-identity__avatar .fan-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+/* 卡片贴纸会员标识 */
+.fan-settings-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  color: #c7a86a;
+  background: rgba(199, 168, 106, 0.1);
+  border: 1px solid rgba(199, 168, 106, 0.28);
+  border-radius: 3px;
+}
+
+/* ---------- 退出与版权 ---------- */
+.fan-settings-logout {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin-top: 22px;
+  font-size: 15px;
+  color: #e05b57;
+  background: #26272e;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+}
+.fan-settings-logout:active {
+  background: #2d2e35;
+}
+.fan-settings-copyright {
+  margin: 22px 0 10px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: #5d626d;
+  text-align: center;
+}
+
+/* 兼容已有开关居中 */
+.fan-setting-row .fan-switch__track {
+  margin-left: auto;
 }

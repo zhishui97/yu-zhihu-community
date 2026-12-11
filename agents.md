@@ -12,7 +12,8 @@
 
 ## 命名约定
 
-- 新增类名、CSS 变量、组件函数以 `fan` 开头（樊博的「樊」），例如 `.fan-feed-item`、`--fan-primary`、`svgOf()`。
+- 新增类名、CSS 变量、组件函数以 `fan` 开头（樊博的「樊」），例如 `.fan-feed-item`、`--fan-primary`、`fanAvatar()`。
+- 数据库表统一以 `fan_` 开头，例如 `fan_questions`、`fan_answers`、`fan_users`、`fan_comments`、`fan_admins`、`fan_accounts`。
 - 页面级类名使用 `fan-` + 页面缩写 + BEM 语义，例如 `.fan-me-token`、`.fan-ai-suggest`。
 - 文件与目录一律使用英文小写；HTML、CSS、JS 文件头注释写明姓名、学号、日期。
 - 数据字段使用小驼峰，例如 `imageCaptions`、`followerText`、`targetType`。
@@ -27,8 +28,8 @@
 ## 代码风格
 
 - 仅使用原生 HTML5 / CSS3 / JavaScript ES6+，不引入 Vue、React、jQuery、Bootstrap 等框架或 UI 库。
-- 页面统一通过 `initPage()` 生成头部与底部导航；交互使用事件委托，数据通过 `fetch` 读取 `data/*.json`。
-- 所有用户内容渲染前必须经过 `escapeHtml()`；localStorage 读写使用 `storage` 封装。
+- 页面统一通过 `fanInitPage()` 生成头部与底部导航；交互使用事件委托，数据通过 `fetch` 读取 `data/*.json`。
+- 所有用户内容渲染前必须经过 `fanEscapeHtml()`；localStorage 读写使用 `fanStorage` 封装。
 - 动画统一使用 `cubic-bezier(0.4, 0, 0.2, 1)` 曲线，并适配 `prefers-reduced-motion`。
 - 所有页面必须设置移动端 `viewport`，画布宽度 430px（对应参考截图 1280×2832 / 3）。
 
@@ -47,6 +48,6 @@
 - 登录页包含 canvas 图形验证码与独立 `register.html`；后台演示账号 `admin / 123456`；LLM Key 只放在 `.env`（Git 忽略），示例见 `.env.example`。
 - 文档：`docs/24002120314-fanbo-prompt.md`、`docs/24002120314-fanbo-interface.md`、`docs/24002120314-fanbo-database.md`、`docs/screenshots/`；页面统一引用 `css/fanbo.css`。
 - 全站固定暗色；底栏为「首页 / 看山 / + / 消息 / 我的」。
-- 后台管理 `admin.html`：管理员登录/注册与 token 拦截、问题/回答/用户三实体 CRUD + 搜索分页、Canvas 仪表盘；数据存 localStorage，演示账号 `admin / 123456`。
+- 后台管理 `admin.html`：管理员登录/注册与 token 拦截、问题/回答/用户三实体 CRUD + 搜索分页、Canvas 仪表盘；数据存 SQLite（`data/yu.db`），演示账号 `admin / 123456`。
 - 系统状态栏和底部手势条属于手机系统，不纳入网页。
 - 其余二级页面（发现、问题详情、回答详情、登录、设置等）沿用现有结构，后续按新增参考截图继续对齐。

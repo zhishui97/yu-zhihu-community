@@ -6,12 +6,12 @@
    登录状态持久化 / 游客模式
    ============================================================ */
 
-import { initPage, svgOf, showModal, showToast } from '../components.js';
-import { storage, getQueryParam } from '../utils.js';
-import { loginAccount, registerAccount } from '../api.js';
+import { fanInitPage, fanSvgOf, fanShowModal, fanShowToast } from '../components.js';
+import { fanStorage, fanGetQueryParam } from '../utils.js';
+import { fanLoginAccount, fanRegisterAccount } from '../api.js';
 
 /* ---------- 页面骨架：无头部、无底部导航 ---------- */
-const { main } = initPage({ header: false, nav: false });
+const { main } = fanInitPage({ header: false, nav: false });
 
 /* ---------- 校验规则 ---------- */
 const REGEX = {
@@ -68,8 +68,8 @@ function renderLoginForm() {
   </form>
   <form id="loginPwdForm" hidden novalidate>
     <div class="fan-field">
-      <label class="fan-field__label" for="loginAccount">手机号 / 邮箱</label>
-      <input type="text" id="loginAccount" class="fan-input" maxlength="40" placeholder="请输入手机号或邮箱" autocomplete="username">
+      <label class="fan-field__label" for="fanLoginAccount">手机号 / 邮箱</label>
+      <input type="text" id="fanLoginAccount" class="fan-input" maxlength="40" placeholder="请输入手机号或邮箱" autocomplete="username">
     </div>
     <div class="fan-field">
       <label class="fan-field__label" for="loginPassword">密码</label>
@@ -115,7 +115,7 @@ function renderRegisterForm() {
     <div class="fan-agree">
       <label class="fan-checkbox">
         <input type="checkbox" id="regAgree">
-        <span class="fan-checkbox__box">${svgOf('check', 'fan-icon')}</span>
+        <span class="fan-checkbox__box">${fanSvgOf('check', 'fan-icon')}</span>
       </label>
       <span>我已阅读并同意<button type="button" class="fan-agree__link" data-act="agreement">《用户协议》</button></span>
     </div>
@@ -223,7 +223,7 @@ function checkCaptcha(inputId, canvasId) {
   const value = input.value.trim().toUpperCase();
   if (!value || value !== expected) {
     markInvalid(input, '图形验证码错误');
-    showToast('图形验证码错误，请重新输入', { type: 'error' });
+    fanShowToast('图形验证码错误，请重新输入', { type: 'error' });
     drawCaptcha(canvas);
     input.value = '';
     return false;
@@ -259,8 +259,8 @@ function startCodeCountdown(btn) {
 
 /* ---------- 登录成功 ---------- */
 function loginSuccess(name, greeting, token = '') {
-  storage.set('fan_user', { name, token, loginTime: new Date().toISOString() });
-  showToast(greeting, { type: 'success' });
+  fanStorage.set('fan_user', { name, token, loginTime: new Date().toISOString() });
+  fanShowToast(greeting, { type: 'success' });
   window.setTimeout(() => { window.location.href = 'index.html'; }, 800);
 }
 
@@ -290,11 +290,11 @@ function bindFormEvents(mode) {
       const phone = phoneInput.value.trim();
       if (!REGEX.phone.test(phone)) {
         markInvalid(phoneInput, '请输入正确的 11 位手机号');
-        showToast('手机号格式不正确', { type: 'error' });
+        fanShowToast('手机号格式不正确', { type: 'error' });
         return;
       }
       clearInvalid(phoneInput);
-      showToast('验证码已发送（演示验证码：123456）', { type: 'info' });
+      fanShowToast('验证码已发送（演示验证码：123456）', { type: 'info' });
       startCodeCountdown(document.getElementById('codeBtn'));
     });
 
@@ -321,17 +321,17 @@ function bindFormEvents(mode) {
       if (!ok) return;
       if (code !== '123456') {
         markInvalid(codeInput, '验证码错误（演示验证码：123456）');
-        showToast('验证码错误', { type: 'error' });
+        fanShowToast('验证码错误', { type: 'error' });
         return;
       }
       const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = '登录中…';
       try {
-        const data = await loginAccount({ mode: 'code', account: phone, code });
+        const data = await fanLoginAccount({ mode: 'code', account: phone, code });
         loginSuccess(data.name, `欢迎回来，${data.name}`, data.token);
       } catch (err) {
-        showToast(err.message || '登录失败', { type: 'error' });
+        fanShowToast(err.message || '登录失败', { type: 'error' });
         btn.disabled = false;
         btn.textContent = '登录';
       }
@@ -340,7 +340,7 @@ function bindFormEvents(mode) {
     /* 密码登录 */
     document.getElementById('loginPwdForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const accountInput = document.getElementById('loginAccount');
+      const accountInput = document.getElementById('fanLoginAccount');
       const pwdInput = document.getElementById('loginPassword');
       const account = accountInput.value.trim();
       const pwd = pwdInput.value;
@@ -363,10 +363,10 @@ function bindFormEvents(mode) {
       btn.disabled = true;
       btn.textContent = '登录中…';
       try {
-        const data = await loginAccount({ mode: 'password', account, password: pwd });
+        const data = await fanLoginAccount({ mode: 'password', account, password: pwd });
         loginSuccess(data.name, '登录成功，欢迎回来', data.token);
       } catch (err) {
-        showToast(err.message || '登录失败', { type: 'error' });
+        fanShowToast(err.message || '登录失败', { type: 'error' });
         btn.disabled = false;
         btn.textContent = '登录';
       }
@@ -412,7 +412,7 @@ function bindFormEvents(mode) {
         clearInvalid(confirmInput);
       }
       if (!agreeInput.checked) {
-        showToast('请先阅读并同意《用户协议》', { type: 'error' });
+        fanShowToast('请先阅读并同意《用户协议》', { type: 'error' });
         ok = false;
       }
       if (!ok) return;
@@ -421,10 +421,10 @@ function bindFormEvents(mode) {
       btn.disabled = true;
       btn.textContent = '注册中…';
       try {
-        const data = await registerAccount({ name, account, password: pwd });
+        const data = await fanRegisterAccount({ name, account, password: pwd });
         loginSuccess(data.name, `注册成功，欢迎加入彧，${data.name}`, data.token);
       } catch (err) {
-        showToast(err.message || '注册失败', { type: 'error' });
+        fanShowToast(err.message || '注册失败', { type: 'error' });
         btn.disabled = false;
         btn.textContent = '注册并登录';
       }
@@ -433,7 +433,7 @@ function bindFormEvents(mode) {
 
   /* 协议查看 */
   formWrap.querySelector('[data-act="agreement"]')?.addEventListener('click', () => {
-    showModal({
+    fanShowModal({
       title: '用户协议',
       content: `
         <div style="font-size:13px;line-height:1.9;color:var(--fan-text-2);text-align:left">
@@ -454,7 +454,7 @@ function bindFormEvents(mode) {
 }
 
 /* ---------- 启动：register.html 或 ?mode=register 直接进入注册 ---------- */
-const initialMode = (location.pathname.endsWith('register.html') || getQueryParam('mode') === 'register')
+const initialMode = (location.pathname.endsWith('register.html') || fanGetQueryParam('mode') === 'register')
   ? 'register'
   : 'login';
 if (initialMode === 'register') {

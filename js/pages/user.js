@@ -5,12 +5,12 @@
    动态 / 回答 / 提问 Tabs
    ============================================================ */
 
-import { fetchUser } from '../api.js';
-import { initPage, svgOf, fanAvatar, showToast, renderError } from '../components.js';
-import { storage, formatNumber, formatTime, escapeHtml } from '../utils.js';
+import { fanFetchUser } from '../api.js';
+import { fanInitPage, fanSvgOf, fanAvatar, fanShowToast, fanRenderError } from '../components.js';
+import { fanStorage, fanFormatNumber, fanFormatTime, fanEscapeHtml } from '../utils.js';
 
 /* ---------- 页面骨架 ---------- */
-const { main } = initPage({ back: true, nav: false, title: '用户主页' });
+const { main } = fanInitPage({ back: true, nav: false, title: '用户主页' });
 
 main.innerHTML = `
   <section id="userProfile" aria-label="用户资料"></section>
@@ -33,39 +33,39 @@ async function loadUser() {
       </div>
     </article>`;
   try {
-    const data = await fetchUser();
+    const data = await fanFetchUser();
     other = data.other;
     renderProfile();
     renderTabs();
   } catch (err) {
     profileEl.innerHTML = '';
-    profileEl.appendChild(renderError(err.message, loadUser));
+    profileEl.appendChild(fanRenderError(err.message, loadUser));
   }
 }
 
 /* ---------- 资料卡 ---------- */
 function renderProfile() {
   const p = other.profile;
-  const followed = storage.get('fan_followed_users', []).includes(p.name);
+  const followed = fanStorage.get('fan_followed_users', []).includes(p.name);
   document.getElementById('userProfile').innerHTML = `
     <article class="fan-card fan-u-profile">
       <div class="fan-u-profile__cover"></div>
       <div class="fan-u-profile__main">
         <div class="fan-u-profile__avatar">${fanAvatar(p.name, p.avatarSeed, 66)}</div>
         <div class="fan-u-profile__who">
-          <h1 class="fan-u-profile__name">${escapeHtml(p.name)}
-            ${p.verified ? `<span class="fan-u-profile__badge">${svgOf('check', 'fan-icon')}已认证</span>` : ''}
+          <h1 class="fan-u-profile__name">${fanEscapeHtml(p.name)}
+            ${p.verified ? `<span class="fan-u-profile__badge">${fanSvgOf('check', 'fan-icon')}已认证</span>` : ''}
           </h1>
-          <p class="fan-u-profile__bio">${escapeHtml(p.bio || '')}</p>
+          <p class="fan-u-profile__bio">${fanEscapeHtml(p.bio || '')}</p>
         </div>
         <button type="button" class="fan-btn fan-btn--sm ${followed ? 'fan-btn--ghost' : 'fan-btn--primary'} fan-u-profile__follow" data-act="follow" data-followed="${followed ? 1 : 0}" aria-pressed="${followed}">
           ${followed ? '已关注' : '+ 关注'}
         </button>
       </div>
       <div class="fan-u-profile__stats">
-        <div class="fan-u-profile__stat"><b>${formatNumber(p.following)}</b><span>关注</span></div>
-        <div class="fan-u-profile__stat"><b>${formatNumber(p.followers)}</b><span>粉丝</span></div>
-        <div class="fan-u-profile__stat"><b>${formatNumber(p.likes)}</b><span>获赞</span></div>
+        <div class="fan-u-profile__stat"><b>${fanFormatNumber(p.following)}</b><span>关注</span></div>
+        <div class="fan-u-profile__stat"><b>${fanFormatNumber(p.followers)}</b><span>粉丝</span></div>
+        <div class="fan-u-profile__stat"><b>${fanFormatNumber(p.likes)}</b><span>获赞</span></div>
       </div>
     </article>`;
 }
@@ -119,10 +119,10 @@ function renderUList(key) {
 function activityHTML(a, i) {
   return `
   <article class="fan-card fan-u-activity" style="animation-delay:${i * 45}ms">
-    <span class="fan-u-activity__icon fan-u-activity__icon--${a.type}">${svgOf(ACT_ICON[a.type] || 'comment', 'fan-icon')}</span>
+    <span class="fan-u-activity__icon fan-u-activity__icon--${a.type}">${fanSvgOf(ACT_ICON[a.type] || 'comment', 'fan-icon')}</span>
     <div class="fan-u-activity__text">
-      ${escapeHtml(a.text)}
-      <span class="fan-u-activity__time">${formatTime(a.time)}</span>
+      ${fanEscapeHtml(a.text)}
+      <span class="fan-u-activity__time">${fanFormatTime(a.time)}</span>
     </div>
   </article>`;
 }
@@ -132,20 +132,20 @@ function uItemHTML(key, item, i) {
   if (key === 'answers') {
     return `
     <article class="fan-card fan-card--hover fan-u-item" style="animation-delay:${delay}ms" data-goto="answer.html" role="link" tabindex="0">
-      <p class="fan-u-item__qtitle">来自问题 · ${escapeHtml(item.questionTitle)}</p>
-      <p class="fan-u-item__excerpt">${escapeHtml(item.excerpt)}</p>
+      <p class="fan-u-item__qtitle">来自问题 · ${fanEscapeHtml(item.questionTitle)}</p>
+      <p class="fan-u-item__excerpt">${fanEscapeHtml(item.excerpt)}</p>
       <p class="fan-u-item__meta">
-        <span>${svgOf('clock')}${formatTime(item.time)}</span>
-        <span class="fan-u-item__likes">${svgOf('heart')}${formatNumber(item.likes)} 赞同</span>
+        <span>${fanSvgOf('clock')}${fanFormatTime(item.time)}</span>
+        <span class="fan-u-item__likes">${fanSvgOf('heart')}${fanFormatNumber(item.likes)} 赞同</span>
       </p>
     </article>`;
   }
   return `
     <article class="fan-card fan-card--hover fan-u-item" style="animation-delay:${delay}ms" data-goto="question.html?id=${item.id}" role="link" tabindex="0">
-      <h3 class="fan-u-item__title">${escapeHtml(item.title)}</h3>
+      <h3 class="fan-u-item__title">${fanEscapeHtml(item.title)}</h3>
       <p class="fan-u-item__meta" style="margin-top:8px">
-        <span>${svgOf('comment')}${formatNumber(item.answers)} 个回答</span>
-        <span>${svgOf('clock')}${formatTime(item.time)}</span>
+        <span>${fanSvgOf('comment')}${fanFormatNumber(item.answers)} 个回答</span>
+        <span>${fanSvgOf('clock')}${fanFormatTime(item.time)}</span>
       </p>
     </article>`;
 }
@@ -162,9 +162,9 @@ main.addEventListener('click', (e) => {
   btn.classList.toggle('fan-btn--primary', !nowFollowed);
   btn.textContent = nowFollowed ? '已关注' : '+ 关注';
   btn.setAttribute('aria-pressed', String(nowFollowed));
-  const list = storage.get('fan_followed_users', []);
-  storage.set('fan_followed_users', nowFollowed ? [...list, name] : list.filter((x) => x !== name));
-  showToast(nowFollowed ? `已关注 ${name}` : `已取消关注 ${name}`, { type: nowFollowed ? 'success' : 'info' });
+  const list = fanStorage.get('fan_followed_users', []);
+  fanStorage.set('fan_followed_users', nowFollowed ? [...list, name] : list.filter((x) => x !== name));
+  fanShowToast(nowFollowed ? `已关注 ${name}` : `已取消关注 ${name}`, { type: nowFollowed ? 'success' : 'info' });
 });
 
 /* ---------- 启动 ---------- */
