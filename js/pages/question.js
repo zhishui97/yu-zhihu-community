@@ -21,7 +21,7 @@ import {
 } from '../components.js';
 import { fanStorage, fanFormatNumber, fanFormatTime, fanEscapeHtml, fanGetQueryParam } from '../utils.js';
 
-const qid = fanGetQueryParam('id') || 'q1';
+const fanQid = fanGetQueryParam('id') || 'q1';
 
 /* ---------- 页面骨架：返回头部 + 无底部导航（自定义底栏） ---------- */
 const { main } = fanInitPage({ back: true, nav: false, title: '问题详情' });
@@ -31,33 +31,33 @@ main.innerHTML = `
   <section class="fan-answers" id="answerList" aria-label="回答列表"></section>`;
 
 /* ---------- 底部写回答操作栏 ---------- */
-const bookmarked = fanStorage.get('fan_bookmarks', []).includes(qid);
-const qbar = document.createElement('div');
-qbar.className = 'fan-qbar';
-qbar.innerHTML = `
+const fanBookmarked = fanStorage.get('fan_bookmarks', []).includes(fanQid);
+const fanQbar = document.createElement('div');
+fanQbar.className = 'fan-qbar';
+fanQbar.innerHTML = `
   <div class="fan-qbar__inner">
     <button type="button" class="fan-qbar__write" data-goto="answer.html" aria-label="写下你的回答">
       ${fanSvgOf('edit', 'fan-icon')}<span>写下你的回答…</span>
     </button>
-    <button type="button" class="fan-qbar__act" data-act="like" data-id="${qid}" data-liked="0" data-count="1268" aria-pressed="false" aria-label="赞同问题">
+    <button type="button" class="fan-qbar__act" data-act="like" data-id="${fanQid}" data-liked="0" data-count="1268" aria-pressed="false" aria-label="赞同问题">
       <span data-like-icon>${fanSvgOf('heart')}</span><span data-like-count>1268</span>
     </button>
-    <button type="button" class="fan-qbar__act${bookmarked ? ' is-active' : ''}" data-act="bookmark" aria-label="收藏问题">
-      ${fanSvgOf('bookmark', 'fan-icon')}<span>${bookmarked ? '已收藏' : '收藏'}</span>
+    <button type="button" class="fan-qbar__act${fanBookmarked ? ' is-active' : ''}" data-act="bookmark" aria-label="收藏问题">
+      ${fanSvgOf('bookmark', 'fan-icon')}<span>${fanBookmarked ? '已收藏' : '收藏'}</span>
     </button>
     <button type="button" class="fan-qbar__act" data-act="share" aria-label="分享问题">
       ${fanSvgOf('share', 'fan-icon')}<span>分享</span>
     </button>
   </div>`;
-document.body.appendChild(qbar);
+document.body.appendChild(fanQbar);
 
 /* 操作栏交互：收藏 / 写回答跳转 */
-qbar.addEventListener('click', (e) => {
+fanQbar.addEventListener('click', (e) => {
   const bm = e.target.closest('[data-act="bookmark"]');
   if (bm) {
     const list = fanStorage.get('fan_bookmarks', []);
-    const has = list.includes(qid);
-    fanStorage.set('fan_bookmarks', has ? list.filter((x) => x !== qid) : [...list, qid]);
+    const has = list.includes(fanQid);
+    fanStorage.set('fan_bookmarks', has ? list.filter((x) => x !== fanQid) : [...list, fanQid]);
     bm.classList.toggle('is-active', !has);
     bm.querySelector('span').textContent = has ? '收藏' : '已收藏';
     fanShowToast(has ? '已取消收藏' : '已收藏，可在个人中心查看', { type: has ? 'info' : 'success' });
@@ -68,7 +68,7 @@ qbar.addEventListener('click', (e) => {
 });
 
 /* ---------- 骨架屏 ---------- */
-const QUESTION_SKELETON = `
+const fanQuestionSkeleton = `
   <article class="fan-card fan-qcard" aria-hidden="true">
     <div class="fan-skeleton" style="width:60%;height:14px"></div>
     <div class="fan-skeleton" style="width:100%;height:20px;margin-top:12px"></div>
@@ -76,7 +76,7 @@ const QUESTION_SKELETON = `
     <div class="fan-skeleton" style="width:100%;height:13px;margin-top:16px"></div>
     <div class="fan-skeleton" style="width:88%;height:13px;margin-top:8px"></div>
   </article>`;
-const ANSWER_SKELETON = `
+const fanAnswerSkeleton = `
   <article class="fan-card fan-answer" aria-hidden="true">
     <div class="fan-answer__head">
       <div class="fan-skeleton fan-skeleton--circle" style="width:40px;height:40px"></div>
@@ -91,24 +91,24 @@ const ANSWER_SKELETON = `
   </article>`;
 
 /* ---------- 数据加载 ---------- */
-async function loadQuestion() {
+async function fanLoadQuestion() {
   const cardEl = document.getElementById('questionCard');
   const listEl = document.getElementById('answerList');
-  cardEl.innerHTML = QUESTION_SKELETON;
-  listEl.innerHTML = ANSWER_SKELETON.repeat(3);
+  cardEl.innerHTML = fanQuestionSkeleton;
+  listEl.innerHTML = fanAnswerSkeleton.repeat(3);
   try {
-    const data = await fanFetchQuestionDetail(qid);
-    renderQuestion(data.question);
-    renderAnswers(data.answers);
-    afterRender();
+    const data = await fanFetchQuestionDetail(fanQid);
+    fanRenderQuestion(data.question);
+    fanRenderAnswers(data.answers);
+    fanAfterRender();
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(fanRenderError(err.message, loadQuestion));
+    listEl.appendChild(fanRenderError(err.message, fanLoadQuestion));
   }
 }
 
 /* ---------- 问题卡片 ---------- */
-function renderQuestion(q) {
+function fanRenderQuestion(q) {
   const cardEl = document.getElementById('questionCard');
   cardEl.innerHTML = `
     <article class="fan-card fan-qcard">
@@ -129,7 +129,7 @@ function renderQuestion(q) {
 }
 
 /* ---------- 回答列表 ---------- */
-function renderAnswers(answers) {
+function fanRenderAnswers(answers) {
   const listEl = document.getElementById('answerList');
   listEl.innerHTML = `
     <div class="fan-answers__head">
@@ -138,10 +138,10 @@ function renderAnswers(answers) {
         ${fanSvgOf('trendingUp', 'fan-icon')}默认排序${fanSvgOf('chevronDown', 'fan-icon')}
       </button>
     </div>
-    ${answers.map(answerCardHTML).join('')}`;
+    ${answers.map(fanAnswerCardHTML).join('')}`;
 }
 
-function answerCardHTML(a, i) {
+function fanAnswerCardHTML(a, i) {
   const liked = fanStorage.get('fan_liked', []).includes(a.id);
   return `
   <article class="fan-card fan-answer" style="animation-delay:${i * 60}ms" data-id="${a.id}">
@@ -221,22 +221,22 @@ main.addEventListener('click', (e) => {
 });
 
 /* ---------- 渲染后绑定公共组件 ---------- */
-function afterRender() {
+function fanAfterRender() {
   fanBindRichFold(main, 200);
-  fanBindLike(main, persistLike);
-  fanBindLike(qbar, persistLike);
+  fanBindLike(main, fanPersistLike);
+  fanBindLike(fanQbar, fanPersistLike);
   fanBindShare(main);
-  fanBindShare(qbar);
+  fanBindShare(fanQbar);
   fanBindComments(main);
   fanMountBackTop({ noNav: true });
 }
 
-function persistLike(liked, btn) {
-  const id = btn.closest('[data-id]')?.dataset.id || qid;
+function fanPersistLike(liked, btn) {
+  const id = btn.closest('[data-id]')?.dataset.id || fanQid;
   const likedList = fanStorage.get('fan_liked', []);
   fanStorage.set('fan_liked', liked ? [...likedList, id] : likedList.filter((x) => x !== id));
   fanShowToast(liked ? '感谢你的赞同' : '已取消赞同', { type: liked ? 'success' : 'info' });
 }
 
 /* ---------- 启动 ---------- */
-loadQuestion();
+fanLoadQuestion();

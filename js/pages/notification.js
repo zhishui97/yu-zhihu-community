@@ -36,18 +36,18 @@ const { main, header } = fanInitPage({
 main.classList.add('fan-main--flush');
 
 /* ---------- 分类 ---------- */
-const CATS = [
+const fanCats = [
   { key: 'comment', label: '评论转发@', icon: 'comment', types: ['comment', 'invite', 'answer'] },
   { key: 'like', label: '赞同喜欢', icon: 'heart', types: ['like', 'answer'] },
   { key: 'collect', label: '收藏了我', icon: 'star', types: ['collect'] },
   { key: 'follow', label: '关注订阅', icon: 'bell', types: ['follow', 'activity', 'creator', 'official', 'system', 'research'] },
 ];
-let currentCat = '';
+let fanCurrentCat = '';
 
 /* ---------- 页面结构 ---------- */
 main.innerHTML = `
   <div class="fan-msg-cats" id="msgCats" role="tablist" aria-label="消息分类">
-    ${CATS.map((c) => `
+    ${fanCats.map((c) => `
       <button type="button" class="fan-msg-cat" data-cat="${c.key}" role="tab" aria-selected="false">
         <span class="fan-msg-cat__icon">${fanSvgOf(c.icon)}</span>
         <span class="fan-msg-cat__label">${c.label}</span>
@@ -56,10 +56,10 @@ main.innerHTML = `
   <div class="fan-msg-list" id="msgList" aria-live="polite"></div>`;
 
 /* ---------- 状态 ---------- */
-let notices = [];
+let fanNotices = [];
 
 /* ---------- 数据加载 ---------- */
-async function loadNotices() {
+async function fanLoadNotices() {
   const listEl = document.getElementById('msgList');
   listEl.innerHTML = `
     <div class="fan-msg-skeleton" aria-hidden="true">
@@ -67,14 +67,14 @@ async function loadNotices() {
     </div>`;
   try {
     const data = await fanFetchNotifications();
-    notices = data.list || [];
-    const unread = notices.filter((n) => n.unread).length;
+    fanNotices = data.list || [];
+    const unread = fanNotices.filter((n) => n.unread).length;
     fanStorage.set('fan_unread', unread);
     fanUpdateNavBadge(unread);
-    renderList();
+    fanRenderList();
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(fanRenderError(err.message, loadNotices));
+    listEl.appendChild(fanRenderError(err.message, fanLoadNotices));
   }
 }
 
@@ -82,30 +82,30 @@ async function loadNotices() {
 document.getElementById('msgCats').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-cat]');
   if (!btn) return;
-  currentCat = currentCat === btn.dataset.cat ? '' : btn.dataset.cat;
+  fanCurrentCat = fanCurrentCat === btn.dataset.cat ? '' : btn.dataset.cat;
   document.querySelectorAll('.fan-msg-cat').forEach((b) => {
-    const active = b.dataset.cat === currentCat;
+    const active = b.dataset.cat === fanCurrentCat;
     b.classList.toggle('is-active', active);
     b.setAttribute('aria-selected', String(active));
   });
-  renderList();
+  fanRenderList();
 });
 
 /* ---------- 列表 ---------- */
-function visibleNotices() {
-  if (!currentCat) return notices;
-  const cat = CATS.find((c) => c.key === currentCat);
-  return notices.filter((n) => cat.types.includes(n.type));
+function fanVisibleNotices() {
+  if (!fanCurrentCat) return fanNotices;
+  const cat = fanCats.find((c) => c.key === fanCurrentCat);
+  return fanNotices.filter((n) => cat.types.includes(n.type));
 }
 
-function avatarsHTML(n) {
+function fanAvatarsHTML(n) {
   if (!n.avatars || !n.avatars.length) return '';
   return `<span class="fan-msg-avatars">${n.avatars
     .map((a) => fanAvatar(a.name, a.seed, 20, 'fan-msg-avatars__item'))
     .join('')}</span>`;
 }
 
-function noticeHTML(n) {
+function fanNoticeHTML(n) {
   const both = n.date && n.badge;
   return `
   <article class="fan-msg-item${n.unread ? ' is-unread' : ''}" data-id="${n.id}" role="link" tabindex="0">
@@ -116,7 +116,7 @@ function noticeHTML(n) {
         ${n.muted ? `<span class="fan-msg-item__muted" aria-label="已静音">${fanSvgOf('bellOff')}</span>` : ''}
       </div>
       <p class="fan-msg-item__sub">
-        ${avatarsHTML(n)}
+        ${fanAvatarsHTML(n)}
         <span class="fan-msg-item__text">${fanEscapeHtml(n.text)}</span>
       </p>
     </div>
@@ -128,9 +128,9 @@ function noticeHTML(n) {
   </article>`;
 }
 
-function renderList() {
+function fanRenderList() {
   const listEl = document.getElementById('msgList');
-  const items = visibleNotices();
+  const items = fanVisibleNotices();
   if (!items.length) {
     listEl.innerHTML = '';
     listEl.appendChild(fanRenderEmpty({
@@ -140,12 +140,12 @@ function renderList() {
     return;
   }
   listEl.innerHTML = `<div class="fan-msg-gap"></div>${items.map((n, i) => (
-    noticeHTML(n) + (i === 1 && !currentCat ? '<div class="fan-msg-gap fan-msg-gap--thin"></div>' : '')
+    fanNoticeHTML(n) + (i === 1 && !fanCurrentCat ? '<div class="fan-msg-gap fan-msg-gap--thin"></div>' : '')
   )).join('')}`;
 }
 
 /* ---------- 点击消息 ---------- */
-function clearBadge(item) {
+function fanClearBadge(item) {
   item.classList.remove('is-unread');
   item.querySelector('.fan-msg-item__badge')?.remove();
   item.querySelector('.fan-msg-item__dot')?.remove();
@@ -154,12 +154,12 @@ function clearBadge(item) {
 main.addEventListener('click', async (e) => {
   const item = e.target.closest('.fan-msg-item');
   if (!item) return;
-  const n = notices.find((x) => x.id === item.dataset.id);
+  const n = fanNotices.find((x) => x.id === item.dataset.id);
   if (!n) return;
   if (n.unread) {
     n.unread = false;
-    clearBadge(item);
-    const unread = notices.filter((x) => x.unread).length;
+    fanClearBadge(item);
+    const unread = fanNotices.filter((x) => x.unread).length;
     fanStorage.set('fan_unread', unread);
     fanUpdateNavBadge(unread);
   }
@@ -195,4 +195,4 @@ header.addEventListener('click', async (e) => {
 });
 
 /* ---------- 启动 ---------- */
-loadNotices();
+fanLoadNotices();

@@ -12,7 +12,8 @@
 
 ## 命名约定
 
-- 新增类名、CSS 变量、组件函数以 `fan` 开头（樊博的「樊」），例如 `.fan-feed-item`、`--fan-primary`、`fanAvatar()`。
+- 新增类名、CSS 变量、组件函数、页面模块顶层函数/状态变量以 `fan` 开头（樊博的「樊」），例如 `.fan-feed-item`、`--fan-primary`、`fanAvatar()`、`fanRenderInitial()`。
+- 函数内部的循环变量、临时局部变量保持短语义名，避免为了前缀牺牲可读性。
 - 数据库表统一以 `fan_` 开头，例如 `fan_questions`、`fan_answers`、`fan_users`、`fan_comments`、`fan_admins`、`fan_accounts`。
 - 页面级类名使用 `fan-` + 页面缩写 + BEM 语义，例如 `.fan-me-token`、`.fan-ai-suggest`。
 - 文件与目录一律使用英文小写；HTML、CSS、JS 文件头注释写明姓名、学号、日期。

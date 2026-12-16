@@ -14,7 +14,7 @@ import { fanLoginAccount, fanRegisterAccount } from '../api.js';
 const { main } = fanInitPage({ header: false, nav: false });
 
 /* ---------- 校验规则 ---------- */
-const REGEX = {
+const fanRegex = {
   phone: /^1[3-9]\d{9}$/,
   email: /^[\w.%+-]+@[\w-]+(\.[\w-]+)+$/,
   password: /^.{6,20}$/,
@@ -41,11 +41,11 @@ main.innerHTML = `
     <p class="fan-login__foot">登录即代表同意《用户协议》与《隐私政策》</p>
   </div>`;
 
-const formWrap = document.getElementById('authForm');
-let codeTimer = null;
+const fanFormWrap = document.getElementById('authForm');
+let fanCodeTimer = null;
 
 /* ---------- 表单渲染 ---------- */
-function renderLoginForm() {
+function fanRenderLoginForm() {
   return `
   <div class="fan-tabs fan-login-tabs" id="loginTabs" role="tablist" aria-label="登录方式">
     <button type="button" class="fan-tabs__item is-active" data-lt="code" role="tab" aria-selected="true">验证码登录</button>
@@ -86,7 +86,7 @@ function renderLoginForm() {
   </form>`;
 }
 
-function renderRegisterForm() {
+function fanRenderRegisterForm() {
   return `
   <form id="registerForm" novalidate>
     <div class="fan-field">
@@ -123,10 +123,10 @@ function renderRegisterForm() {
   </form>`;
 }
 
-function switchForm(mode) {
-  stopCodeTimer();
-  formWrap.innerHTML = mode === 'login' ? renderLoginForm() : renderRegisterForm();
-  bindFormEvents(mode);
+function fanSwitchForm(mode) {
+  fanStopCodeTimer();
+  fanFormWrap.innerHTML = mode === 'login' ? fanRenderLoginForm() : fanRenderRegisterForm();
+  fanBindFormEvents(mode);
 }
 
 /* ---------- 登录 / 注册切换 ---------- */
@@ -141,11 +141,11 @@ document.getElementById('authSegment').addEventListener('click', (e) => {
     b.classList.toggle('is-active', active);
     b.setAttribute('aria-selected', String(active));
   });
-  switchForm(btn.dataset.seg);
+  fanSwitchForm(btn.dataset.seg);
 });
 
 /* ---------- 通用校验辅助 ---------- */
-function markInvalid(input, msg) {
+function fanMarkInvalid(input, msg) {
   const field = input.closest('.fan-field');
   input.classList.add('fan-input--invalid');
   if (!field.querySelector('.fan-field__error')) {
@@ -155,26 +155,26 @@ function markInvalid(input, msg) {
     field.appendChild(err);
   }
 }
-function clearInvalid(input) {
+function fanClearInvalid(input) {
   const field = input.closest('.fan-field');
   input.classList.remove('fan-input--invalid');
   field.querySelector('.fan-field__error')?.remove();
 }
 
 /* ---------- 图形验证码（canvas） ---------- */
-const CAPTCHA_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const fanCaptchaChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-function randomCaptcha(length = 4) {
+function fanRandomCaptcha(length = 4) {
   let out = '';
   for (let i = 0; i < length; i++) {
-    out += CAPTCHA_CHARS[Math.floor(Math.random() * CAPTCHA_CHARS.length)];
+    out += fanCaptchaChars[Math.floor(Math.random() * fanCaptchaChars.length)];
   }
   return out;
 }
 
-function drawCaptcha(canvas) {
+function fanDrawCaptcha(canvas) {
   if (!canvas) return;
-  const code = randomCaptcha();
+  const code = fanRandomCaptcha();
   const w = 96;
   const h = 38;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -209,46 +209,46 @@ function drawCaptcha(canvas) {
   canvas.dataset.code = code;
 }
 
-function setupCaptcha(canvas) {
+function fanSetupCaptcha(canvas) {
   if (!canvas) return;
-  drawCaptcha(canvas);
-  canvas.addEventListener('click', () => drawCaptcha(canvas));
+  fanDrawCaptcha(canvas);
+  canvas.addEventListener('click', () => fanDrawCaptcha(canvas));
 }
 
-function checkCaptcha(inputId, canvasId) {
+function fanCheckCaptcha(inputId, canvasId) {
   const input = document.getElementById(inputId);
   const canvas = document.getElementById(canvasId);
   if (!input || !canvas) return true;
   const expected = String(canvas.dataset.code || '').toUpperCase();
   const value = input.value.trim().toUpperCase();
   if (!value || value !== expected) {
-    markInvalid(input, '图形验证码错误');
+    fanMarkInvalid(input, '图形验证码错误');
     fanShowToast('图形验证码错误，请重新输入', { type: 'error' });
-    drawCaptcha(canvas);
+    fanDrawCaptcha(canvas);
     input.value = '';
     return false;
   }
-  clearInvalid(input);
+  fanClearInvalid(input);
   return true;
 }
 
 /* ---------- 验证码倒计时 ---------- */
-function stopCodeTimer() {
-  if (codeTimer) {
-    clearInterval(codeTimer);
-    codeTimer = null;
+function fanStopCodeTimer() {
+  if (fanCodeTimer) {
+    clearInterval(fanCodeTimer);
+    fanCodeTimer = null;
   }
 }
 
-function startCodeCountdown(btn) {
+function fanStartCodeCountdown(btn) {
   let left = 60;
   btn.classList.add('is-counting');
   btn.textContent = `${left}s 后重发`;
-  stopCodeTimer();
-  codeTimer = setInterval(() => {
+  fanStopCodeTimer();
+  fanCodeTimer = setInterval(() => {
     left -= 1;
     if (left <= 0) {
-      stopCodeTimer();
+      fanStopCodeTimer();
       btn.classList.remove('is-counting');
       btn.textContent = '获取验证码';
     } else {
@@ -258,16 +258,16 @@ function startCodeCountdown(btn) {
 }
 
 /* ---------- 登录成功 ---------- */
-function loginSuccess(name, greeting, token = '') {
+function fanLoginSuccess(name, greeting, token = '') {
   fanStorage.set('fan_user', { name, token, loginTime: new Date().toISOString() });
   fanShowToast(greeting, { type: 'success' });
   window.setTimeout(() => { window.location.href = 'index.html'; }, 800);
 }
 
 /* ---------- 表单事件 ---------- */
-function bindFormEvents(mode) {
+function fanBindFormEvents(mode) {
   if (mode === 'login') {
-    setupCaptcha(document.getElementById('loginCaptchaCanvas'));
+    fanSetupCaptcha(document.getElementById('loginCaptchaCanvas'));
     /* 登录子 Tab 切换 */
     document.getElementById('loginTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-lt]');
@@ -288,14 +288,14 @@ function bindFormEvents(mode) {
     document.getElementById('codeBtn').addEventListener('click', () => {
       const phoneInput = document.getElementById('loginPhone');
       const phone = phoneInput.value.trim();
-      if (!REGEX.phone.test(phone)) {
-        markInvalid(phoneInput, '请输入正确的 11 位手机号');
+      if (!fanRegex.phone.test(phone)) {
+        fanMarkInvalid(phoneInput, '请输入正确的 11 位手机号');
         fanShowToast('手机号格式不正确', { type: 'error' });
         return;
       }
-      clearInvalid(phoneInput);
+      fanClearInvalid(phoneInput);
       fanShowToast('验证码已发送（演示验证码：123456）', { type: 'info' });
-      startCodeCountdown(document.getElementById('codeBtn'));
+      fanStartCodeCountdown(document.getElementById('codeBtn'));
     });
 
     /* 验证码登录 */
@@ -306,21 +306,21 @@ function bindFormEvents(mode) {
       const phone = phoneInput.value.trim();
       const code = codeInput.value.trim();
       let ok = true;
-      if (!REGEX.phone.test(phone)) {
-        markInvalid(phoneInput, '请输入正确的 11 位手机号');
+      if (!fanRegex.phone.test(phone)) {
+        fanMarkInvalid(phoneInput, '请输入正确的 11 位手机号');
         ok = false;
       } else {
-        clearInvalid(phoneInput);
+        fanClearInvalid(phoneInput);
       }
-      if (!REGEX.code.test(code)) {
-        markInvalid(codeInput, '验证码为 6 位数字');
+      if (!fanRegex.code.test(code)) {
+        fanMarkInvalid(codeInput, '验证码为 6 位数字');
         ok = false;
       } else {
-        clearInvalid(codeInput);
+        fanClearInvalid(codeInput);
       }
       if (!ok) return;
       if (code !== '123456') {
-        markInvalid(codeInput, '验证码错误（演示验证码：123456）');
+        fanMarkInvalid(codeInput, '验证码错误（演示验证码：123456）');
         fanShowToast('验证码错误', { type: 'error' });
         return;
       }
@@ -329,7 +329,7 @@ function bindFormEvents(mode) {
       btn.textContent = '登录中…';
       try {
         const data = await fanLoginAccount({ mode: 'code', account: phone, code });
-        loginSuccess(data.name, `欢迎回来，${data.name}`, data.token);
+        fanLoginSuccess(data.name, `欢迎回来，${data.name}`, data.token);
       } catch (err) {
         fanShowToast(err.message || '登录失败', { type: 'error' });
         btn.disabled = false;
@@ -345,26 +345,26 @@ function bindFormEvents(mode) {
       const account = accountInput.value.trim();
       const pwd = pwdInput.value;
       let ok = true;
-      if (!REGEX.phone.test(account) && !REGEX.email.test(account)) {
-        markInvalid(accountInput, '请输入正确的手机号或邮箱');
+      if (!fanRegex.phone.test(account) && !fanRegex.email.test(account)) {
+        fanMarkInvalid(accountInput, '请输入正确的手机号或邮箱');
         ok = false;
       } else {
-        clearInvalid(accountInput);
+        fanClearInvalid(accountInput);
       }
-      if (!REGEX.password.test(pwd)) {
-        markInvalid(pwdInput, '密码为 6-20 位字符');
+      if (!fanRegex.password.test(pwd)) {
+        fanMarkInvalid(pwdInput, '密码为 6-20 位字符');
         ok = false;
       } else {
-        clearInvalid(pwdInput);
+        fanClearInvalid(pwdInput);
       }
       if (!ok) return;
-      if (!checkCaptcha('loginCaptcha', 'loginCaptchaCanvas')) return;
+      if (!fanCheckCaptcha('loginCaptcha', 'loginCaptchaCanvas')) return;
       const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = '登录中…';
       try {
         const data = await fanLoginAccount({ mode: 'password', account, password: pwd });
-        loginSuccess(data.name, '登录成功，欢迎回来', data.token);
+        fanLoginSuccess(data.name, '登录成功，欢迎回来', data.token);
       } catch (err) {
         fanShowToast(err.message || '登录失败', { type: 'error' });
         btn.disabled = false;
@@ -372,7 +372,7 @@ function bindFormEvents(mode) {
       }
     });
   } else {
-    setupCaptcha(document.getElementById('regCaptchaCanvas'));
+    fanSetupCaptcha(document.getElementById('regCaptchaCanvas'));
     /* 注册 */
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -387,42 +387,42 @@ function bindFormEvents(mode) {
       const confirm = confirmInput.value;
       let ok = true;
 
-      if (!REGEX.name.test(name)) {
-        markInvalid(nameInput, '用户名需为 2-12 位中英文、数字或下划线');
+      if (!fanRegex.name.test(name)) {
+        fanMarkInvalid(nameInput, '用户名需为 2-12 位中英文、数字或下划线');
         ok = false;
       } else {
-        clearInvalid(nameInput);
+        fanClearInvalid(nameInput);
       }
-      if (!REGEX.phone.test(account) && !REGEX.email.test(account)) {
-        markInvalid(accountInput, '请输入正确的手机号或邮箱');
+      if (!fanRegex.phone.test(account) && !fanRegex.email.test(account)) {
+        fanMarkInvalid(accountInput, '请输入正确的手机号或邮箱');
         ok = false;
       } else {
-        clearInvalid(accountInput);
+        fanClearInvalid(accountInput);
       }
-      if (!REGEX.password.test(pwd)) {
-        markInvalid(pwdInput, '密码为 6-20 位字符');
+      if (!fanRegex.password.test(pwd)) {
+        fanMarkInvalid(pwdInput, '密码为 6-20 位字符');
         ok = false;
       } else {
-        clearInvalid(pwdInput);
+        fanClearInvalid(pwdInput);
       }
-      if (confirm !== pwd || !REGEX.password.test(confirm)) {
-        markInvalid(confirmInput, '两次输入的密码不一致');
+      if (confirm !== pwd || !fanRegex.password.test(confirm)) {
+        fanMarkInvalid(confirmInput, '两次输入的密码不一致');
         ok = false;
       } else {
-        clearInvalid(confirmInput);
+        fanClearInvalid(confirmInput);
       }
       if (!agreeInput.checked) {
         fanShowToast('请先阅读并同意《用户协议》', { type: 'error' });
         ok = false;
       }
       if (!ok) return;
-      if (!checkCaptcha('regCaptcha', 'regCaptchaCanvas')) return;
+      if (!fanCheckCaptcha('regCaptcha', 'regCaptchaCanvas')) return;
       const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = '注册中…';
       try {
         const data = await fanRegisterAccount({ name, account, password: pwd });
-        loginSuccess(data.name, `注册成功，欢迎加入彧，${data.name}`, data.token);
+        fanLoginSuccess(data.name, `注册成功，欢迎加入彧，${data.name}`, data.token);
       } catch (err) {
         fanShowToast(err.message || '注册失败', { type: 'error' });
         btn.disabled = false;
@@ -432,7 +432,7 @@ function bindFormEvents(mode) {
   }
 
   /* 协议查看 */
-  formWrap.querySelector('[data-act="agreement"]')?.addEventListener('click', () => {
+  fanFormWrap.querySelector('[data-act="agreement"]')?.addEventListener('click', () => {
     fanShowModal({
       title: '用户协议',
       content: `
@@ -448,16 +448,16 @@ function bindFormEvents(mode) {
   });
 
   /* 输入即清除错误态 */
-  formWrap.querySelectorAll('.fan-input').forEach((input) => {
-    input.addEventListener('input', () => clearInvalid(input));
+  fanFormWrap.querySelectorAll('.fan-input').forEach((input) => {
+    input.addEventListener('input', () => fanClearInvalid(input));
   });
 }
 
 /* ---------- 启动：register.html 或 ?mode=register 直接进入注册 ---------- */
-const initialMode = (location.pathname.endsWith('register.html') || fanGetQueryParam('mode') === 'register')
+const fanInitialMode = (location.pathname.endsWith('register.html') || fanGetQueryParam('mode') === 'register')
   ? 'register'
   : 'login';
-if (initialMode === 'register') {
+if (fanInitialMode === 'register') {
   const seg = document.getElementById('authSegment');
   seg.classList.add('is-second');
   seg.querySelectorAll('[data-seg]').forEach((b) => {
@@ -466,4 +466,4 @@ if (initialMode === 'register') {
     b.setAttribute('aria-selected', String(active));
   });
 }
-switchForm(initialMode);
+fanSwitchForm(fanInitialMode);

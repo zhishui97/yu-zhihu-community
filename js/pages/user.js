@@ -16,10 +16,10 @@ main.innerHTML = `
   <section id="userProfile" aria-label="用户资料"></section>
   <div id="userTabsWrap" aria-label="用户内容"></div>`;
 
-let other = null;
+let fanOther = null;
 
 /* ---------- 数据加载 ---------- */
-async function loadUser() {
+async function fanLoadUser() {
   const profileEl = document.getElementById('userProfile');
   profileEl.innerHTML = `
     <article class="fan-card fan-u-profile" aria-hidden="true">
@@ -34,18 +34,18 @@ async function loadUser() {
     </article>`;
   try {
     const data = await fanFetchUser();
-    other = data.other;
-    renderProfile();
-    renderTabs();
+    fanOther = data.other;
+    fanRenderProfile();
+    fanRenderTabs();
   } catch (err) {
     profileEl.innerHTML = '';
-    profileEl.appendChild(fanRenderError(err.message, loadUser));
+    profileEl.appendChild(fanRenderError(err.message, fanLoadUser));
   }
 }
 
 /* ---------- 资料卡 ---------- */
-function renderProfile() {
-  const p = other.profile;
+function fanRenderProfile() {
+  const p = fanOther.profile;
   const followed = fanStorage.get('fan_followed_users', []).includes(p.name);
   document.getElementById('userProfile').innerHTML = `
     <article class="fan-card fan-u-profile">
@@ -71,30 +71,30 @@ function renderProfile() {
 }
 
 /* ---------- 内容 Tabs ---------- */
-const U_TABS = [
+const fanUTabs = [
   { key: 'activities', label: '动态' },
   { key: 'answers', label: '回答' },
   { key: 'questions', label: '提问' },
 ];
 
-const ACT_ICON = { answer: 'comment', follow: 'user', like: 'heartFill' };
+const fanActIcon = { answer: 'comment', follow: 'user', like: 'heartFill' };
 
-function renderTabs() {
+function fanRenderTabs() {
   const wrap = document.getElementById('userTabsWrap');
   wrap.innerHTML = `
     <div class="fan-tabs fan-u-tabs" id="userTabs" role="tablist" aria-label="用户内容">
-      ${U_TABS.map((t, i) => `
+      ${fanUTabs.map((t, i) => `
         <button type="button" class="fan-tabs__item${i === 0 ? ' is-active' : ''}" role="tab"
           data-tab="${t.key}" aria-selected="${i === 0}">${t.label}</button>`).join('')}
-      <span class="fan-tabs__indicator" style="--tab-count:${U_TABS.length};--tab-index:0" aria-hidden="true"></span>
+      <span class="fan-tabs__indicator" style="--tab-count:${fanUTabs.length};--tab-index:0" aria-hidden="true"></span>
     </div>
     <div class="fan-u-list" id="userList" aria-live="polite"></div>`;
-  renderUList('activities');
+  fanRenderUList('activities');
 
   document.getElementById('userTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tab]');
     if (!btn) return;
-    const idx = U_TABS.findIndex((t) => t.key === btn.dataset.tab);
+    const idx = fanUTabs.findIndex((t) => t.key === btn.dataset.tab);
     document.getElementById('userTabs').querySelector('.fan-tabs__indicator')
       .style.setProperty('--tab-index', idx);
     wrap.querySelectorAll('[data-tab]').forEach((b) => {
@@ -102,24 +102,24 @@ function renderTabs() {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    renderUList(btn.dataset.tab);
+    fanRenderUList(btn.dataset.tab);
   });
 }
 
-function renderUList(key) {
+function fanRenderUList(key) {
   const listEl = document.getElementById('userList');
   if (key === 'activities') {
-    listEl.innerHTML = other.activities.map(activityHTML).join('');
+    listEl.innerHTML = fanOther.activities.map(fanActivityHTML).join('');
     return;
   }
-  const items = other[key] || [];
-  listEl.innerHTML = items.map((item, i) => uItemHTML(key, item, i)).join('');
+  const items = fanOther[key] || [];
+  listEl.innerHTML = items.map((item, i) => fanUItemHTML(key, item, i)).join('');
 }
 
-function activityHTML(a, i) {
+function fanActivityHTML(a, i) {
   return `
   <article class="fan-card fan-u-activity" style="animation-delay:${i * 45}ms">
-    <span class="fan-u-activity__icon fan-u-activity__icon--${a.type}">${fanSvgOf(ACT_ICON[a.type] || 'comment', 'fan-icon')}</span>
+    <span class="fan-u-activity__icon fan-u-activity__icon--${a.type}">${fanSvgOf(fanActIcon[a.type] || 'comment', 'fan-icon')}</span>
     <div class="fan-u-activity__text">
       ${fanEscapeHtml(a.text)}
       <span class="fan-u-activity__time">${fanFormatTime(a.time)}</span>
@@ -127,7 +127,7 @@ function activityHTML(a, i) {
   </article>`;
 }
 
-function uItemHTML(key, item, i) {
+function fanUItemHTML(key, item, i) {
   const delay = i * 45;
   if (key === 'answers') {
     return `
@@ -154,7 +154,7 @@ function uItemHTML(key, item, i) {
 main.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-act="follow"]');
   if (!btn) return;
-  const name = other.profile.name;
+  const name = fanOther.profile.name;
   const wasFollowed = btn.dataset.followed === '1';
   const nowFollowed = !wasFollowed;
   btn.dataset.followed = nowFollowed ? '1' : '0';
@@ -168,4 +168,4 @@ main.addEventListener('click', (e) => {
 });
 
 /* ---------- 启动 ---------- */
-loadUser();
+fanLoadUser();

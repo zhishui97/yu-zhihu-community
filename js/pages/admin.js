@@ -35,9 +35,9 @@ const { main, header } = fanInitPage({
 });
 main.classList.add('fan-admin-main');
 
-let session = fanGetAdminSession();
-let searchTimer = null;
-const state = {
+let fanSession = fanGetAdminSession();
+let fanSearchTimer = null;
+const fanState = {
   tab: 'dashboard',
   stats: null,
   entities: {
@@ -47,16 +47,16 @@ const state = {
   },
 };
 
-const TABS = [
+const fanTabs = [
   { key: 'dashboard', label: '数据概览' },
   { key: 'questions', label: '问题管理' },
   { key: 'answers', label: '回答管理' },
   { key: 'users', label: '用户管理' },
 ];
-const initialTab = fanGetQueryParam('tab');
-if (TABS.some((t) => t.key === initialTab)) state.tab = initialTab;
+const fanInitialTab = fanGetQueryParam('tab');
+if (fanTabs.some((t) => t.key === fanInitialTab)) fanState.tab = fanInitialTab;
 
-const META = {
+const fanMeta = {
   questions: {
     label: '问题管理',
     singular: '问题',
@@ -99,20 +99,20 @@ const META = {
   },
 };
 
-const STATUS_TEXT = { published: '已发布', pending: '待审核', normal: '正常', banned: '已封禁' };
-const STATUS_CLASS = { published: 'ok', pending: 'warn', normal: 'ok', banned: 'bad' };
+const fanStatusText = { published: '已发布', pending: '待审核', normal: '正常', banned: '已封禁' };
+const fanStatusClass = { published: 'ok', pending: 'warn', normal: 'ok', banned: 'bad' };
 
 /* ============================================================
    一、登录 / 注册
    ============================================================ */
-function setLogoutVisible(show) {
+function fanSetLogoutVisible(show) {
   const btn = header.querySelector('.fan-admin-logout');
   if (btn) btn.classList.toggle('is-show', show);
 }
 
-function showGate(message = '') {
-  session = null;
-  setLogoutVisible(false);
+function fanShowGate(message = '') {
+  fanSession = null;
+  fanSetLogoutVisible(false);
   main.classList.remove('fan-admin-main--dash');
   main.innerHTML = `
     <section class="fan-admin-auth">
@@ -155,10 +155,10 @@ function showGate(message = '') {
         <button type="submit" class="fan-btn fan-btn--primary fan-btn--block fan-btn--lg">注册并登录</button>
       </form>
     </section>`;
-  bindAuth();
+  fanBindAuth();
 }
 
-function authError(id, message) {
+function fanAuthError(id, message) {
   const el = document.getElementById(id);
   if (!el) return;
   el.hidden = !message;
@@ -170,7 +170,7 @@ function authError(id, message) {
   }
 }
 
-function bindAuth() {
+function fanBindAuth() {
   const tabs = main.querySelectorAll('[data-auth-tab]');
   tabs.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -178,8 +178,8 @@ function bindAuth() {
       tabs.forEach((b) => b.classList.toggle('is-active', b === btn));
       main.querySelector('#adminLoginForm').hidden = mode !== 'login';
       main.querySelector('#adminRegisterForm').hidden = mode !== 'register';
-      authError('adminAuthError', '');
-      authError('adminRegError', '');
+      fanAuthError('adminAuthError', '');
+      fanAuthError('adminRegError', '');
     });
   });
 
@@ -193,11 +193,11 @@ function bindAuth() {
     btn.textContent = '登录中…';
     try {
       await fanAdminLogin(account, password);
-      session = fanGetAdminSession();
+      fanSession = fanGetAdminSession();
       fanShowToast('登录成功，欢迎回来', { type: 'success' });
-      renderAdmin();
+      fanRenderAdmin();
     } catch (err) {
-      authError('adminAuthError', err.message || '登录失败');
+      fanAuthError('adminAuthError', err.message || '登录失败');
       btn.disabled = false;
       btn.textContent = '登录后台';
     }
@@ -211,18 +211,18 @@ function bindAuth() {
     const password = document.getElementById('adminRegPassword').value;
     const confirm = document.getElementById('adminRegConfirm').value;
     if (password !== confirm) {
-      authError('adminRegError', '两次输入的密码不一致');
+      fanAuthError('adminRegError', '两次输入的密码不一致');
       return;
     }
     btn.disabled = true;
     btn.textContent = '注册中…';
     try {
       await fanAdminRegister(account, password);
-      session = fanGetAdminSession();
+      fanSession = fanGetAdminSession();
       fanShowToast('注册成功，已自动登录', { type: 'success' });
-      renderAdmin();
+      fanRenderAdmin();
     } catch (err) {
-      authError('adminRegError', err.message || '注册失败');
+      fanAuthError('adminRegError', err.message || '注册失败');
       btn.disabled = false;
       btn.textContent = '注册并登录';
     }
@@ -232,49 +232,49 @@ function bindAuth() {
 /* ============================================================
    二、后台主体框架
    ============================================================ */
-function renderAdmin() {
-  session = fanGetAdminSession();
-  if (!session) {
-    showGate('登录已过期，请重新登录');
+function fanRenderAdmin() {
+  fanSession = fanGetAdminSession();
+  if (!fanSession) {
+    fanShowGate('登录已过期，请重新登录');
     return;
   }
-  setLogoutVisible(true);
+  fanSetLogoutVisible(true);
   main.classList.add('fan-admin-main--dash');
   main.innerHTML = `
     <section class="fan-admin-head">
       <div>
-        <p class="fan-admin-head__hello">${fanSvgOf('shield')}管理员 · ${fanEscapeHtml(session.username)}</p>
+        <p class="fan-admin-head__hello">${fanSvgOf('shield')}管理员 · ${fanEscapeHtml(fanSession.username)}</p>
         <h1 class="fan-admin-head__title">数据与内容管理</h1>
       </div>
       <button type="button" class="fan-admin-refresh" data-act="refresh" aria-label="刷新数据">${fanSvgOf('refresh')}</button>
     </section>
     <nav class="fan-admin-tabs" id="adminTabs" aria-label="后台管理栏目">
-      ${TABS.map((t) => `
-        <button type="button" class="fan-admin-tab${t.key === state.tab ? ' is-active' : ''}" data-admin-tab="${t.key}">${t.label}</button>`).join('')}
+      ${fanTabs.map((t) => `
+        <button type="button" class="fan-admin-tab${t.key === fanState.tab ? ' is-active' : ''}" data-admin-tab="${t.key}">${t.label}</button>`).join('')}
     </nav>
     <section class="fan-admin-view" id="adminView"></section>`;
-  renderView();
+  fanRenderView();
 }
 
-function renderView() {
+function fanRenderView() {
   document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.adminTab === state.tab);
+    btn.classList.toggle('is-active', btn.dataset.adminTab === fanState.tab);
   });
   const view = document.getElementById('adminView');
   if (!view) return;
-  if (state.tab === 'dashboard') renderDashboard(view);
-  else renderEntityView(state.tab);
+  if (fanState.tab === 'dashboard') fanRenderDashboard(view);
+  else fanRenderEntityView(fanState.tab);
 }
 
-function switchTab(tab) {
-  state.tab = tab;
-  renderView();
+function fanSwitchTab(tab) {
+  fanState.tab = tab;
+  fanRenderView();
 }
 
 /* ============================================================
    三、仪表盘 + Canvas 图表
    ============================================================ */
-function renderDashboard(view) {
+function fanRenderDashboard(view) {
   view.innerHTML = `
     <div class="fan-admin-stats" id="fanAdminStats">
       ${'<div class="fan-card fan-admin-stat"><span class="fan-skeleton" style="width:60%;height:12px;display:block"></span><span class="fan-skeleton" style="width:40%;height:24px;display:block;margin-top:10px"></span></div>'.repeat(4)}
@@ -293,23 +293,23 @@ function renderDashboard(view) {
     <section class="fan-admin-dash-tip">
       <p>${fanSvgOf('info')} 后台数据保存在 Node + SQLite 的 data/yu.db，修改会同步到前台接口；首次启动服务时会从 admin.json 自动建库与初始化。</p>
     </section>`;
-  loadStats();
+  fanLoadStats();
 }
 
-async function loadStats() {
+async function fanLoadStats() {
   try {
     const stats = await fanAdminStats();
-    state.stats = stats;
-    renderStats(stats);
-    requestAnimationFrame(() => drawChart(stats.trend, true));
+    fanState.stats = stats;
+    fanRenderStats(stats);
+    requestAnimationFrame(() => fanDrawChart(stats.trend, true));
   } catch (err) {
-    if (handleAuthError(err)) return;
+    if (fanHandleAuthError(err)) return;
     const statsEl = document.getElementById('fanAdminStats');
     if (statsEl) statsEl.innerHTML = `<p class="fan-admin-error">统计加载失败：${fanEscapeHtml(err.message)}</p>`;
   }
 }
 
-function renderStats(stats) {
+function fanRenderStats(stats) {
   const el = document.getElementById('fanAdminStats');
   if (!el) return;
   const cards = [
@@ -326,7 +326,7 @@ function renderStats(stats) {
     </article>`).join('');
 }
 
-function roundedRect(ctx, x, y, w, h, r) {
+function fanRoundedRect(ctx, x, y, w, h, r) {
   const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
   ctx.beginPath();
   ctx.moveTo(x + rr, y);
@@ -337,7 +337,7 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawChart(trend, animate = true) {
+function fanDrawChart(trend, animate = true) {
   const canvas = document.getElementById('adminChart');
   if (!canvas || !trend || !trend.length) return;
   const cssWidth = canvas.clientWidth || 340;
@@ -387,10 +387,10 @@ function drawChart(trend, animate = true) {
       const qh = (d.questions / max) * h * progress;
       const ah = (d.answers / max) * h * progress;
       ctx.fillStyle = '#558eff';
-      roundedRect(ctx, cx - barW - 1.5, padT + h - qh, barW, qh, 3);
+      fanRoundedRect(ctx, cx - barW - 1.5, padT + h - qh, barW, qh, 3);
       ctx.fill();
       ctx.fillStyle = '#b79cff';
-      roundedRect(ctx, cx + 1.5, padT + h - ah, barW, ah, 3);
+      fanRoundedRect(ctx, cx + 1.5, padT + h - ah, barW, ah, 3);
       ctx.fill();
       ctx.fillStyle = '#7e828d';
       ctx.fillText(d.label, cx, padT + h + 5);
@@ -415,9 +415,9 @@ function drawChart(trend, animate = true) {
 /* ============================================================
    四、三实体：列表 / 搜索 / 分页 / 增删改
    ============================================================ */
-function renderEntityView(entity) {
-  const meta = META[entity];
-  const es = state.entities[entity];
+function fanRenderEntityView(entity) {
+  const meta = fanMeta[entity];
+  const es = fanState.entities[entity];
   const view = document.getElementById('adminView');
   if (!view) return;
   view.innerHTML = `
@@ -439,11 +439,11 @@ function renderEntityView(entity) {
       <div class="fan-admin-entity-list" id="adminEntityList"></div>
       <div class="fan-admin-pager" id="adminPager"></div>
     </section>`;
-  loadEntity(entity);
+  fanLoadEntity(entity);
 }
 
-async function loadEntity(entity) {
-  const es = state.entities[entity];
+async function fanLoadEntity(entity) {
+  const es = fanState.entities[entity];
   if (!es) return;
   const listEl = document.getElementById('adminEntityList');
   if (!listEl) return;
@@ -453,28 +453,28 @@ async function loadEntity(entity) {
   listEl.innerHTML = '<div class="fan-card fan-admin-list-skeleton"><span class="fan-skeleton" style="width:60%;height:16px;display:block"></span><span class="fan-skeleton" style="width:92%;height:12px;display:block;margin-top:12px"></span></div>'.repeat(3);
   try {
     const result = await fanAdminList(entity, { page: es.page, size: 5, keyword: es.keyword });
-    if (state.tab !== entity || es.seq !== seq) return;
+    if (fanState.tab !== entity || es.seq !== seq) return;
     es.result = result;
     es.page = result.page;
     es.loading = false;
-    renderEntityList(entity);
-    renderPager(entity);
+    fanRenderEntityList(entity);
+    fanRenderPager(entity);
     const countEl = document.querySelector('[data-admin-count]');
     if (countEl) countEl.textContent = `共 ${result.total} 条 · 第 ${result.page}/${result.pages} 页`;
   } catch (err) {
     if (es.seq === seq) es.loading = false;
-    if (state.tab !== entity || es.seq !== seq) return;
-    if (handleAuthError(err)) return;
+    if (fanState.tab !== entity || es.seq !== seq) return;
+    if (fanHandleAuthError(err)) return;
     listEl.innerHTML = `<div class="fan-admin-error">${fanEscapeHtml(err.message)}</div>`;
   }
 }
 
-function statusChip(status) {
-  return `<span class="fan-admin-status fan-admin-status--${STATUS_CLASS[status] || 'ok'}">${STATUS_TEXT[status] || fanEscapeHtml(status)}</span>`;
+function fanStatusChip(status) {
+  return `<span class="fan-admin-status fan-admin-status--${fanStatusClass[status] || 'ok'}">${fanStatusText[status] || fanEscapeHtml(status)}</span>`;
 }
 
-function renderEntityList(entity) {
-  const es = state.entities[entity];
+function fanRenderEntityList(entity) {
+  const es = fanState.entities[entity];
   const listEl = document.getElementById('adminEntityList');
   if (!listEl || !es.result) return;
   const list = es.result.list;
@@ -491,7 +491,7 @@ function renderEntityList(entity) {
       <article class="fan-card fan-admin-item" data-id="${fanEscapeHtml(item.id)}">
         <div class="fan-admin-item__body">
           <p class="fan-admin-item__meta">
-            ${statusChip(item.status)}
+            ${fanStatusChip(item.status)}
             <span>${fanEscapeHtml(item.category || '未分类')}</span>
             <span>作者 ${fanEscapeHtml(item.author || '匿名')}</span>
             <span>${fanFormatTime(item.time)}</span>
@@ -510,7 +510,7 @@ function renderEntityList(entity) {
       <article class="fan-card fan-admin-item" data-id="${fanEscapeHtml(item.id)}">
         <div class="fan-admin-item__body">
           <p class="fan-admin-item__meta">
-            ${statusChip(item.status)}
+            ${fanStatusChip(item.status)}
             <span>回答</span>
             <span>作者 ${fanEscapeHtml(item.author || '匿名')}</span>
             <span>${fanFormatTime(item.time)}</span>
@@ -530,7 +530,7 @@ function renderEntityList(entity) {
         ${fanAvatar(item.name, 0, 38, 'fan-admin-user-avatar')}
         <div class="fan-admin-item__body">
           <p class="fan-admin-item__meta">
-            ${statusChip(item.status)}
+            ${fanStatusChip(item.status)}
             <span>${fanEscapeHtml(item.id)}</span>
           </p>
           <h3 class="fan-admin-item__title">${fanEscapeHtml(item.name)}</h3>
@@ -545,8 +545,8 @@ function renderEntityList(entity) {
   }
 }
 
-function renderPager(entity) {
-  const es = state.entities[entity];
+function fanRenderPager(entity) {
+  const es = fanState.entities[entity];
   const pagerEl = document.getElementById('adminPager');
   if (!pagerEl || !es.result) return;
   const { page, pages } = es.result;
@@ -557,7 +557,7 @@ function renderPager(entity) {
 }
 
 /* ---------- 表单弹窗 ---------- */
-function fieldHTML(field, value) {
+function fanFieldHTML(field, value) {
   const val = value === undefined || value === null ? (field.default ?? '') : value;
   const required = field.required ? '<em>*</em>' : '';
   if (field.type === 'textarea') {
@@ -576,8 +576,8 @@ function fieldHTML(field, value) {
       ${field.maxlength ? `maxlength="${field.maxlength}"` : ''} placeholder="${field.placeholder || ''}"></label>`;
 }
 
-function openEditor(entity, item = null) {
-  const meta = META[entity];
+function fanOpenEditor(entity, item = null) {
+  const meta = fanMeta[entity];
   return new Promise((resolve) => {
     const root = document.getElementById('fan-modal-root');
     const overlay = document.createElement('div');
@@ -586,7 +586,7 @@ function openEditor(entity, item = null) {
       <div class="fan-modal fan-admin-editor" role="dialog" aria-modal="true" aria-label="${item ? '编辑' : '新增'}${meta.singular}">
         <h3 class="fan-modal__title">${item ? '编辑' : '新增'}${meta.singular}</h3>
         <form class="fan-admin-editor__form" id="adminEditorForm" novalidate>
-          ${meta.fields.map((f) => fieldHTML(f, item ? item[f.key] : undefined)).join('')}
+          ${meta.fields.map((f) => fanFieldHTML(f, item ? item[f.key] : undefined)).join('')}
           <p class="fan-admin-editor__error" id="adminEditorError" hidden></p>
           <div class="fan-admin-editor__actions">
             <button type="button" class="fan-btn fan-btn--ghost" data-act="editor-cancel">取消</button>
@@ -637,28 +637,28 @@ function openEditor(entity, item = null) {
   });
 }
 
-async function saveEntity(entity, item) {
-  const values = await openEditor(entity, item);
+async function fanSaveEntity(entity, item) {
+  const values = await fanOpenEditor(entity, item);
   if (!values) return;
   try {
     if (item) {
       await fanAdminUpdate(entity, item.id, values);
-      fanShowToast(`已保存${META[entity].singular}修改`, { type: 'success' });
+      fanShowToast(`已保存${fanMeta[entity].singular}修改`, { type: 'success' });
     } else {
       await fanAdminCreate(entity, values);
-      state.entities[entity].page = 1;
-      fanShowToast(`已新增${META[entity].singular}`, { type: 'success' });
+      fanState.entities[entity].page = 1;
+      fanShowToast(`已新增${fanMeta[entity].singular}`, { type: 'success' });
     }
-    await loadEntity(entity);
+    await fanLoadEntity(entity);
   } catch (err) {
-    if (handleAuthError(err)) return;
+    if (fanHandleAuthError(err)) return;
     fanShowToast(err.message || '保存失败', { type: 'error' });
   }
 }
 
-async function deleteEntity(entity, item) {
+async function fanDeleteEntity(entity, item) {
   const ok = await fanShowModal({
-    title: `删除${META[entity].singular}`,
+    title: `删除${fanMeta[entity].singular}`,
     content: `<p style="font-size:13.5px;line-height:1.7;color:var(--fan-text-2)">确定删除「<b>${fanEscapeHtml(item.title || item.name || item.id)}</b>」吗？此操作不可恢复。</p>`,
     confirmText: '删除',
     cancelText: '取消',
@@ -667,12 +667,12 @@ async function deleteEntity(entity, item) {
   if (!ok) return;
   try {
     await fanAdminDelete(entity, item.id);
-    const es = state.entities[entity];
+    const es = fanState.entities[entity];
     if (es.result && es.result.list.length === 1 && es.page > 1) es.page -= 1;
-    fanShowToast(`已删除${META[entity].singular}`, { type: 'success' });
-    await loadEntity(entity);
+    fanShowToast(`已删除${fanMeta[entity].singular}`, { type: 'success' });
+    await fanLoadEntity(entity);
   } catch (err) {
-    if (handleAuthError(err)) return;
+    if (fanHandleAuthError(err)) return;
     fanShowToast(err.message || '删除失败', { type: 'error' });
   }
 }
@@ -680,9 +680,9 @@ async function deleteEntity(entity, item) {
 /* ============================================================
    五、事件绑定
    ============================================================ */
-function handleAuthError(err) {
+function fanHandleAuthError(err) {
   if (err && (err.code === 401 || err.code === '401')) {
-    showGate('登录已过期，请重新登录');
+    fanShowGate('登录已过期，请重新登录');
     return true;
   }
   return false;
@@ -691,39 +691,39 @@ function handleAuthError(err) {
 main.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-admin-tab]');
   if (tab) {
-    switchTab(tab.dataset.adminTab);
+    fanSwitchTab(tab.dataset.adminTab);
     return;
   }
   if (e.target.closest('[data-act="refresh"]')) {
-    if (state.tab === 'dashboard') loadStats();
-    else loadEntity(state.tab);
+    if (fanState.tab === 'dashboard') fanLoadStats();
+    else fanLoadEntity(fanState.tab);
     fanShowToast('正在刷新数据', { type: 'info' });
     return;
   }
   const add = e.target.closest('[data-act="admin-add"]');
   if (add) {
-    saveEntity(add.dataset.entity, null);
+    fanSaveEntity(add.dataset.entity, null);
     return;
   }
   const edit = e.target.closest('[data-act="admin-edit"]');
   if (edit) {
     const entity = edit.dataset.entity;
-    const item = state.entities[entity].result?.list.find((x) => x.id === edit.dataset.id);
-    if (item) saveEntity(entity, item);
+    const item = fanState.entities[entity].result?.list.find((x) => x.id === edit.dataset.id);
+    if (item) fanSaveEntity(entity, item);
     return;
   }
   const del = e.target.closest('[data-act="admin-delete"]');
   if (del) {
     const entity = del.dataset.entity;
-    const item = state.entities[entity].result?.list.find((x) => x.id === del.dataset.id);
-    if (item) deleteEntity(entity, item);
+    const item = fanState.entities[entity].result?.list.find((x) => x.id === del.dataset.id);
+    if (item) fanDeleteEntity(entity, item);
     return;
   }
   const page = e.target.closest('[data-act="admin-page"]');
   if (page) {
     const entity = page.dataset.entity;
-    state.entities[entity].page = Number(page.dataset.page) || 1;
-    loadEntity(entity);
+    fanState.entities[entity].page = Number(page.dataset.page) || 1;
+    fanLoadEntity(entity);
   }
 });
 
@@ -731,30 +731,30 @@ main.addEventListener('input', (e) => {
   const input = e.target.closest('[data-admin-search]');
   if (!input) return;
   const entity = input.dataset.entity;
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    if (state.tab !== entity) return;
-    state.entities[entity].keyword = input.value.trim();
-    state.entities[entity].page = 1;
-    loadEntity(entity);
+  clearTimeout(fanSearchTimer);
+  fanSearchTimer = setTimeout(() => {
+    if (fanState.tab !== entity) return;
+    fanState.entities[entity].keyword = input.value.trim();
+    fanState.entities[entity].page = 1;
+    fanLoadEntity(entity);
   }, 250);
 });
 
 header.addEventListener('click', (e) => {
   if (e.target.closest('[data-act="logout"]')) {
     fanAdminLogout();
-    session = null;
-    showGate();
+    fanSession = null;
+    fanShowGate();
     fanShowToast('已退出后台', { type: 'info' });
   }
 });
 
 window.addEventListener('resize', () => {
-  if (state.tab === 'dashboard' && state.stats) drawChart(state.stats.trend, false);
+  if (fanState.tab === 'dashboard' && fanState.stats) fanDrawChart(fanState.stats.trend, false);
 });
 
 /* ============================================================
    六、启动
    ============================================================ */
-if (fanGetAdminSession()) renderAdmin();
-else showGate();
+if (fanGetAdminSession()) fanRenderAdmin();
+else fanShowGate();

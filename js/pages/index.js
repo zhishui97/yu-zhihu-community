@@ -36,27 +36,27 @@ const { main, header } = fanInitPage({
 main.classList.add('fan-main--flush');
 
 /* ---------- 侧边抽屉 ---------- */
-const toggleDrawer = fanMountDrawer();
+const fanToggleDrawer = fanMountDrawer();
 header.addEventListener('click', (e) => {
-  if (e.target.closest('[data-act="menu"]')) toggleDrawer(true);
+  if (e.target.closest('[data-act="menu"]')) fanToggleDrawer(true);
 });
 
 /* ---------- 搜索 ---------- */
-const searchForm = document.getElementById('homeSearch');
-const searchInput = document.getElementById('homeSearchInput');
+const fanSearchForm = document.getElementById('homeSearch');
+const fanSearchInput = document.getElementById('homeSearchInput');
 
 /* 点击搜索栏（输入框或空白处）直接进入搜索页；点击右侧「搜索」仍按关键词提交 */
-searchForm.addEventListener('click', (e) => {
+fanSearchForm.addEventListener('click', (e) => {
   if (e.target.closest('.fan-home-search__btn')) return;
   location.href = 'search.html';
 });
 
-searchForm.addEventListener('submit', (e) => {
+fanSearchForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const q = searchInput.value.trim();
+  const q = fanSearchInput.value.trim();
   if (!q) {
     fanShowToast('请输入搜索内容', { type: 'error' });
-    searchInput.focus();
+    fanSearchInput.focus();
     return;
   }
   fanStorage.set('fan_search_history', [q, ...fanStorage.get('fan_search_history', []).filter((x) => x !== q)].slice(0, 10));
@@ -64,14 +64,14 @@ searchForm.addEventListener('submit', (e) => {
 });
 
 /* ---------- 频道 Tab ---------- */
-const CHANNELS = ['关注', '推荐', '热榜', '故事', '知识'];
-const queryChannel = fanGetQueryParam('channel');
-let currentChannel = CHANNELS.includes(queryChannel) ? queryChannel : '推荐';
+const fanChannels = ['关注', '推荐', '热榜', '故事', '知识'];
+const fanQueryChannel = fanGetQueryParam('channel');
+let fanCurrentChannel = fanChannels.includes(fanQueryChannel) ? fanQueryChannel : '推荐';
 
 main.innerHTML = `
   <nav class="fan-home-tabs" id="homeTabs" aria-label="频道">
-    ${CHANNELS.map((c) => `
-      <button type="button" class="fan-zh-tab${c === currentChannel ? ' is-active' : ''}" data-channel="${c}">${c}</button>`).join('')}
+    ${fanChannels.map((c) => `
+      <button type="button" class="fan-zh-tab${c === fanCurrentChannel ? ' is-active' : ''}" data-channel="${c}">${c}</button>`).join('')}
     <span class="fan-home-tabs__divider" aria-hidden="true"></span>
     <button type="button" class="fan-home-tabs__tool" data-act="channels" aria-label="更多频道">${fanSvgOf('menu')}</button>
     <button type="button" class="fan-home-tabs__listen" data-act="listen">听</button>
@@ -85,15 +85,15 @@ main.innerHTML = `
   <section class="fan-feed" id="feedList" aria-label="推荐内容"></section>
   <div id="feedSentinel" aria-hidden="true"></div>`;
 
-const tabsEl = document.getElementById('homeTabs');
-tabsEl.addEventListener('click', (e) => {
+const fanTabsEl = document.getElementById('homeTabs');
+fanTabsEl.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-channel]');
   if (tab) {
     const channel = tab.dataset.channel;
-    if (channel === currentChannel) return;
-    currentChannel = channel;
-    tabsEl.querySelectorAll('[data-channel]').forEach((b) => b.classList.toggle('is-active', b === tab));
-    renderCurrentChannel();
+    if (channel === fanCurrentChannel) return;
+    fanCurrentChannel = channel;
+    fanTabsEl.querySelectorAll('[data-channel]').forEach((b) => b.classList.toggle('is-active', b === tab));
+    fanRenderCurrentChannel();
     return;
   }
   if (e.target.closest('[data-act="channels"]')) {
@@ -104,7 +104,7 @@ tabsEl.addEventListener('click', (e) => {
 });
 
 /* ---------- 骨架屏 ---------- */
-const SKELETON = `
+const fanSkeleton = `
   <article class="fan-feed-item fan-feed-skeleton" aria-hidden="true">
     <div class="fan-skeleton" style="width:44%;height:14px"></div>
     <div class="fan-skeleton" style="width:92%;height:24px;margin-top:14px"></div>
@@ -115,22 +115,22 @@ const SKELETON = `
   </article>`;
 
 /* ---------- 分页状态 ---------- */
-const PAGE_SIZE = 4;
-let feedItems = [];
-let currentPage = 0;
-let isLoading = false;
-let hasMore = true;
-let isRefreshing = false;
+const fanPageSize = 4;
+let fanFeedItems = [];
+let fanCurrentPage = 0;
+let fanIsLoading = false;
+let fanHasMore = true;
+let fanIsRefreshing = false;
 
-function upvotedIds() { return fanStorage.get('fan_feed_upvoted', []); }
-function collectedIds() { return fanStorage.get('fan_feed_collected', []); }
-function isUpvoted(id) { return upvotedIds().includes(id); }
-function isCollected(id) { return collectedIds().includes(id); }
+function fanUpvotedIds() { return fanStorage.get('fan_feed_upvoted', []); }
+function fanCollectedIds() { return fanStorage.get('fan_feed_collected', []); }
+function fanIsUpvoted(id) { return fanUpvotedIds().includes(id); }
+function fanIsCollected(id) { return fanCollectedIds().includes(id); }
 
 /* ---------- 单条信息流 ---------- */
-function feedHTML(item, index) {
-  const upvoted = isUpvoted(item.id);
-  const collected = isCollected(item.id);
+function fanFeedHTML(item, index) {
+  const upvoted = fanIsUpvoted(item.id);
+  const collected = fanIsCollected(item.id);
   const images = item.images || [];
   const captions = item.imageCaptions || [];
   const fromLine = item.feedFrom
@@ -188,7 +188,7 @@ function feedHTML(item, index) {
 /* ============================================================
    一、热榜频道
    ============================================================ */
-function hotHTML(hot) {
+function fanHotHTML(hot) {
   const topics = `
     <div class="fan-hot-topics">
       ${hot.topics.map((t) => `
@@ -230,7 +230,7 @@ function hotHTML(hot) {
 /* ============================================================
    二、故事频道
    ============================================================ */
-function storyHTML(story) {
+function fanStoryHTML(story) {
   const banner = `
     <button type="button" class="fan-story-banner" data-act="story-member">
       <span class="fan-story-banner__main">
@@ -289,7 +289,7 @@ function storyHTML(story) {
 /* ============================================================
    三、知识频道
    ============================================================ */
-function knowledgeHTML(knowledge) {
+function fanKnowledgeHTML(knowledge) {
   const tools = `
     <div class="fan-know-tools">
       ${knowledge.entries.map((e) => `
@@ -338,61 +338,61 @@ function knowledgeHTML(knowledge) {
 /* ============================================================
    四、频道切换 / 数据加载
    ============================================================ */
-let channelData = null;
-let channelPromise = null;
+let fanChannelData = null;
+let fanChannelPromise = null;
 
-function setChannelMode(on) {
+function fanSetChannelMode(on) {
   const listEl = document.getElementById('feedList');
   listEl.className = on ? 'fan-feed fan-feed--channel' : 'fan-feed';
   return listEl;
 }
 
-async function ensureChannels() {
-  if (channelData) return channelData;
-  if (!channelPromise) {
-    channelPromise = fanFetchChannels()
-      .then((data) => { channelData = data; return data; })
-      .finally(() => { channelPromise = null; });
+async function fanEnsureChannels() {
+  if (fanChannelData) return fanChannelData;
+  if (!fanChannelPromise) {
+    fanChannelPromise = fanFetchChannels()
+      .then((data) => { fanChannelData = data; return data; })
+      .finally(() => { fanChannelPromise = null; });
   }
-  return channelPromise;
+  return fanChannelPromise;
 }
 
-async function renderChannelView(channel) {
-  const listEl = setChannelMode(true);
-  if (!channelData) {
+async function fanRenderChannelView(channel) {
+  const listEl = fanSetChannelMode(true);
+  if (!fanChannelData) {
     listEl.innerHTML = '';
     listEl.appendChild(fanRenderLoading('正在加载频道…'));
     try {
-      await ensureChannels();
+      await fanEnsureChannels();
     } catch (err) {
-      if (currentChannel !== channel) return;
+      if (fanCurrentChannel !== channel) return;
       listEl.innerHTML = '';
-      listEl.appendChild(fanRenderError(err.message, renderCurrentChannel));
+      listEl.appendChild(fanRenderError(err.message, fanRenderCurrentChannel));
       return;
     }
   }
-  if (currentChannel !== channel) return;
-  if (channel === '热榜') listEl.innerHTML = hotHTML(channelData.hot);
-  else if (channel === '故事') listEl.innerHTML = storyHTML(channelData.story);
-  else if (channel === '知识') listEl.innerHTML = knowledgeHTML(channelData.knowledge);
+  if (fanCurrentChannel !== channel) return;
+  if (channel === '热榜') listEl.innerHTML = fanHotHTML(fanChannelData.hot);
+  else if (channel === '故事') listEl.innerHTML = fanStoryHTML(fanChannelData.story);
+  else if (channel === '知识') listEl.innerHTML = fanKnowledgeHTML(fanChannelData.knowledge);
 }
 
-function renderCurrentChannel() {
+function fanRenderCurrentChannel() {
   const listEl = document.getElementById('feedList');
-  if (currentChannel === '推荐') {
+  if (fanCurrentChannel === '推荐') {
     listEl.className = 'fan-feed';
-    if (!feedItems.length) {
-      loadFirstPage();
+    if (!fanFeedItems.length) {
+      fanLoadFirstPage();
       return;
     }
-    currentPage = 0;
-    hasMore = feedItems.length > PAGE_SIZE;
-    renderPage(0, false, feedItems);
-    if (!hasMore) listEl.appendChild(fanRenderListEnd('已经到底啦 · 彧'));
+    fanCurrentPage = 0;
+    fanHasMore = fanFeedItems.length > fanPageSize;
+    fanRenderPage(0, false, fanFeedItems);
+    if (!fanHasMore) listEl.appendChild(fanRenderListEnd('已经到底啦 · 彧'));
     return;
   }
-  if (currentChannel === '关注') {
-    setChannelMode(true);
+  if (fanCurrentChannel === '关注') {
+    fanSetChannelMode(true);
     listEl.innerHTML = '';
     listEl.appendChild(fanRenderEmpty({
       title: '关注的人还没有新动态',
@@ -401,68 +401,68 @@ function renderCurrentChannel() {
     }));
     return;
   }
-  renderChannelView(currentChannel);
+  fanRenderChannelView(fanCurrentChannel);
 }
 
 /* ---------- 分页渲染 ---------- */
-function renderPage(pageIndex, append, source = feedItems) {
+function fanRenderPage(pageIndex, append, source = fanFeedItems) {
   const listEl = document.getElementById('feedList');
-  const start = pageIndex * PAGE_SIZE;
-  const items = source.slice(start, start + PAGE_SIZE);
-  const html = items.map((item, i) => feedHTML(item, start + i)).join('');
+  const start = pageIndex * fanPageSize;
+  const items = source.slice(start, start + fanPageSize);
+  const html = items.map((item, i) => fanFeedHTML(item, start + i)).join('');
   if (append) listEl.insertAdjacentHTML('beforeend', html);
   else listEl.innerHTML = html;
 }
 
 /* ---------- 数据加载 ---------- */
-async function loadFirstPage({ force = false } = {}) {
+async function fanLoadFirstPage({ force = false } = {}) {
   const listEl = document.getElementById('feedList');
   listEl.className = 'fan-feed';
-  listEl.innerHTML = SKELETON.repeat(3);
+  listEl.innerHTML = fanSkeleton.repeat(3);
   try {
     const data = await fanFetchFeed({ force });
-    feedItems = data.list || [];
-    currentPage = 0;
-    hasMore = feedItems.length > PAGE_SIZE;
-    renderCurrentChannel();
+    fanFeedItems = data.list || [];
+    fanCurrentPage = 0;
+    fanHasMore = fanFeedItems.length > fanPageSize;
+    fanRenderCurrentChannel();
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(fanRenderError(err.message, () => loadFirstPage({ force })));
+    listEl.appendChild(fanRenderError(err.message, () => fanLoadFirstPage({ force })));
   }
 }
 
 /* ---------- 无限滚动 ---------- */
-async function loadMore() {
-  if (isLoading || !hasMore || isRefreshing || currentChannel !== '推荐') return;
-  isLoading = true;
+async function fanLoadMore() {
+  if (fanIsLoading || !fanHasMore || fanIsRefreshing || fanCurrentChannel !== '推荐') return;
+  fanIsLoading = true;
   const listEl = document.getElementById('feedList');
   const loading = fanRenderLoading('正在加载更多…');
   listEl.appendChild(loading);
   await fanSleep(500);
-  if (currentChannel !== '推荐') {
+  if (fanCurrentChannel !== '推荐') {
     loading.remove();
-    isLoading = false;
+    fanIsLoading = false;
     return;
   }
-  currentPage += 1;
-  renderPage(currentPage, true, feedItems);
-  hasMore = (currentPage + 1) * PAGE_SIZE < feedItems.length;
+  fanCurrentPage += 1;
+  fanRenderPage(fanCurrentPage, true, fanFeedItems);
+  fanHasMore = (fanCurrentPage + 1) * fanPageSize < fanFeedItems.length;
   loading.remove();
-  if (!hasMore) listEl.appendChild(fanRenderListEnd('已经到底啦 · 彧'));
-  isLoading = false;
+  if (!fanHasMore) listEl.appendChild(fanRenderListEnd('已经到底啦 · 彧'));
+  fanIsLoading = false;
 }
 
-function initInfiniteScroll() {
+function fanInitInfiniteScroll() {
   const sentinel = document.getElementById('feedSentinel');
   if (!sentinel) return;
   const io = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) loadMore();
+    if (entries[0].isIntersecting) fanLoadMore();
   }, { rootMargin: '220px 0px' });
   io.observe(sentinel);
 }
 
 /* ---------- 下拉刷新 ---------- */
-function initPullRefresh() {
+function fanInitPullRefresh() {
   const refreshEl = document.getElementById('fanRefresh');
   if (!refreshEl) return;
   const textEl = refreshEl.querySelector('[data-refresh-text]');
@@ -471,14 +471,14 @@ function initPullRefresh() {
   let distance = 0;
 
   document.addEventListener('touchstart', (e) => {
-    if (window.scrollY <= 0 && !isRefreshing) {
+    if (window.scrollY <= 0 && !fanIsRefreshing) {
       startY = e.touches[0].clientY;
       pulling = true;
     }
   }, { passive: true });
 
   document.addEventListener('touchmove', (e) => {
-    if (!pulling || isRefreshing) return;
+    if (!pulling || fanIsRefreshing) return;
     const dy = e.touches[0].clientY - startY;
     if (dy > 0 && window.scrollY <= 0) {
       distance = Math.min(dy * 0.45, 90);
@@ -497,21 +497,21 @@ function initPullRefresh() {
   });
 
   async function refreshCurrent() {
-    if (currentChannel === '推荐') {
-      await loadFirstPage({ force: true });
+    if (fanCurrentChannel === '推荐') {
+      await fanLoadFirstPage({ force: true });
       return;
     }
-    if (currentChannel === '关注') {
-      renderCurrentChannel();
+    if (fanCurrentChannel === '关注') {
+      fanRenderCurrentChannel();
       return;
     }
-    channelData = null;
-    channelPromise = null;
-    await renderChannelView(currentChannel);
+    fanChannelData = null;
+    fanChannelPromise = null;
+    await fanRenderChannelView(fanCurrentChannel);
   }
 
   function doRefresh() {
-    isRefreshing = true;
+    fanIsRefreshing = true;
     refreshEl.style.transform = 'translateY(56px)';
     refreshEl.classList.add('is-refreshing');
     refreshEl.classList.remove('is-pulling');
@@ -520,7 +520,7 @@ function initPullRefresh() {
       textEl.textContent = '刷新成功';
       fanShowToast('已为你更新内容', { type: 'success' });
       setTimeout(() => {
-        isRefreshing = false;
+        fanIsRefreshing = false;
         refreshEl.classList.remove('is-refreshing');
         resetRefresh();
       }, 700);
@@ -539,7 +539,7 @@ function initPullRefresh() {
 main.addEventListener('click', (e) => {
   const jump = e.target.closest('[data-channel-jump]');
   if (jump) {
-    const btn = tabsEl.querySelector(`[data-channel="${jump.dataset.channelJump}"]`);
+    const btn = fanTabsEl.querySelector(`[data-channel="${jump.dataset.channelJump}"]`);
     if (btn) btn.click();
     return;
   }
@@ -571,9 +571,9 @@ main.addEventListener('click', (e) => {
   }
 
   if (e.target.closest('[data-act="daily-refresh"]')) {
-    const items = channelData && channelData.story && channelData.story.daily.items;
+    const items = fanChannelData && fanChannelData.story && fanChannelData.story.daily.items;
     if (items && items.length > 1) items.push(items.shift());
-    renderCurrentChannel();
+    fanRenderCurrentChannel();
     return;
   }
 
@@ -588,27 +588,27 @@ main.addEventListener('click', (e) => {
   const id = btn.dataset.id;
   const card = btn.closest('[data-id]');
   if (act === 'upvote') {
-    const list = upvotedIds();
+    const list = fanUpvotedIds();
     const active = list.includes(id);
     fanStorage.set('fan_feed_upvoted', active ? list.filter((x) => x !== id) : [...list, id]);
     btn.classList.toggle('is-active', !active);
     btn.setAttribute('aria-pressed', String(!active));
-    const item = feedItems.find((x) => x.id === id);
+    const item = fanFeedItems.find((x) => x.id === id);
     const countEl = btn.querySelector('[data-count]');
     if (item && countEl) countEl.textContent = fanFormatNumber(item.upvotes + (active ? 0 : 1));
     fanShowToast(active ? '已取消赞同' : '感谢你的赞同', { type: active ? 'info' : 'success' });
   } else if (act === 'collect') {
-    const list = collectedIds();
+    const list = fanCollectedIds();
     const active = list.includes(id);
     fanStorage.set('fan_feed_collected', active ? list.filter((x) => x !== id) : [...list, id]);
     btn.classList.toggle('is-collected', !active);
     btn.setAttribute('aria-pressed', String(!active));
-    const item = feedItems.find((x) => x.id === id);
+    const item = fanFeedItems.find((x) => x.id === id);
     const countEl = btn.querySelector('[data-count]');
     if (item && countEl) countEl.textContent = fanFormatNumber(item.collects + (active ? 0 : 1));
     fanShowToast(active ? '已取消收藏' : '已收藏', { type: active ? 'info' : 'success' });
   } else if (act === 'comment') {
-    const item = feedItems.find((x) => x.id === id);
+    const item = fanFeedItems.find((x) => x.id === id);
     const base = item && item.answerDetail ? 'answer.html' : 'question.html';
     location.href = `${base}?id=${encodeURIComponent(id)}`;
   } else if (act === 'dismiss') {
@@ -623,6 +623,6 @@ main.addEventListener('click', (e) => {
 });
 
 /* ---------- 启动 ---------- */
-initPullRefresh();
-initInfiniteScroll();
-loadFirstPage();
+fanInitPullRefresh();
+fanInitInfiniteScroll();
+fanLoadFirstPage();

@@ -15,7 +15,7 @@ import { fanStorage, fanEscapeHtml } from '../utils.js';
 
 const { main } = fanInitPage({ back: true, nav: false, title: '设置' });
 
-const defaults = {
+const fanDefaults = {
   contacts: false,
   followSystem: true,
   watermark: true,
@@ -26,13 +26,13 @@ const defaults = {
   bugFeedback: true,
 };
 
-const state = { ...defaults, ...fanStorage.get('fan_settings', {}) };
-const user = fanStorage.get('fan_user', null);
-const profile = fanStorage.get('fan_profile', {});
-const userName = profile.name || (user && user.name) || '樊博';
-const avatarSeed = profile.avatarSeed ?? 5;
+const fanState = { ...fanDefaults, ...fanStorage.get('fan_settings', {}) };
+const fanUser = fanStorage.get('fan_user', null);
+const fanProfile = fanStorage.get('fan_profile', {});
+const fanUserName = fanProfile.name || (fanUser && fanUser.name) || '樊博';
+const fanAvatarSeed = fanProfile.avatarSeed ?? 5;
 
-function switchRow(key, label, desc, checked) {
+function fanSwitchRow(key, label, desc, checked) {
   return `
   <div class="fan-setting-row">
     <div class="fan-setting-row__main">
@@ -46,7 +46,7 @@ function switchRow(key, label, desc, checked) {
   </div>`;
 }
 
-function linkRow(label, desc, hint = '') {
+function fanLinkRow(label, desc, hint = '') {
   return `
   <button type="button" class="fan-setting-row fan-setting-row--link" data-act="row-tip" data-label="${label}">
     <span class="fan-setting-row__main">
@@ -61,30 +61,30 @@ main.innerHTML = `
   <section class="fan-settings-section">
     <h2 class="fan-settings-section__title">基本设置</h2>
     <div class="fan-settings-card">
-      ${switchRow('contacts', '查看通讯录好友', '开启后，他人也可以从通讯录中发现我的知乎账号', state.contacts)}
-      ${switchRow('followSystem', '黑暗模式跟随系统设置', '', state.followSystem)}
-      ${switchRow('watermark', '水印图片', '上传的图片在查看原图、保存和分享时，显示水印', state.watermark)}
-      ${switchRow('sound', '内置音效', '应用内震动反馈', state.sound)}
-      ${switchRow('doubleLike', '双击赞同', '', state.doubleLike)}
-      ${switchRow('agreePublic', '赞同内容公开', '关闭后，后续你的赞同内容仅自己可见', state.agreePublic)}
-      ${linkRow('屏蔽关键词')}
-      ${linkRow('管理黑名单')}
-      ${linkRow('不看他的动态')}
-      ${linkRow('我的关注列表', '', '公开可见')}
-      ${linkRow('未成年人模式')}
-      ${linkRow('字体大小', '调节回答正文字体')}
-      ${linkRow('视频播放设置')}
+      ${fanSwitchRow('contacts', '查看通讯录好友', '开启后，他人也可以从通讯录中发现我的知乎账号', fanState.contacts)}
+      ${fanSwitchRow('followSystem', '黑暗模式跟随系统设置', '', fanState.followSystem)}
+      ${fanSwitchRow('watermark', '水印图片', '上传的图片在查看原图、保存和分享时，显示水印', fanState.watermark)}
+      ${fanSwitchRow('sound', '内置音效', '应用内震动反馈', fanState.sound)}
+      ${fanSwitchRow('doubleLike', '双击赞同', '', fanState.doubleLike)}
+      ${fanSwitchRow('agreePublic', '赞同内容公开', '关闭后，后续你的赞同内容仅自己可见', fanState.agreePublic)}
+      ${fanLinkRow('屏蔽关键词')}
+      ${fanLinkRow('管理黑名单')}
+      ${fanLinkRow('不看他的动态')}
+      ${fanLinkRow('我的关注列表', '', '公开可见')}
+      ${fanLinkRow('未成年人模式')}
+      ${fanLinkRow('字体大小', '调节回答正文字体')}
+      ${fanLinkRow('视频播放设置')}
     </div>
   </section>
 
   <section class="fan-settings-section">
     <h2 class="fan-settings-section__title">消息与推送</h2>
     <div class="fan-settings-card">
-      ${linkRow('消息设置')}
-      ${linkRow('推送通知设置')}
-      ${linkRow('卡片贴纸设置', '', '<span class="fan-settings-badge">盐选会员专享</span>')}
-      ${linkRow('内容兴趣偏好')}
-      ${switchRow('recommendPeople', '推荐可能认识的人', '', state.recommendPeople)}
+      ${fanLinkRow('消息设置')}
+      ${fanLinkRow('推送通知设置')}
+      ${fanLinkRow('卡片贴纸设置', '', '<span class="fan-settings-badge">盐选会员专享</span>')}
+      ${fanLinkRow('内容兴趣偏好')}
+      ${fanSwitchRow('recommendPeople', '推荐可能认识的人', '', fanState.recommendPeople)}
     </div>
   </section>
 
@@ -94,35 +94,35 @@ main.innerHTML = `
       <button type="button" class="fan-setting-row fan-setting-row--link" data-act="identity">
         <span class="fan-setting-row__main"><span class="fan-setting-row__label">身份管理</span></span>
         <span class="fan-setting-row__value fan-setting-identity">
-          <span class="fan-setting-identity__avatar">${fanAvatar(userName, avatarSeed, 20)}</span>
-          <span>${fanEscapeHtml(userName)}</span>
+          <span class="fan-setting-identity__avatar">${fanAvatar(fanUserName, fanAvatarSeed, 20)}</span>
+          <span>${fanEscapeHtml(fanUserName)}</span>
           ${fanSvgOf('chevronRight')}
         </span>
       </button>
-      ${linkRow('账号注销')}
-      ${linkRow('账号与安全', '管理账号安全，修改账号密码等')}
+      ${fanLinkRow('账号注销')}
+      ${fanLinkRow('账号与安全', '管理账号安全，修改账号密码等')}
     </div>
   </section>
 
   <section class="fan-settings-section">
     <h2 class="fan-settings-section__title">隐私设置</h2>
     <div class="fan-settings-card">
-      ${linkRow('隐私')}
-      ${linkRow('已收集个人信息清单')}
-      ${linkRow('与第三方共享个人信息清单')}
+      ${fanLinkRow('隐私')}
+      ${fanLinkRow('已收集个人信息清单')}
+      ${fanLinkRow('与第三方共享个人信息清单')}
     </div>
   </section>
 
   <section class="fan-settings-section">
     <h2 class="fan-settings-section__title">关于与帮助</h2>
     <div class="fan-settings-card">
-      ${linkRow('去评价')}
-      ${switchRow('bugFeedback', '摇一摇，截屏反馈 Bug', '', state.bugFeedback)}
-      ${linkRow('存储空间管理', '', '12.4 MB')}
-      ${linkRow('用户体验调研')}
-      ${linkRow('检查更新', '当前版本：v1.0.0')}
-      ${linkRow('订阅管理')}
-      ${linkRow('关于知乎')}
+      ${fanLinkRow('去评价')}
+      ${fanSwitchRow('bugFeedback', '摇一摇，截屏反馈 Bug', '', fanState.bugFeedback)}
+      ${fanLinkRow('存储空间管理', '', '12.4 MB')}
+      ${fanLinkRow('用户体验调研')}
+      ${fanLinkRow('检查更新', '当前版本：v1.0.0')}
+      ${fanLinkRow('订阅管理')}
+      ${fanLinkRow('关于知乎')}
     </div>
   </section>
 
@@ -132,8 +132,8 @@ main.innerHTML = `
 /* ---------- 开关持久化 ---------- */
 main.querySelectorAll('[data-setting]').forEach((input) => {
   input.addEventListener('change', () => {
-    state[input.dataset.setting] = input.checked;
-    fanStorage.set('fan_settings', state);
+    fanState[input.dataset.setting] = input.checked;
+    fanStorage.set('fan_settings', fanState);
   });
 });
 
@@ -157,7 +157,7 @@ main.addEventListener('click', async (e) => {
   }
 
   if (e.target.closest('[data-act="identity"]')) {
-    fanShowToast(`当前身份：${userName}`);
+    fanShowToast(`当前身份：${fanUserName}`);
     return;
   }
 

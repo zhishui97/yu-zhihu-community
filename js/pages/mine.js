@@ -40,10 +40,10 @@ const { main, header } = fanInitPage({
 header.classList.add('fan-header--overlay');
 main.classList.add('fan-main--flush');
 
-const toggleDrawer = fanMountDrawer();
+const fanToggleDrawer = fanMountDrawer();
 header.addEventListener('click', (e) => {
   if (e.target.closest('[data-act="menu"]')) {
-    toggleDrawer(true);
+    fanToggleDrawer(true);
     return;
   }
   if (e.target.closest('[data-act="share"]')) {
@@ -56,12 +56,12 @@ header.addEventListener('click', (e) => {
 });
 
 /* ---------- 状态 ---------- */
-let meData = null;
-let activeTab = 'creation';
-let activeFilter = 'all';
-let followQuestion = false;
+let fanMeData = null;
+let fanActiveTab = 'creation';
+let fanActiveFilter = 'all';
+let fanFollowQuestion = false;
 
-const TABS = [
+const fanTabs = [
   { key: 'idea', label: '灵感' },
   { key: 'creation', label: '创作' },
   { key: 'comment', label: '评论' },
@@ -70,7 +70,7 @@ const TABS = [
   { key: 'follow', label: '关注' },
 ];
 
-const FILTERS = [
+const fanFilters = [
   { key: 'all', label: '全部' },
   { key: 'answers', label: '回答 1' },
   { key: 'questions', label: '提问 1' },
@@ -79,7 +79,7 @@ const FILTERS = [
 ];
 
 /* ---------- 骨架屏 ---------- */
-function renderSkeleton() {
+function fanRenderSkeleton() {
   main.innerHTML = `
     <section class="fan-me-hero fan-me-hero--loading">
       <div class="fan-me-hero__shade"></div>
@@ -92,7 +92,7 @@ function renderSkeleton() {
 }
 
 /* ---------- 主渲染 ---------- */
-function renderMine(me) {
+function fanRenderMine(me) {
   const avatar = me.avatarUrl || 'images/avatars/me.svg';
   const name = fanEscapeHtml(me.name || '水亦未止');
   const bio = fanEscapeHtml(me.bio || '');
@@ -145,30 +145,30 @@ function renderMine(me) {
     </section>
 
     <nav class="fan-zh-tabs fan-me-tabs" id="meTabs" aria-label="我的内容分类">
-      ${TABS.map((t) => `
-        <button type="button" class="fan-zh-tab${t.key === activeTab ? ' is-active' : ''}" data-tab="${t.key}" role="tab" aria-selected="${t.key === activeTab}">${t.label}</button>`).join('')}
+      ${fanTabs.map((t) => `
+        <button type="button" class="fan-zh-tab${t.key === fanActiveTab ? ' is-active' : ''}" data-tab="${t.key}" role="tab" aria-selected="${t.key === fanActiveTab}">${t.label}</button>`).join('')}
     </nav>
 
     <div class="fan-me-chiprow" id="meChips">
-      ${FILTERS.map((f) => `
-        <button type="button" class="fan-me-chip${f.key === activeFilter ? ' is-active' : ''}" data-filter="${f.key}">${f.label}</button>`).join('')}
+      ${fanFilters.map((f) => `
+        <button type="button" class="fan-me-chip${f.key === fanActiveFilter ? ' is-active' : ''}" data-filter="${f.key}">${f.label}</button>`).join('')}
     </div>
 
     <section class="fan-me-content" id="meContent" aria-live="polite"></section>`;
 
-  renderContent();
-  bindTabs();
-  bindChips();
+  fanRenderContent();
+  fanBindTabs();
+  fanBindChips();
 }
 
 /* ---------- 内容卡片 ---------- */
-function questionCard(q) {
+function fanQuestionCard(q) {
   return `
   <article class="fan-me-post" data-id="${fanEscapeHtml(q.id)}">
     <div class="fan-me-post__author">
       <img class="fan-me-post__avatar" src="images/avatars/me.svg" alt="">
       <div class="fan-me-post__who">
-        <p class="fan-me-post__name">${fanEscapeHtml(q.author || meData.name)}</p>
+        <p class="fan-me-post__name">${fanEscapeHtml(q.author || fanMeData.name)}</p>
         <p class="fan-me-post__meta">${fanFormatTime(q.time)} · 发起了提问</p>
       </div>
     </div>
@@ -177,19 +177,19 @@ function questionCard(q) {
     <div class="fan-me-post__actions">
       <button type="button" class="fan-me-post__act" data-goto="answer.html">${fanSvgOf('edit')}<span>写回答</span></button>
       <button type="button" class="fan-me-post__act" data-act="invite">${fanSvgOf('users')}<span>邀请</span></button>
-      <button type="button" class="fan-me-post__act${followQuestion ? ' is-active' : ''}" data-act="follow-question">${fanSvgOf(followQuestion ? 'check' : 'plus')}<span>${followQuestion ? '已关注' : '关注问题'}</span></button>
+      <button type="button" class="fan-me-post__act${fanFollowQuestion ? ' is-active' : ''}" data-act="follow-question">${fanSvgOf(fanFollowQuestion ? 'check' : 'plus')}<span>${fanFollowQuestion ? '已关注' : '关注问题'}</span></button>
       <button type="button" class="fan-me-post__more" data-act="post-more" aria-label="更多">${fanSvgOf('more')}</button>
     </div>
   </article>`;
 }
 
-function answerCard(a) {
+function fanAnswerCard(a) {
   return `
   <article class="fan-me-post">
     <div class="fan-me-post__author">
       <img class="fan-me-post__avatar" src="images/avatars/me.svg" alt="">
       <div class="fan-me-post__who">
-        <p class="fan-me-post__name">${fanEscapeHtml(meData.name)}</p>
+        <p class="fan-me-post__name">${fanEscapeHtml(fanMeData.name)}</p>
         <p class="fan-me-post__meta">${fanFormatTime(a.time)} · 回答了问题</p>
       </div>
     </div>
@@ -199,8 +199,8 @@ function answerCard(a) {
   </article>`;
 }
 
-function favoritesList() {
-  const list = meData.myFavorites || [];
+function fanFavoritesList() {
+  const list = fanMeData.myFavorites || [];
   if (!list.length) return null;
   return list.map((f) => `
     <article class="fan-me-post">
@@ -209,21 +209,21 @@ function favoritesList() {
     </article>`).join('');
 }
 
-function renderContent() {
+function fanRenderContent() {
   const contentEl = document.getElementById('meContent');
-  if (!contentEl || !meData) return;
+  if (!contentEl || !fanMeData) return;
 
-  if (activeTab === 'creation') {
-    const q = (meData.myQuestions || [])[0];
-    const a = (meData.myAnswers || [])[0];
+  if (fanActiveTab === 'creation') {
+    const q = (fanMeData.myQuestions || [])[0];
+    const a = (fanMeData.myAnswers || [])[0];
     let html = '';
-    if (activeFilter === 'all') {
+    if (fanActiveFilter === 'all') {
       /* 截图中的「全部」只展示这条提问，回答在「回答 1」筛选中查看 */
-      html = q ? questionCard(q) : (a ? answerCard(a) : '');
-    } else if (activeFilter === 'questions') {
-      html = q ? questionCard(q) : '';
-    } else if (activeFilter === 'answers') {
-      html = a ? answerCard(a) : '';
+      html = q ? fanQuestionCard(q) : (a ? fanAnswerCard(a) : '');
+    } else if (fanActiveFilter === 'questions') {
+      html = q ? fanQuestionCard(q) : '';
+    } else if (fanActiveFilter === 'answers') {
+      html = a ? fanAnswerCard(a) : '';
     }
     if (!html) {
       contentEl.innerHTML = '';
@@ -234,8 +234,8 @@ function renderContent() {
     return;
   }
 
-  if (activeTab === 'favorite') {
-    const html = favoritesList();
+  if (fanActiveTab === 'favorite') {
+    const html = fanFavoritesList();
     if (html) {
       contentEl.innerHTML = `${html}<p class="fan-me-end">- 没有更多了 -</p>`;
     } else {
@@ -248,36 +248,36 @@ function renderContent() {
   const labels = { idea: '灵感', comment: '评论', agree: '赞同', follow: '关注' };
   contentEl.innerHTML = '';
   contentEl.appendChild(fanRenderEmpty({
-    title: `还没有${labels[activeTab] || ''}内容`,
+    title: `还没有${labels[fanActiveTab] || ''}内容`,
     desc: '多去首页看看，会有新的发现',
   }));
 }
 
 /* ---------- Tab / 筛选 ---------- */
-function bindTabs() {
+function fanBindTabs() {
   const tabsEl = document.getElementById('meTabs');
   tabsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tab]');
-    if (!btn || btn.dataset.tab === activeTab) return;
-    activeTab = btn.dataset.tab;
+    if (!btn || btn.dataset.tab === fanActiveTab) return;
+    fanActiveTab = btn.dataset.tab;
     tabsEl.querySelectorAll('[data-tab]').forEach((b) => {
-      const active = b.dataset.tab === activeTab;
+      const active = b.dataset.tab === fanActiveTab;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    document.getElementById('meChips').hidden = activeTab !== 'creation';
-    renderContent();
+    document.getElementById('meChips').hidden = fanActiveTab !== 'creation';
+    fanRenderContent();
   });
 }
 
-function bindChips() {
+function fanBindChips() {
   const chipsEl = document.getElementById('meChips');
   chipsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-filter]');
-    if (!btn || btn.dataset.filter === activeFilter) return;
-    activeFilter = btn.dataset.filter;
+    if (!btn || btn.dataset.filter === fanActiveFilter) return;
+    fanActiveFilter = btn.dataset.filter;
     chipsEl.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
-    renderContent();
+    fanRenderContent();
   });
 }
 
@@ -300,7 +300,7 @@ main.addEventListener('click', async (e) => {
   }
 
   if (e.target.closest('[data-act="all-info"]')) {
-    const me = meData;
+    const me = fanMeData;
     await fanShowModal({
       title: '全部资料',
       content: `<div class="fan-me-info"><p>昵称：${fanEscapeHtml(me.name)}</p><p>性别：男</p><p>年龄：${me.age || 22} 岁</p><p>学校：${fanEscapeHtml(me.school || '大连东软信息学院')}</p><p>专业：${fanEscapeHtml(me.major || '软件工程')}</p></div>`,
@@ -316,11 +316,11 @@ main.addEventListener('click', async (e) => {
   }
 
   if (e.target.closest('[data-act="follow-question"]')) {
-    followQuestion = !followQuestion;
+    fanFollowQuestion = !fanFollowQuestion;
     const btn = e.target.closest('[data-act="follow-question"]');
-    btn.classList.toggle('is-active', followQuestion);
-    btn.innerHTML = `${fanSvgOf(followQuestion ? 'check' : 'plus')}<span>${followQuestion ? '已关注' : '关注问题'}</span>`;
-    fanShowToast(followQuestion ? '已关注该问题' : '已取消关注', { type: followQuestion ? 'success' : 'info' });
+    btn.classList.toggle('is-active', fanFollowQuestion);
+    btn.innerHTML = `${fanSvgOf(fanFollowQuestion ? 'check' : 'plus')}<span>${fanFollowQuestion ? '已关注' : '关注问题'}</span>`;
+    fanShowToast(fanFollowQuestion ? '已关注该问题' : '已取消关注', { type: fanFollowQuestion ? 'success' : 'info' });
     return;
   }
 
@@ -330,21 +330,21 @@ main.addEventListener('click', async (e) => {
 });
 
 /* ---------- 启动 ---------- */
-async function init() {
-  renderSkeleton();
+async function fanInit() {
+  fanRenderSkeleton();
   try {
     const data = await fanFetchUser();
-    meData = {
+    fanMeData = {
       ...data.me,
       myQuestions: data.myQuestions || [],
       myAnswers: data.myAnswers || [],
       myFavorites: data.myFavorites || [],
       ...fanStorage.get('fan_profile', {}),
     };
-    renderMine(meData);
+    fanRenderMine(fanMeData);
   } catch (err) {
     main.innerHTML = '';
-    main.appendChild(fanRenderError(err.message, init));
+    main.appendChild(fanRenderError(err.message, fanInit));
   }
 }
-init();
+fanInit();

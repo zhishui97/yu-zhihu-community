@@ -47,11 +47,11 @@ const { main, header } = fanInitPage({
 header.classList.add('fan-header--search');
 main.classList.add('fan-search-main');
 
-const EYE_OFF_SVG = '<svg class="fan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.5 5.3A10.7 10.7 0 0 1 12 5c5.7 0 9 7 9 7a17 17 0 0 1-3.2 4.2"/><path d="M6.3 6.3C3.5 8.2 2 11 2 11s3.5 7 10 7a10.6 10.6 0 0 0 4.3-.9"/></svg>';
+const fanEyeOffSvg = '<svg class="fan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.5 5.3A10.7 10.7 0 0 1 12 5c5.7 0 9 7 9 7a17 17 0 0 1-3.2 4.2"/><path d="M6.3 6.3C3.5 8.2 2 11 2 11s3.5 7 10 7a10.6 10.6 0 0 0 4.3-.9"/></svg>';
 
-const SAMPLE_HISTORY = ['如何高效学习前端开发', 'AI 学习工具', '时间管理', '知识管理体系', '图书馆资源'];
+const fanSampleHistory = ['如何高效学习前端开发', 'AI 学习工具', '时间管理', '知识管理体系', '图书馆资源'];
 
-const GUESS = [
+const fanGuess = [
   { text: '长期熬夜的人后来怎么样了', hot: true },
   { text: '为什么英语表达不了汉语', hot: false },
   { text: '如何高效利用图书馆', hot: false },
@@ -62,7 +62,7 @@ const GUESS = [
   { text: '如何评价小米 15 Ultra', hot: false },
 ];
 
-const DISCOVER = [
+const fanDiscover = [
   { text: '长期熬夜的人，后来都怎么样了？', heat: '602 万', tag: '热', dot: 'hot' },
   { text: '为什么英语表达不了汉语中「良揪」「Q弹」「筋道」等概念？', heat: '527 万', tag: '热', dot: 'hot' },
   { text: '如何高效利用图书馆资源完成论文写作？', heat: '449 万', tag: '新', dot: 'new' },
@@ -74,32 +74,32 @@ const DISCOVER = [
   { text: '有哪些适合大学生的高质量免费学习资源？', heat: '298 万', tag: '新', dot: 'new' },
 ];
 
-let questionsCache = null;
-let currentKw = '';
-let aiEnabled = false;
-let showAllHistory = false;
+let fanQuestionsCache = null;
+let fanCurrentKw = '';
+let fanAiEnabled = false;
+let fanShowAllHistory = false;
 
 main.innerHTML = `<div id="searchBody" aria-live="polite"></div>`;
 
-const input = document.getElementById('searchInput');
-const body = document.getElementById('searchBody');
-const aiBtn = header.querySelector('[data-act="ai-toggle"]');
+const fanInput = document.getElementById('searchInput');
+const fanBody = document.getElementById('searchBody');
+const fanAiBtn = header.querySelector('[data-act="ai-toggle"]');
 
-function getHistory() {
+function fanGetHistory() {
   const stored = fanStorage.get('fan_search_history', null);
-  return Array.isArray(stored) ? stored : SAMPLE_HISTORY;
+  return Array.isArray(stored) ? stored : fanSampleHistory;
 }
 
 /* ---------- 初始面板：历史 / 猜你想搜 / 搜索发现 ---------- */
-function renderInitial() {
-  const history = getHistory();
-  const visibleHistory = showAllHistory ? history : history.slice(0, 3);
+function fanRenderInitial() {
+  const history = fanGetHistory();
+  const visibleHistory = fanShowAllHistory ? history : history.slice(0, 3);
   const historyHTML = visibleHistory.length
     ? visibleHistory.map((h, i) => `
         <button type="button" class="fan-search-history__chip${i === 0 ? ' is-wide' : ''}" data-chip="${fanEscapeHtml(h)}">${fanEscapeHtml(h)}</button>`).join('')
     : '<p class="fan-search-empty">暂无搜索历史</p>';
 
-  body.innerHTML = `
+  fanBody.innerHTML = `
     <section class="fan-search-section">
       <h2 class="fan-search-title">
         <span class="fan-search-title__bar" aria-hidden="true"></span>
@@ -108,7 +108,7 @@ function renderInitial() {
       </h2>
       <div class="fan-search-history">
         ${historyHTML}
-        ${history.length > 3 ? `<button type="button" class="fan-search-more" data-act="more-history" aria-label="${showAllHistory ? '收起历史' : '展开历史'}">${fanSvgOf('chevronDown')}</button>` : ''}
+        ${history.length > 3 ? `<button type="button" class="fan-search-more" data-act="more-history" aria-label="${fanShowAllHistory ? '收起历史' : '展开历史'}">${fanSvgOf('chevronDown')}</button>` : ''}
       </div>
     </section>
 
@@ -118,11 +118,11 @@ function renderInitial() {
         <span>猜你想搜</span>
         <span class="fan-search-title__actions">
           <button type="button" class="fan-search-iconbtn" data-act="refresh-guess" aria-label="换一换">${fanSvgOf('refresh')}</button>
-          <button type="button" class="fan-search-iconbtn" data-act="toggle-guess" aria-label="隐藏猜你想搜">${EYE_OFF_SVG}</button>
+          <button type="button" class="fan-search-iconbtn" data-act="toggle-guess" aria-label="隐藏猜你想搜">${fanEyeOffSvg}</button>
         </span>
       </h2>
       <div class="fan-search-guess" id="guessGrid">
-        ${GUESS.map((item) => `
+        ${fanGuess.map((item) => `
           <button type="button" class="fan-search-guess__item" data-chip="${fanEscapeHtml(item.text)}">
             <span class="fan-search-guess__text">${fanEscapeHtml(item.text)}</span>
             ${item.hot ? '<span class="fan-search-tag fan-search-tag--hot">热</span>' : ''}
@@ -136,7 +136,7 @@ function renderInitial() {
         <span>搜索发现</span>
       </h2>
       <div class="fan-search-discover__list">
-        ${DISCOVER.map((item) => `
+        ${fanDiscover.map((item) => `
           <button type="button" class="fan-search-discover__row" data-chip="${fanEscapeHtml(item.text)}">
             <span class="fan-search-discover__dot fan-search-discover__dot--${item.dot}" aria-hidden="true"></span>
             <span class="fan-search-discover__title">${fanEscapeHtml(item.text)}</span>
@@ -152,90 +152,90 @@ function renderInitial() {
 }
 
 /* ---------- 搜索历史 ---------- */
-function saveHistory(kw) {
-  const history = getHistory();
+function fanSaveHistory(kw) {
+  const history = fanGetHistory();
   const next = [kw, ...history.filter((h) => h !== kw)].slice(0, 8);
   fanStorage.set('fan_search_history', next);
-  showAllHistory = false;
+  fanShowAllHistory = false;
 }
 
-function submitSearch() {
-  const kw = input.value.trim();
+function fanSubmitSearch() {
+  const kw = fanInput.value.trim();
   if (!kw) {
     fanShowToast('请输入搜索关键词', { type: 'error' });
-    input.focus();
+    fanInput.focus();
     return;
   }
-  saveHistory(kw);
-  currentKw = kw;
-  performSearch(kw);
+  fanSaveHistory(kw);
+  fanCurrentKw = kw;
+  fanPerformSearch(kw);
 }
 
 /* ---------- 实时搜索 ---------- */
-input.addEventListener('input', fanDebounce(() => {
-  const kw = input.value.trim();
+fanInput.addEventListener('input', fanDebounce(() => {
+  const kw = fanInput.value.trim();
   if (!kw) {
-    currentKw = '';
-    renderInitial();
+    fanCurrentKw = '';
+    fanRenderInitial();
     return;
   }
-  currentKw = kw;
-  performSearch(kw);
+  fanCurrentKw = kw;
+  fanPerformSearch(kw);
 }, 250));
 
-async function performSearch(kw) {
-  if (!questionsCache) {
-    body.innerHTML = `
+async function fanPerformSearch(kw) {
+  if (!fanQuestionsCache) {
+    fanBody.innerHTML = `
       <article class="fan-card fan-search-result" aria-hidden="true">
         <div class="fan-skeleton" style="width:86%;height:15px"></div>
         <div class="fan-skeleton" style="width:100%;height:12px;margin-top:10px"></div>
         <div class="fan-skeleton" style="width:64%;height:12px;margin-top:8px"></div>
       </article>`.repeat(4);
     try {
-      questionsCache = await fanFetchQuestions();
+      fanQuestionsCache = await fanFetchQuestions();
     } catch (err) {
-      body.innerHTML = '';
-      body.appendChild(fanRenderError(err.message, () => performSearch(kw)));
+      fanBody.innerHTML = '';
+      fanBody.appendChild(fanRenderError(err.message, () => fanPerformSearch(kw)));
       return;
     }
   }
-  const list = questionsCache.list || [];
+  const list = fanQuestionsCache.list || [];
   const kwLower = kw.toLowerCase();
   const results = list.filter((q) =>
     [q.title, q.excerpt, q.category, ...(q.tags || [])].join(' ').toLowerCase().includes(kwLower));
-  renderResults(kw, results);
+  fanRenderResults(kw, results);
 }
 
 /* ---------- 结果渲染 ---------- */
-function highlight(text, kw) {
+function fanHighlight(text, kw) {
   const safe = fanEscapeHtml(text);
   if (!kw) return safe;
   const safeKw = fanEscapeHtml(kw);
   return safe.replace(new RegExp(fanEscapeRegExp(safeKw), 'gi'), (m) => `<mark class="fan-search-mark">${m}</mark>`);
 }
 
-function renderResults(kw, results) {
+function fanRenderResults(kw, results) {
   if (!results.length) {
-    body.innerHTML = '';
-    body.appendChild(fanRenderEmpty({
+    fanBody.innerHTML = '';
+    fanBody.appendChild(fanRenderEmpty({
       title: '没有找到相关内容',
       desc: `没有与「${fanEscapeHtml(kw)}」相关的问题，换个关键词试试`,
       actionHTML: '<button type="button" class="fan-btn fan-btn--soft" data-act="back-initial">返回搜索首页</button>',
     }));
     return;
   }
-  body.innerHTML = `
+  fanBody.innerHTML = `
     <p class="fan-search-result-count">共找到 <b>${results.length}</b> 条相关结果</p>
     <div class="fan-search-results">
-      ${results.map((q, i) => resultCard(q, kw, i)).join('')}
+      ${results.map((q, i) => fanResultCard(q, kw, i)).join('')}
     </div>`;
 }
 
-function resultCard(q, kw, i) {
+function fanResultCard(q, kw, i) {
   return `
   <article class="fan-card fan-card--hover fan-search-result" style="animation-delay:${i * 40}ms" data-goto="question.html?id=${q.id}" role="link" tabindex="0">
-    <h3 class="fan-search-result__title">${highlight(q.title, kw)}</h3>
-    <p class="fan-search-result__excerpt">${highlight(q.excerpt, kw)}</p>
+    <h3 class="fan-search-result__title">${fanHighlight(q.title, kw)}</h3>
+    <p class="fan-search-result__excerpt">${fanHighlight(q.excerpt, kw)}</p>
     <p class="fan-search-result__meta">
       <span>${fanSvgOf('comment')}${fanFormatNumber(q.answers)} 回答</span>
       <span>${fanSvgOf('heart')}${fanFormatNumber(q.likes)} 赞同</span>
@@ -247,14 +247,14 @@ function resultCard(q, kw, i) {
 /* ---------- 顶部搜索卡交互 ---------- */
 header.addEventListener('click', (e) => {
   if (e.target.closest('[data-act="go"]')) {
-    submitSearch();
+    fanSubmitSearch();
     return;
   }
   if (e.target.closest('[data-act="ai-toggle"]')) {
-    aiEnabled = !aiEnabled;
-    aiBtn.classList.toggle('is-on', aiEnabled);
-    aiBtn.setAttribute('aria-pressed', String(aiEnabled));
-    fanShowToast(aiEnabled ? 'AI 搜索演示开关已开启' : 'AI 搜索已关闭');
+    fanAiEnabled = !fanAiEnabled;
+    fanAiBtn.classList.toggle('is-on', fanAiEnabled);
+    fanAiBtn.setAttribute('aria-pressed', String(fanAiEnabled));
+    fanShowToast(fanAiEnabled ? 'AI 搜索演示开关已开启' : 'AI 搜索已关闭');
   }
 });
 
@@ -263,10 +263,10 @@ main.addEventListener('click', async (e) => {
   const chip = e.target.closest('[data-chip]');
   if (chip) {
     const kw = chip.dataset.chip;
-    input.value = kw;
-    saveHistory(kw);
-    currentKw = kw;
-    performSearch(kw);
+    fanInput.value = kw;
+    fanSaveHistory(kw);
+    fanCurrentKw = kw;
+    fanPerformSearch(kw);
     return;
   }
   if (e.target.closest('[data-act="clear-history"]')) {
@@ -277,19 +277,19 @@ main.addEventListener('click', async (e) => {
     });
     if (ok) {
       fanStorage.set('fan_search_history', []);
-      showAllHistory = false;
-      renderInitial();
+      fanShowAllHistory = false;
+      fanRenderInitial();
       fanShowToast('搜索历史已清空', { type: 'success' });
     }
     return;
   }
   if (e.target.closest('[data-act="more-history"]')) {
-    showAllHistory = !showAllHistory;
-    renderInitial();
+    fanShowAllHistory = !fanShowAllHistory;
+    fanRenderInitial();
     return;
   }
   if (e.target.closest('[data-act="refresh-guess"]')) {
-    renderInitial();
+    fanRenderInitial();
     fanShowToast('已换一批', { type: 'success' });
     return;
   }
@@ -302,34 +302,34 @@ main.addEventListener('click', async (e) => {
     return;
   }
   if (e.target.closest('[data-act="back-initial"]')) {
-    input.value = '';
-    currentKw = '';
-    renderInitial();
+    fanInput.value = '';
+    fanCurrentKw = '';
+    fanRenderInitial();
     return;
   }
   if (e.target.closest('[data-act="ask"]')) {
     fanShowToast('按住提问（演示入口）');
     return;
   }
-  if (e.target.closest('.fan-search-result') && currentKw) {
-    saveHistory(currentKw);
+  if (e.target.closest('.fan-search-result') && fanCurrentKw) {
+    fanSaveHistory(fanCurrentKw);
   }
 });
 
-input.addEventListener('keydown', (e) => {
+fanInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.isComposing) {
     e.preventDefault();
-    submitSearch();
+    fanSubmitSearch();
   }
 });
 
 /* ---------- 启动：首页搜索栏 ?q= 直达结果 ---------- */
-const initialKw = (fanGetQueryParam('q') || '').trim();
-if (initialKw) {
-  input.value = initialKw;
-  currentKw = initialKw;
-  saveHistory(initialKw);
-  performSearch(initialKw);
+const fanInitialKw = (fanGetQueryParam('q') || '').trim();
+if (fanInitialKw) {
+  fanInput.value = fanInitialKw;
+  fanCurrentKw = fanInitialKw;
+  fanSaveHistory(fanInitialKw);
+  fanPerformSearch(fanInitialKw);
 } else {
-  renderInitial();
+  fanRenderInitial();
 }

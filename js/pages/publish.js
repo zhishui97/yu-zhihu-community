@@ -24,9 +24,9 @@ const { main, header } = fanInitPage({
 main.classList.add('fan-main--flush');
 
 /* ---------- 内容 ---------- */
-const CIRCLES = ['发布到圈子', '前端开发圈子', '校园生活圈子', '知识分享圈子'];
-let circleIndex = 0;
-let hasMedia = false;
+const fanCircles = ['发布到圈子', '前端开发圈子', '校园生活圈子', '知识分享圈子'];
+let fanCircleIndex = 0;
+let fanHasMedia = false;
 
 main.innerHTML = `
   <div class="fan-pub-compose">
@@ -101,18 +101,18 @@ main.innerHTML = `
     </button>
   </div>`;
 
-const titleEl = document.getElementById('pubTitle');
-const bodyEl = document.getElementById('pubBody');
-const circleTextEl = document.querySelector('[data-circle-text]');
-const locationTextEl = document.querySelector('[data-location-text]');
-const settingsEl = document.getElementById('pubSettings');
-const mediaEl = document.getElementById('pubMedia');
+const fanTitleEl = document.getElementById('pubTitle');
+const fanBodyEl = document.getElementById('pubBody');
+const fanCircleTextEl = document.querySelector('[data-circle-text]');
+const fanLocationTextEl = document.querySelector('[data-location-text]');
+const fanSettingsEl = document.getElementById('pubSettings');
+const fanMediaEl = document.getElementById('pubMedia');
 
 /* ---------- 草稿恢复 ---------- */
-const draft = fanStorage.get('fan_publish_draft', null);
-if (draft) {
-  titleEl.value = draft.title || '';
-  bodyEl.value = draft.body || '';
+const fanDraft = fanStorage.get('fan_publish_draft', null);
+if (fanDraft) {
+  fanTitleEl.value = fanDraft.title || '';
+  fanBodyEl.value = fanDraft.body || '';
 }
 
 /* ---------- 顶栏：关闭 / 草稿 ---------- */
@@ -123,18 +123,18 @@ header.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-act="draft"]')) {
-    fanStorage.set('fan_publish_draft', { title: titleEl.value, body: bodyEl.value, time: new Date().toISOString() });
+    fanStorage.set('fan_publish_draft', { title: fanTitleEl.value, body: fanBodyEl.value, time: new Date().toISOString() });
     fanShowToast('草稿已保存', { type: 'success' });
   }
 });
 
 /* ---------- 发布到圈子（循环切换） ---------- */
-function syncCircle() {
-  circleTextEl.textContent = CIRCLES[circleIndex];
+function fanSyncCircle() {
+  fanCircleTextEl.textContent = fanCircles[fanCircleIndex];
 }
 
 /* ---------- 媒体区 ---------- */
-function renderMedia() {
+function fanRenderMedia() {
   const addTile = `
     <button type="button" class="fan-pub-media__tile" data-act="add-media">
       ${fanSvgOf('plus')}<span>图片/视频</span>
@@ -143,35 +143,35 @@ function renderMedia() {
     <button type="button" class="fan-pub-media__tile fan-pub-media__tile--ai" data-act="text-image">
       ${fanSvgOf('image')}<span>文字转图</span>
     </button>`;
-  const preview = hasMedia
+  const preview = fanHasMedia
     ? `<span class="fan-pub-media__preview">
         <img src="images/illustrations/feed-1.svg" alt="已添加的图片">
         <button type="button" class="fan-pub-media__remove" data-act="remove-media" aria-label="移除图片">${fanSvgOf('close')}</button>
       </span>`
     : '';
-  mediaEl.innerHTML = preview + addTile + aiTile;
+  fanMediaEl.innerHTML = preview + addTile + aiTile;
 }
 
-function toggleMedia() {
-  if (hasMedia) {
+function fanToggleMedia() {
+  if (fanHasMedia) {
     fanShowToast('示例图片已添加，可点击右上角移除', { type: 'info' });
     return;
   }
-  hasMedia = true;
-  renderMedia();
+  fanHasMedia = true;
+  fanRenderMedia();
   fanShowToast('已添加一张示例图片', { type: 'success' });
 }
 
 /* ---------- 工具栏 / 行 ---------- */
-function insertAtCursor(text) {
-  const start = bodyEl.selectionStart || bodyEl.value.length;
-  bodyEl.value = bodyEl.value.slice(0, start) + text + bodyEl.value.slice(bodyEl.selectionEnd || start);
-  bodyEl.focus();
-  bodyEl.setSelectionRange(start + text.length, start + text.length);
+function fanInsertAtCursor(text) {
+  const start = fanBodyEl.selectionStart || fanBodyEl.value.length;
+  fanBodyEl.value = fanBodyEl.value.slice(0, start) + text + fanBodyEl.value.slice(fanBodyEl.selectionEnd || start);
+  fanBodyEl.focus();
+  fanBodyEl.setSelectionRange(start + text.length, start + text.length);
 }
 
 /* ---------- AI 润色 ---------- */
-const POLISH_RULES = [
+const fanPolishRules = [
   [/我觉得/g, '个人认为'],
   [/其实/g, '实际上'],
   [/但是/g, '然而'],
@@ -182,20 +182,20 @@ const POLISH_RULES = [
   [/吧([。！？]|$)/g, '$1'],
 ];
 
-function polishText(text) {
+function fanPolishText(text) {
   let out = text;
-  POLISH_RULES.forEach(([re, to]) => { out = out.replace(re, to); });
+  fanPolishRules.forEach(([re, to]) => { out = out.replace(re, to); });
   if (!/[。！？!?]$/.test(out)) out += '。';
   return out;
 }
 
-async function openPolish() {
-  const text = bodyEl.value.trim();
+async function fanOpenPolish() {
+  const text = fanBodyEl.value.trim();
   if (text.length < 10) {
     fanShowToast('先写点内容（至少 10 字）再润色', { type: 'error' });
     return;
   }
-  const polished = polishText(text);
+  const polished = fanPolishText(text);
   const ok = await fanShowModal({
     title: 'AI 润色建议',
     content: `
@@ -213,7 +213,7 @@ async function openPolish() {
     cancelText: '保留原文',
   });
   if (ok) {
-    bodyEl.value = polished;
+    fanBodyEl.value = polished;
     fanShowToast('已采用 AI 润色', { type: 'success' });
   } else {
     fanShowToast('已保留原文', { type: 'info' });
@@ -221,7 +221,7 @@ async function openPolish() {
 }
 
 /* ---------- 发布成功动画 ---------- */
-function showSuccessModal(desc, onClose) {
+function fanShowSuccessModal(desc, onClose) {
   const root = document.getElementById('fan-modal-root');
   const overlay = document.createElement('div');
   overlay.className = 'fan-modal-overlay';
@@ -247,13 +247,13 @@ function showSuccessModal(desc, onClose) {
 }
 
 /* ---------- 发布校验 ---------- */
-function publish(kind) {
-  const title = titleEl.value.trim();
-  const body = bodyEl.value.trim();
+function fanPublish(kind) {
+  const title = fanTitleEl.value.trim();
+  const body = fanBodyEl.value.trim();
   if (kind === 'question') {
     if (title.length < 5) {
       fanShowToast('问题标题需为 5-60 字', { type: 'error' });
-      titleEl.focus();
+      fanTitleEl.focus();
       return;
     }
     const item = {
@@ -267,7 +267,7 @@ function publish(kind) {
     };
     fanStorage.set('fan_my_questions', [item, ...fanStorage.get('fan_my_questions', [])]);
     fanStorage.remove('fan_publish_draft');
-    showSuccessModal('问题已保存到本地，可在问题详情页查看', () => {
+    fanShowSuccessModal('问题已保存到本地，可在问题详情页查看', () => {
       location.href = 'question.html?id=q1';
     });
     return;
@@ -275,12 +275,12 @@ function publish(kind) {
   if (kind === 'answer') {
     if (title.length < 5) {
       fanShowToast('关联问题需为 5-60 字', { type: 'error' });
-      titleEl.focus();
+      fanTitleEl.focus();
       return;
     }
     if (body.length < 10) {
       fanShowToast('回答内容至少 10 字，认真一点嘛', { type: 'error' });
-      bodyEl.focus();
+      fanBodyEl.focus();
       return;
     }
     const item = {
@@ -292,17 +292,17 @@ function publish(kind) {
     };
     fanStorage.set('fan_my_posts', [item, ...fanStorage.get('fan_my_posts', [])]);
     fanStorage.remove('fan_publish_draft');
-    showSuccessModal('回答已保存到本地', () => { location.href = 'answer.html'; });
+    fanShowSuccessModal('回答已保存到本地', () => { location.href = 'answer.html'; });
     return;
   }
   if (title.length < 2) {
     fanShowToast('文章标题至少 2 个字', { type: 'error' });
-    titleEl.focus();
+    fanTitleEl.focus();
     return;
   }
   if (body.length < 10) {
     fanShowToast('文章内容至少 10 字', { type: 'error' });
-    bodyEl.focus();
+    fanBodyEl.focus();
     return;
   }
   const item = {
@@ -314,7 +314,7 @@ function publish(kind) {
   };
   fanStorage.set('fan_my_articles', [item, ...fanStorage.get('fan_my_articles', [])]);
   fanStorage.remove('fan_publish_draft');
-  showSuccessModal('文章已保存到本地', () => { location.href = 'mine.html'; });
+  fanShowSuccessModal('文章已保存到本地', () => { location.href = 'mine.html'; });
 }
 
 /* ---------- 点击委托 ---------- */
@@ -323,14 +323,14 @@ main.addEventListener('click', async (e) => {
   if (action) {
     const act = action.dataset.act;
     if (act === 'circle') {
-      circleIndex = (circleIndex + 1) % CIRCLES.length;
-      syncCircle();
-      fanShowToast(`已选择：${CIRCLES[circleIndex]}`, { type: 'info' });
+      fanCircleIndex = (fanCircleIndex + 1) % fanCircles.length;
+      fanSyncCircle();
+      fanShowToast(`已选择：${fanCircles[fanCircleIndex]}`, { type: 'info' });
     } else if (act === 'add-media') {
-      toggleMedia();
+      fanToggleMedia();
     } else if (act === 'remove-media') {
-      hasMedia = false;
-      renderMedia();
+      fanHasMedia = false;
+      fanRenderMedia();
       fanShowToast('已移除图片', { type: 'info' });
     } else if (act === 'text-image') {
       fanShowModal({
@@ -342,17 +342,17 @@ main.addEventListener('click', async (e) => {
     } else if (act === 'voice') {
       fanShowToast('语音输入即将上线', { type: 'info' });
     } else if (act === 'hash') {
-      insertAtCursor('#');
+      fanInsertAtCursor('#');
     } else if (act === 'emoji') {
-      insertAtCursor('😊');
+      fanInsertAtCursor('😊');
     } else if (act === 'mention') {
-      insertAtCursor('@');
+      fanInsertAtCursor('@');
     } else if (act === 'more') {
       fanShowToast('更多编辑功能即将上线', { type: 'info' });
     } else if (act === 'polish') {
-      openPolish();
+      fanOpenPolish();
     } else if (act === 'location') {
-      locationTextEl.textContent = '标记地点 · 大连';
+      fanLocationTextEl.textContent = '标记地点 · 大连';
       fanShowToast('已添加地点：大连', { type: 'success' });
     } else if (act === 'poll') {
       fanShowModal({
@@ -367,16 +367,16 @@ main.addEventListener('click', async (e) => {
         if (ok) fanShowToast('投票已创建（演示）', { type: 'success' });
       });
     } else if (act === 'settings') {
-      const open = settingsEl.hidden;
-      settingsEl.hidden = !open;
+      const open = fanSettingsEl.hidden;
+      fanSettingsEl.hidden = !open;
       action.setAttribute('aria-expanded', String(open));
       action.querySelector('.fan-pub-row__icon').innerHTML = fanSvgOf(open ? 'chevronUp' : 'chevronDown');
     }
     return;
   }
   const publishBtn = e.target.closest('[data-publish]');
-  if (publishBtn) publish(publishBtn.dataset.publish);
+  if (publishBtn) fanPublish(publishBtn.dataset.publish);
 });
 
 /* ---------- 启动 ---------- */
-renderMedia();
+fanRenderMedia();

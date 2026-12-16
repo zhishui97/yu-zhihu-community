@@ -24,7 +24,7 @@ const { main } = fanInitPage({
 });
 
 /* ---------- 栏目配置 ---------- */
-const TABS = [
+const fanTabs = [
   { key: 'recommend', label: '推荐' },
   { key: 'hot', label: '热榜' },
   { key: 'roundtable', label: '圆桌' },
@@ -33,7 +33,7 @@ const TABS = [
 ];
 
 /* ---------- 封面渐变色板（纯 CSS 渐变，零图片资源） ---------- */
-const COVERS = [
+const fanCovers = [
   'linear-gradient(135deg, #5b7cfa, #8a5cf6)',
   'linear-gradient(135deg, #ff9a62, #ff5d73)',
   'linear-gradient(135deg, #3ec9a7, #2ea6f2)',
@@ -43,7 +43,7 @@ const COVERS = [
 ];
 
 /* ---------- 顶部活动轮播数据（纯 CSS/SVG 绘制，零图片资源） ---------- */
-const BANNERS = [
+const fanBanners = [
   {
     chip: '每日一问 · 圆桌',
     title: '今天，你有什么新发现？',
@@ -85,18 +85,18 @@ const BANNERS = [
 ];
 
 /* ---------- 状态 ---------- */
-let categoriesData = null;                                    // fetch 缓存的全量数据
-let currentTab = 'recommend';
-let followedCats = fanStorage.get('fan_followed_cats', []);       // 已关注的分类 id
+let fanCategoriesData = null;                                    // fetch 缓存的全量数据
+let fanCurrentTab = 'recommend';
+let fanFollowedCats = fanStorage.get('fan_followed_cats', []);       // 已关注的分类 id
 
 /* ---------- 页面结构：活动轮播 + 吸顶 Tab + 搜索过滤 + 内容区 ---------- */
 main.innerHTML = `
-  ${carouselHTML()}
+  ${fanCarouselHTML()}
   <div class="fan-tabs fan-explore-tabs" id="exploreTabs" role="tablist" aria-label="发现栏目">
-    ${TABS.map((t, i) => `
+    ${fanTabs.map((t, i) => `
       <button type="button" class="fan-tabs__item${i === 0 ? ' is-active' : ''}" role="tab"
         data-tab="${t.key}" aria-selected="${i === 0}">${t.label}</button>`).join('')}
-    <span class="fan-tabs__indicator" style="--tab-count:${TABS.length};--tab-index:0" aria-hidden="true"></span>
+    <span class="fan-tabs__indicator" style="--tab-count:${fanTabs.length};--tab-index:0" aria-hidden="true"></span>
   </div>
   <div class="fan-explore-filter">
     <div class="fan-explore-filter__input-wrap">
@@ -108,10 +108,10 @@ main.innerHTML = `
   <div id="exploreList" aria-live="polite"></div>`;
 
 /* ---------- 栏目切换 ---------- */
-function switchTab(key) {
-  currentTab = key;
+function fanSwitchTab(key) {
+  fanCurrentTab = key;
   const tabsEl = document.getElementById('exploreTabs');
-  const idx = TABS.findIndex((t) => t.key === key);
+  const idx = fanTabs.findIndex((t) => t.key === key);
   tabsEl.querySelector('.fan-tabs__indicator').style.setProperty('--tab-index', idx);
   tabsEl.querySelectorAll('[data-tab]').forEach((btn) => {
     const active = btn.dataset.tab === key;
@@ -119,20 +119,20 @@ function switchTab(key) {
     btn.setAttribute('aria-selected', String(active));
   });
   document.getElementById('exploreFilter').value = '';
-  renderTabContent(true);
+  fanRenderTabContent(true);
 }
 
 document.getElementById('exploreTabs').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-tab]');
-  if (btn && btn.dataset.tab !== currentTab) switchTab(btn.dataset.tab);
+  if (btn && btn.dataset.tab !== fanCurrentTab) fanSwitchTab(btn.dataset.tab);
 });
 
 /* ---------- 搜索过滤（防抖 220ms） ---------- */
 document.getElementById('exploreFilter').addEventListener('input', fanDebounce(() => {
-  renderTabContent(false);
+  fanRenderTabContent(false);
 }, 220));
 
-function filterItems(list) {
+function fanFilterItems(list) {
   const kw = document.getElementById('exploreFilter').value.trim().toLowerCase();
   if (!kw) return list;
   return list.filter((item) => {
@@ -143,20 +143,20 @@ function filterItems(list) {
 }
 
 /* ---------- 数据加载 ---------- */
-async function loadData() {
+async function fanLoadData() {
   const listEl = document.getElementById('exploreList');
   listEl.innerHTML = '';
-  listEl.appendChild(renderSkeleton());
+  listEl.appendChild(fanRenderSkeleton());
   try {
-    categoriesData = await fanFetchCategories();
-    renderTabContent(false);
+    fanCategoriesData = await fanFetchCategories();
+    fanRenderTabContent(false);
   } catch (err) {
     listEl.innerHTML = '';
-    listEl.appendChild(fanRenderError(err.message, loadData));
+    listEl.appendChild(fanRenderError(err.message, fanLoadData));
   }
 }
 
-function renderSkeleton() {
+function fanRenderSkeleton() {
   const el = document.createElement('div');
   el.className = 'fan-explore-skeleton';
   el.innerHTML = Array.from({ length: 6 }, () => `
@@ -171,18 +171,18 @@ function renderSkeleton() {
 }
 
 /* ---------- 渲染当前栏目 ---------- */
-function renderTabContent(withSkeleton) {
+function fanRenderTabContent(withSkeleton) {
   const listEl = document.getElementById('exploreList');
-  if (withSkeleton && currentTab !== 'hot' && currentTab !== 'yanxuan') {
+  if (withSkeleton && fanCurrentTab !== 'hot' && fanCurrentTab !== 'yanxuan') {
     listEl.innerHTML = '';
-    listEl.appendChild(renderSkeleton());
+    listEl.appendChild(fanRenderSkeleton());
     window.setTimeout(() => {
-      if (categoriesData) renderTabContent(false);
+      if (fanCategoriesData) fanRenderTabContent(false);
     }, 260);
     return;
   }
-  if (!categoriesData) return;
-  const items = filterItems(currentList());
+  if (!fanCategoriesData) return;
+  const items = fanFilterItems(fanCurrentList());
   listEl.innerHTML = '';
   if (!items.length) {
     listEl.appendChild(fanRenderEmpty({
@@ -192,42 +192,42 @@ function renderTabContent(withSkeleton) {
     }));
     return;
   }
-  listEl.appendChild(buildList(items));
+  listEl.appendChild(fanBuildList(items));
 }
 
-function currentList() {
-  return categoriesData[currentTab] || [];
+function fanCurrentList() {
+  return fanCategoriesData[fanCurrentTab] || [];
 }
 
 /* ---------- 列表容器与条目 ---------- */
-function buildList(items) {
+function fanBuildList(items) {
   const wrap = document.createElement('div');
-  if (currentTab === 'hot') {
+  if (fanCurrentTab === 'hot') {
     wrap.className = 'fan-card fan-ex-hotlist';
-    wrap.innerHTML = items.map(buildItem).join('');
-  } else if (currentTab === 'recommend' || currentTab === 'category') {
+    wrap.innerHTML = items.map(fanBuildItem).join('');
+  } else if (fanCurrentTab === 'recommend' || fanCurrentTab === 'category') {
     wrap.className = 'fan-explore-grid';
-    wrap.innerHTML = items.map(buildItem).join('');
+    wrap.innerHTML = items.map(fanBuildItem).join('');
   } else {
     wrap.className = 'fan-ex-list';
-    wrap.innerHTML = items.map(buildItem).join('');
+    wrap.innerHTML = items.map(fanBuildItem).join('');
   }
   return wrap;
 }
 
-function buildItem(item, i) {
+function fanBuildItem(item, i) {
   const delay = i * 45;
-  switch (currentTab) {
-    case 'recommend': return recommendCard(item, delay);
-    case 'hot': return hotRow(item, delay);
-    case 'roundtable': return roundCard(item, delay);
-    case 'yanxuan': return yanxuanRow(item, delay);
-    case 'category': return categoryCard(item, delay);
+  switch (fanCurrentTab) {
+    case 'recommend': return fanRecommendCard(item, delay);
+    case 'hot': return fanHotRow(item, delay);
+    case 'roundtable': return fanRoundCard(item, delay);
+    case 'yanxuan': return fanYanxuanRow(item, delay);
+    case 'category': return fanCategoryCard(item, delay);
     default: return '';
   }
 }
 
-function coverDecoHTML() {
+function fanCoverDecoHTML() {
   return `<svg class="fan-ex-card__cover-deco" viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
     <circle cx="50" cy="50" r="18" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.5" stroke-dasharray="3 6"/>
@@ -237,11 +237,11 @@ function coverDecoHTML() {
 }
 
 /* 推荐：双列网格卡片 */
-function recommendCard(item, delay) {
+function fanRecommendCard(item, delay) {
   return `
   <article class="fan-card fan-card--hover fan-ex-card" style="animation-delay:${delay}ms" data-goto="question.html?id=${item.id}" role="link" tabindex="0">
-    <div class="fan-ex-card__cover" style="background:${COVERS[item.cover % COVERS.length]}">
-      ${coverDecoHTML()}
+    <div class="fan-ex-card__cover" style="background:${fanCovers[item.cover % fanCovers.length]}">
+      ${fanCoverDecoHTML()}
       <span class="fan-ex-card__type">${fanEscapeHtml(item.type)}</span>
     </div>
     <div class="fan-ex-card__body">
@@ -256,10 +256,10 @@ function recommendCard(item, delay) {
 }
 
 /* 热榜：排名行（前三名渐变数字） */
-const TREND_ICON = { up: 'trendingUp', down: 'trendingDown', same: 'minus' };
+const fanTrendIcon = { up: 'trendingUp', down: 'trendingDown', same: 'minus' };
 
-function hotRow(item, delay) {
-  const trend = TREND_ICON[item.trend] || 'minus';
+function fanHotRow(item, delay) {
+  const trend = fanTrendIcon[item.trend] || 'minus';
   return `
   <article class="fan-ex-hot" style="animation-delay:${delay}ms" data-goto="question.html?id=${item.rank}" role="link" tabindex="0">
     <span class="fan-ex-hot__rank${item.rank <= 3 ? ' is-top' : ''}">${item.rank}</span>
@@ -273,9 +273,9 @@ function hotRow(item, delay) {
 }
 
 /* 圆桌：渐变图标 + 主持人头像组 */
-function roundCard(item, delay) {
+function fanRoundCard(item, delay) {
   return `
-  <article class="fan-card fan-card--hover fan-ex-round" style="animation-delay:${delay}ms;--theme:${COVERS[item.theme % COVERS.length]}" data-goto="question.html?id=${item.id}" role="link" tabindex="0">
+  <article class="fan-card fan-card--hover fan-ex-round" style="animation-delay:${delay}ms;--theme:${fanCovers[item.theme % fanCovers.length]}" data-goto="question.html?id=${item.id}" role="link" tabindex="0">
     <div class="fan-ex-round__head">
       <span class="fan-ex-round__icon">${fanSvgOf('diamond')}</span>
       <h3 class="fan-ex-round__title">${fanEscapeHtml(item.title)}</h3>
@@ -292,11 +292,11 @@ function roundCard(item, delay) {
 }
 
 /* 盐选：封面图标 + 价格标签 */
-function yanxuanRow(item, delay) {
+function fanYanxuanRow(item, delay) {
   const free = item.price === '免费';
   return `
   <article class="fan-card fan-ex-yx" style="animation-delay:${delay}ms">
-    <div class="fan-ex-yx__cover" style="background:${COVERS[item.cover % COVERS.length]}">${fanSvgOf(item.type === '盐选课程' ? 'award' : 'book')}</div>
+    <div class="fan-ex-yx__cover" style="background:${fanCovers[item.cover % fanCovers.length]}">${fanSvgOf(item.type === '盐选课程' ? 'award' : 'book')}</div>
     <div class="fan-ex-yx__body">
       <span class="fan-tag fan-tag--warn">${fanEscapeHtml(item.type)}</span>
       <h3 class="fan-ex-yx__title">${fanEscapeHtml(item.title)}</h3>
@@ -307,8 +307,8 @@ function yanxuanRow(item, delay) {
 }
 
 /* 分类：彩色图标 + 关注按钮 */
-function categoryCard(item, delay) {
-  const followed = followedCats.includes(item.id);
+function fanCategoryCard(item, delay) {
+  const followed = fanFollowedCats.includes(item.id);
   return `
   <article class="fan-card fan-card--hover fan-ex-cat" style="animation-delay:${delay}ms">
     <div class="fan-ex-cat__icon" style="background:${item.color}1f;color:${item.color}">${fanSvgOf(item.icon)}</div>
@@ -326,9 +326,9 @@ main.addEventListener('click', (e) => {
   const followBtn = e.target.closest('[data-act="follow-cat"]');
   if (followBtn) {
     const id = followBtn.dataset.id;
-    const followed = followedCats.includes(id);
-    followedCats = followed ? followedCats.filter((x) => x !== id) : [...followedCats, id];
-    fanStorage.set('fan_followed_cats', followedCats);
+    const followed = fanFollowedCats.includes(id);
+    fanFollowedCats = followed ? fanFollowedCats.filter((x) => x !== id) : [...fanFollowedCats, id];
+    fanStorage.set('fan_followed_cats', fanFollowedCats);
     followBtn.classList.toggle('fan-btn--soft', !followed);
     followBtn.classList.toggle('fan-btn--ghost', followed);
     followBtn.textContent = followed ? '已关注' : '+ 关注';
@@ -338,13 +338,13 @@ main.addEventListener('click', (e) => {
   const clearBtn = e.target.closest('[data-clear-filter]');
   if (clearBtn) {
     document.getElementById('exploreFilter').value = '';
-    renderTabContent(false);
+    fanRenderTabContent(false);
   }
 });
 
 /* ---------- 顶部轮播图渲染：渐变底 + SVG 装饰 + 无缝克隆 ---------- */
-function carouselHTML() {
-  const slides = BANNERS.map((b, i) => `
+function fanCarouselHTML() {
+  const slides = fanBanners.map((b, i) => `
     <div class="fan-carousel__slide" style="background:${b.bg}" role="group" aria-label="轮播图第 ${i + 1} 张">
       ${b.deco}
       <span class="fan-carousel__chip">${b.chip}</span>
@@ -352,13 +352,13 @@ function carouselHTML() {
       <p class="fan-carousel__sub">${b.sub}</p>
     </div>`).join('');
   const clone = `
-    <div class="fan-carousel__slide" style="background:${BANNERS[0].bg}" aria-hidden="true">
-      ${BANNERS[0].deco}
-      <span class="fan-carousel__chip">${BANNERS[0].chip}</span>
-      <h2 class="fan-carousel__title">${BANNERS[0].title}</h2>
-      <p class="fan-carousel__sub">${BANNERS[0].sub}</p>
+    <div class="fan-carousel__slide" style="background:${fanBanners[0].bg}" aria-hidden="true">
+      ${fanBanners[0].deco}
+      <span class="fan-carousel__chip">${fanBanners[0].chip}</span>
+      <h2 class="fan-carousel__title">${fanBanners[0].title}</h2>
+      <p class="fan-carousel__sub">${fanBanners[0].sub}</p>
     </div>`;
-  const dots = BANNERS.map((_, i) => `
+  const dots = fanBanners.map((_, i) => `
     <button type="button" class="fan-carousel__dot${i === 0 ? ' is-active' : ''}" data-dot="${i}" aria-label="切换到第 ${i + 1} 张"></button>`).join('');
   return `
     <div class="fan-carousel" aria-label="活动轮播图">
@@ -368,12 +368,12 @@ function carouselHTML() {
 }
 
 /* ---------- 顶部轮播交互：自动播放 + 手动滑动 ---------- */
-function initCarousel() {
+function fanInitCarousel() {
   const carousel = main.querySelector('.fan-carousel');
   if (!carousel) return;
   const track = carousel.querySelector('.fan-carousel__track');
   const dots = Array.from(carousel.querySelectorAll('[data-dot]'));
-  const realCount = BANNERS.length;
+  const realCount = fanBanners.length;
   let index = 0;
   let timer = null;
   let startX = 0;
@@ -460,5 +460,5 @@ function initCarousel() {
 }
 
 /* ---------- 启动 ---------- */
-initCarousel();
-loadData();
+fanInitCarousel();
+fanLoadData();

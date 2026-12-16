@@ -40,7 +40,7 @@ const { main, header } = fanInitPage({
 main.classList.add('fan-main--flush', 'fan-ai-main');
 header.classList.add('fan-header--plain');
 
-const toggleDrawer = fanMountDrawer();
+const fanToggleDrawer = fanMountDrawer();
 
 /* ---------- 页面结构 ---------- */
 main.innerHTML = `
@@ -68,29 +68,29 @@ main.innerHTML = `
   </div>`;
 
 /* ---------- 状态 ---------- */
-const welcomeEl = document.getElementById('aiWelcome');
-const greetingEl = document.getElementById('aiGreeting');
-const suggestsEl = document.getElementById('aiSuggests');
-const chatEl = document.getElementById('aiChat');
-const formEl = document.getElementById('aiForm');
-const inputEl = document.getElementById('aiInput');
+const fanWelcomeEl = document.getElementById('aiWelcome');
+const fanGreetingEl = document.getElementById('aiGreeting');
+const fanSuggestsEl = document.getElementById('aiSuggests');
+const fanChatEl = document.getElementById('aiChat');
+const fanFormEl = document.getElementById('aiForm');
+const fanInputEl = document.getElementById('aiInput');
 
-let AI = null;
-let history = fanStorage.get('fan_ai_chat', []);
-let waiting = false;
-let typingEl = null;
+let fanAi = null;
+let fanHistory = fanStorage.get('fan_ai_chat', []);
+let fanWaiting = false;
+let fanTypingEl = null;
 
 /* ---------- 欢迎区 ---------- */
-function renderWelcome() {
-  greetingEl.textContent = AI.greeting.title;
-  suggestsEl.innerHTML = AI.suggests.map((s) => `
+function fanRenderWelcome() {
+  fanGreetingEl.textContent = fanAi.greeting.title;
+  fanSuggestsEl.innerHTML = fanAi.suggests.map((s) => `
     <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${fanEscapeHtml(s.text)}">
       <span>${fanEscapeHtml(s.text)}</span>${fanSvgOf('arrowUpRight')}
     </button>`).join('');
 }
 
 /* ---------- LLM 返回的轻量 Markdown 只保留安全格式 ---------- */
-function formatText(text) {
+function fanFormatText(text) {
   let out = fanEscapeHtml(text);
   out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -100,7 +100,7 @@ function formatText(text) {
 }
 
 /* ---------- 参考来源 ---------- */
-function refsHTML(refs = []) {
+function fanRefsHTML(refs = []) {
   if (!refs.length) return '';
   return `
     <div class="fan-ai-refs">
@@ -117,7 +117,7 @@ function refsHTML(refs = []) {
 }
 
 /* ---------- 消息渲染 ---------- */
-function msgHTML(msg, index) {
+function fanMsgHTML(msg, index) {
   if (msg.role === 'user') {
     return `<div class="fan-ai-msg fan-ai-msg--user">
       <div class="fan-ai-msg__bubble">${fanEscapeHtml(msg.text)}</div>
@@ -127,8 +127,8 @@ function msgHTML(msg, index) {
     <div class="fan-ai-msg fan-ai-msg--ai" data-index="${index}">
       <p class="fan-ai-msg__name">看山</p>
       <div class="fan-ai-msg__bubble">
-        ${msg.paras.map((p) => `<p>${formatText(p)}</p>`).join('')}
-        ${refsHTML(msg.refs)}
+        ${msg.paras.map((p) => `<p>${fanFormatText(p)}</p>`).join('')}
+        ${fanRefsHTML(msg.refs)}
       </div>
       <div class="fan-ai-msg__acts">
         <button type="button" class="fan-ai-act" data-act="copy">${fanSvgOf('edit')}复制</button>
@@ -139,66 +139,66 @@ function msgHTML(msg, index) {
     </div>`;
 }
 
-function renderChat() {
-  chatEl.innerHTML = history.map((m, i) => msgHTML(m, i)).join('');
-  welcomeEl.classList.toggle('is-hidden', history.length > 0);
+function fanRenderChat() {
+  fanChatEl.innerHTML = fanHistory.map((m, i) => fanMsgHTML(m, i)).join('');
+  fanWelcomeEl.classList.toggle('is-hidden', fanHistory.length > 0);
 }
 
-function appendMsg(msg, index) {
-  chatEl.insertAdjacentHTML('beforeend', msgHTML(msg, index));
-  welcomeEl.classList.add('is-hidden');
+function fanAppendMsg(msg, index) {
+  fanChatEl.insertAdjacentHTML('beforeend', fanMsgHTML(msg, index));
+  fanWelcomeEl.classList.add('is-hidden');
 }
 
-function showTyping() {
-  hideTyping();
-  typingEl = document.createElement('div');
-  typingEl.className = 'fan-ai-msg fan-ai-msg--ai fan-ai-typing';
-  typingEl.innerHTML = `
+function fanShowTyping() {
+  fanHideTyping();
+  fanTypingEl = document.createElement('div');
+  fanTypingEl.className = 'fan-ai-msg fan-ai-msg--ai fan-ai-typing';
+  fanTypingEl.innerHTML = `
     <p class="fan-ai-msg__name">看山</p>
     <div class="fan-ai-msg__bubble">
       <span class="fan-ai-typing__text">正在检索社区回答</span>
       <span class="fan-ai-dots"><i></i><i></i><i></i></span>
     </div>`;
-  chatEl.appendChild(typingEl);
-  scrollToEnd();
+  fanChatEl.appendChild(fanTypingEl);
+  fanScrollToEnd();
 }
 
-function hideTyping() {
-  if (typingEl) {
-    typingEl.remove();
-    typingEl = null;
+function fanHideTyping() {
+  if (fanTypingEl) {
+    fanTypingEl.remove();
+    fanTypingEl = null;
   }
 }
 
-function scrollToEnd(smooth = true) {
+function fanScrollToEnd(smooth = true) {
   window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
 }
 
 /* ---------- 本地问答匹配 ---------- */
-function matchAnswer(question) {
+function fanMatchAnswer(question) {
   const q = question.toLowerCase();
   let best = null;
   let bestScore = 0;
-  AI.qa.forEach((item) => {
+  fanAi.qa.forEach((item) => {
     const score = item.keywords.reduce((n, k) => n + (q.includes(String(k).toLowerCase()) ? 1 : 0), 0);
     if (score > bestScore) {
       bestScore = score;
       best = item;
     }
   });
-  const hit = best || AI.fallback;
+  const hit = best || fanAi.fallback;
   return { paras: hit.answer, refs: hit.refs || [] };
 }
 
-function save() {
-  if (history.length > 40) history = history.slice(-40);
-  fanStorage.set('fan_ai_chat', history);
+function fanSave() {
+  if (fanHistory.length > 40) fanHistory = fanHistory.slice(-40);
+  fanStorage.set('fan_ai_chat', fanHistory);
 }
 
 /* ---------- 优先真实 LLM，失败回退本地规则 ---------- */
-let fallbackNotified = false;
+let fanFallbackNotified = false;
 
-async function requestAnswer(question) {
+async function fanRequestAnswer(question) {
   const started = Date.now();
   try {
     const result = await fanFetchAIChat(question);
@@ -209,11 +209,11 @@ async function requestAnswer(question) {
     if (!paras.length) throw new Error('LLM 返回为空');
     return { paras, refs: [], source: 'llm' };
   } catch (err) {
-    const local = matchAnswer(question);
+    const local = fanMatchAnswer(question);
     const remain = Math.max(0, 550 - (Date.now() - started));
     if (remain) await fanSleep(remain);
-    if (!fallbackNotified) {
-      fallbackNotified = true;
+    if (!fanFallbackNotified) {
+      fanFallbackNotified = true;
       fanShowToast('LLM 暂不可用，本次使用本地检索回答', { type: 'info' });
     }
     return { ...local, source: 'local' };
@@ -221,50 +221,50 @@ async function requestAnswer(question) {
 }
 
 /* ---------- 发送 / 重新生成 ---------- */
-async function send(text) {
+async function fanSend(text) {
   const question = String(text || '').trim();
-  if (!question || waiting) return;
-  if (!AI) {
+  if (!question || fanWaiting) return;
+  if (!fanAi) {
     fanShowToast('看山数据未就绪，请刷新页面重试', { type: 'error' });
     return;
   }
-  history.push({ role: 'user', text: question });
-  appendMsg(history[history.length - 1], history.length - 1);
-  inputEl.value = '';
-  scrollToEnd();
+  fanHistory.push({ role: 'user', text: question });
+  fanAppendMsg(fanHistory[fanHistory.length - 1], fanHistory.length - 1);
+  fanInputEl.value = '';
+  fanScrollToEnd();
 
-  waiting = true;
-  showTyping();
-  const { paras, refs } = await requestAnswer(question);
-  hideTyping();
-  history.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
-  save();
-  appendMsg(history[history.length - 1], history.length - 1);
-  scrollToEnd();
-  waiting = false;
+  fanWaiting = true;
+  fanShowTyping();
+  const { paras, refs } = await fanRequestAnswer(question);
+  fanHideTyping();
+  fanHistory.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
+  fanSave();
+  fanAppendMsg(fanHistory[fanHistory.length - 1], fanHistory.length - 1);
+  fanScrollToEnd();
+  fanWaiting = false;
 }
 
-async function regenerate(index) {
-  if (waiting) return;
+async function fanRegenerate(index) {
+  if (fanWaiting) return;
   let question = '';
   for (let i = index - 1; i >= 0; i--) {
-    if (history[i].role === 'user') {
-      question = history[i].text;
+    if (fanHistory[i].role === 'user') {
+      question = fanHistory[i].text;
       break;
     }
   }
   if (!question) return;
-  history.splice(index, 1);
-  renderChat();
-  waiting = true;
-  showTyping();
-  const { paras, refs } = await requestAnswer(question);
-  hideTyping();
-  history.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
-  save();
-  renderChat();
-  scrollToEnd();
-  waiting = false;
+  fanHistory.splice(index, 1);
+  fanRenderChat();
+  fanWaiting = true;
+  fanShowTyping();
+  const { paras, refs } = await fanRequestAnswer(question);
+  fanHideTyping();
+  fanHistory.push({ role: 'ai', paras, refs, likes: 12 + Math.floor(Math.random() * 36), liked: false });
+  fanSave();
+  fanRenderChat();
+  fanScrollToEnd();
+  fanWaiting = false;
   fanShowToast('已重新生成回答', { type: 'success' });
 }
 
@@ -272,18 +272,18 @@ async function regenerate(index) {
 main.addEventListener('click', (e) => {
   const suggest = e.target.closest('[data-act="suggest"]');
   if (suggest) {
-    send(suggest.dataset.text);
+    fanSend(suggest.dataset.text);
     return;
   }
   const quick = e.target.closest('[data-prompt]');
   if (quick) {
-    send(quick.dataset.prompt);
+    fanSend(quick.dataset.prompt);
     return;
   }
   const actBtn = e.target.closest('.fan-ai-act');
   if (!actBtn) return;
   const msgEl = actBtn.closest('.fan-ai-msg');
-  const msg = history[Number(msgEl.dataset.index)];
+  const msg = fanHistory[Number(msgEl.dataset.index)];
   if (!msg) return;
   const act = actBtn.dataset.act;
   if (act === 'copy') {
@@ -294,22 +294,22 @@ main.addEventListener('click', (e) => {
     actBtn.classList.toggle('is-liked', msg.liked);
     actBtn.setAttribute('aria-pressed', String(msg.liked));
     actBtn.innerHTML = `${fanSvgOf(msg.liked ? 'heartFill' : 'heart')}<span data-agree-count>${msg.likes}</span>`;
-    save();
+    fanSave();
   } else if (act === 'regen') {
-    regenerate(Number(msgEl.dataset.index));
+    fanRegenerate(Number(msgEl.dataset.index));
   }
 });
 
 /* ---------- 输入 ---------- */
-formEl.addEventListener('submit', (e) => {
+fanFormEl.addEventListener('submit', (e) => {
   e.preventDefault();
-  send(inputEl.value);
-  inputEl.focus();
+  fanSend(fanInputEl.value);
+  fanInputEl.focus();
 });
-inputEl.addEventListener('keydown', (e) => {
+fanInputEl.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.isComposing) {
     e.preventDefault();
-    send(inputEl.value);
+    fanSend(fanInputEl.value);
   }
 });
 document.querySelector('.fan-ai-inputbar__mic').addEventListener('click', () => {
@@ -319,7 +319,7 @@ document.querySelector('.fan-ai-inputbar__mic').addEventListener('click', () => 
 /* ---------- 顶栏 ---------- */
 header.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="menu"]')) {
-    toggleDrawer(true);
+    fanToggleDrawer(true);
     return;
   }
   if (e.target.closest('[data-act="about"]')) {
@@ -336,7 +336,7 @@ header.addEventListener('click', async (e) => {
     return;
   }
   if (e.target.closest('[data-act="new"]')) {
-    if (!history.length) {
+    if (!fanHistory.length) {
       fanShowToast('当前已经是新对话', { type: 'info' });
       return;
     }
@@ -347,18 +347,18 @@ header.addEventListener('click', async (e) => {
       cancelText: '继续当前对话',
     });
     if (!ok) return;
-    history = [];
+    fanHistory = [];
     fanStorage.set('fan_ai_chat', []);
-    renderChat();
-    renderingWelcomeFallback();
+    fanRenderChat();
+    fanRenderingWelcomeFallback();
     fanShowToast('已开始新对话', { type: 'success' });
   }
 });
 
-function renderingWelcomeFallback() {
-  if (AI) {
-    greetingEl.textContent = AI.greeting.title;
-    suggestsEl.innerHTML = AI.suggests.map((s) => `
+function fanRenderingWelcomeFallback() {
+  if (fanAi) {
+    fanGreetingEl.textContent = fanAi.greeting.title;
+    fanSuggestsEl.innerHTML = fanAi.suggests.map((s) => `
       <button type="button" class="fan-ai-suggest" data-act="suggest" data-text="${fanEscapeHtml(s.text)}">
         <span>${fanEscapeHtml(s.text)}</span>${fanSvgOf('arrowUpRight')}
       </button>`).join('');
@@ -366,16 +366,16 @@ function renderingWelcomeFallback() {
 }
 
 /* ---------- 启动 ---------- */
-async function init() {
-  renderChat();
+async function fanInit() {
+  fanRenderChat();
   try {
-    AI = await fanFetchAI();
+    fanAi = await fanFetchAI();
   } catch (err) {
-    chatEl.appendChild(fanRenderError('看山数据加载失败', init));
+    fanChatEl.appendChild(fanRenderError('看山数据加载失败', fanInit));
     return;
   }
-  renderWelcome();
-  welcomeEl.classList.toggle('is-hidden', history.length > 0);
-  if (history.length) scrollToEnd(false);
+  fanRenderWelcome();
+  fanWelcomeEl.classList.toggle('is-hidden', fanHistory.length > 0);
+  if (fanHistory.length) fanScrollToEnd(false);
 }
-init();
+fanInit();
