@@ -26,7 +26,7 @@
 | `author` | TEXT | 作者昵称 |
 | `excerpt` | TEXT | 列表摘要 |
 | `likes` | INTEGER | 赞同数 |
-| `fan_comments` | INTEGER | 评论数 |
+| `comments` | INTEGER | 评论数 |
 | `status` | TEXT | `published` 已发布 / `pending` 待审核 |
 | `time` | TEXT | 创建时间（ISO） |
 | `data` | TEXT JSON | 扩展字段：`tags`、`detail`、`feed_order`、`is_feed`、`feed_from`、`images`、`discuss`、`feed_author`、`collects`、`answer_count`、`follow_count`、`view_count` |
@@ -118,9 +118,11 @@
 | `data/question_detail.json` | q1 问题详情、浏览数、标签 | 1 组 |
 | `fan_comments`（由 answers.json 导入） | 回答评论 | 18 条 |
 
+> 说明：首次启动的种子数据为 15 条问题；后续通过后台管理新增了 2 条演示数据（`q-1797572969200`「答辩演示：前后端联调测试问题」、`q-1797575866738`「1」），因此当前数据库与导出 SQL 中 `fan_questions` 共 17 条。
+
 当前导出 SQL 的数据量：
 
-- `fan_questions`：15
+- `fan_questions`：17（15 条种子 + 2 条后台新增演示数据）
 - `fan_answers`：12
 - `fan_users`：10
 - `fan_comments`：18

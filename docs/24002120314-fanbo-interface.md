@@ -2,7 +2,7 @@
 
 > 课程：高级网页设计 I
 > 后端路径：**路径 A（Node.js + SQLite）**
-> Base URL：`http://127.0.0.1:8080/api`
+> Base URL：`http://127.0.0.1:8314/api`
 > 数据格式：`application/json; charset=utf-8`
 > 静态回退：在 Live Server 等纯静态环境下，`js/api.js` 会自动回退到 `data/*.json`；后台与登录接口必须通过 `node server.js` 启动。
 
@@ -269,7 +269,7 @@ GET /api/questions?kw=熬夜
   "code": 0,
   "message": "ok",
   "data": {
-    "totals": { "questions": 15, "answers": 12, "users": 10, "pending": 5, "bannedUsers": 2 },
+    "totals": { "questions": 17, "answers": 12, "users": 10, "pending": 5, "bannedUsers": 2 },
     "trend": [
       { "label": "11/28", "questions": 2, "answers": 1 },
       { "label": "12/4", "questions": 2, "answers": 2 }
@@ -294,10 +294,10 @@ GET /api/questions?kw=熬夜
   "message": "ok",
   "data": {
     "list": [{ "id": "q1", "title": "人要怎样才能过好这一生？", "category": "人生", "author": "青夜", "excerpt": "先讲一个故事……", "detail": "我们这一代人……", "likes": 233, "comments": 24, "status": "published", "time": "2026-12-04T06:35:04.254Z" }],
-    "total": 15,
+    "total": 17,
     "page": 1,
     "size": 5,
-    "pages": 3
+    "pages": 4
   }
 }
 ```
