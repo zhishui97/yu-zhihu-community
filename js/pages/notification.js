@@ -46,21 +46,21 @@ let fanCurrentCat = '';
 
 /* ---------- 页面结构 ---------- */
 main.innerHTML = `
-  <div class="fan-msg-cats" id="msgCats" role="tablist" aria-label="消息分类">
+  <div class="fan-msg-cats" id="fanMsgCats" role="tablist" aria-label="消息分类">
     ${fanCats.map((c) => `
       <button type="button" class="fan-msg-cat" data-cat="${c.key}" role="tab" aria-selected="false">
         <span class="fan-msg-cat__icon">${fanSvgOf(c.icon)}</span>
         <span class="fan-msg-cat__label">${c.label}</span>
       </button>`).join('')}
   </div>
-  <div class="fan-msg-list" id="msgList" aria-live="polite"></div>`;
+  <div class="fan-msg-list" id="fanMsgList" aria-live="polite"></div>`;
 
 /* ---------- 状态 ---------- */
 let fanNotices = [];
 
 /* ---------- 数据加载 ---------- */
 async function fanLoadNotices() {
-  const listEl = document.getElementById('msgList');
+  const listEl = document.getElementById('fanMsgList');
   listEl.innerHTML = `
     <div class="fan-msg-skeleton" aria-hidden="true">
       ${'<div class="fan-msg-skeleton__row"><span class="fan-skeleton fan-skeleton--circle" style="width:48px;height:48px"></span><div><div class="fan-skeleton" style="width:220px;height:18px"></div><div class="fan-skeleton" style="width:280px;height:14px;margin-top:10px"></div></div></div>'.repeat(6)}
@@ -79,7 +79,7 @@ async function fanLoadNotices() {
 }
 
 /* ---------- 分类筛选 ---------- */
-document.getElementById('msgCats').addEventListener('click', (e) => {
+document.getElementById('fanMsgCats').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-cat]');
   if (!btn) return;
   fanCurrentCat = fanCurrentCat === btn.dataset.cat ? '' : btn.dataset.cat;
@@ -129,7 +129,7 @@ function fanNoticeHTML(n) {
 }
 
 function fanRenderList() {
-  const listEl = document.getElementById('msgList');
+  const listEl = document.getElementById('fanMsgList');
   const items = fanVisibleNotices();
   if (!items.length) {
     listEl.innerHTML = '';

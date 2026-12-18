@@ -26,8 +26,8 @@ const { main, header } = fanInitPage({
       <button type="button" class="fan-zh-icon-btn" data-act="menu" aria-label="打开菜单">
         ${fanSvgOf('menu')}
       </button>
-      <form class="fan-home-search" id="homeSearch" role="search">
-        <input class="fan-home-search__input" id="homeSearchInput" type="search"
+      <form class="fan-home-search" id="fanHomeSearch" role="search">
+        <input class="fan-home-search__input" id="fanHomeSearchInput" type="search"
           value="不要跟豆包说私密的话题" placeholder="搜索感兴趣的内容" autocomplete="off" aria-label="搜索内容">
         <button type="submit" class="fan-home-search__btn">搜索</button>
       </form>
@@ -42,8 +42,8 @@ header.addEventListener('click', (e) => {
 });
 
 /* ---------- 搜索 ---------- */
-const fanSearchForm = document.getElementById('homeSearch');
-const fanSearchInput = document.getElementById('homeSearchInput');
+const fanSearchForm = document.getElementById('fanHomeSearch');
+const fanSearchInput = document.getElementById('fanHomeSearchInput');
 
 /* 点击搜索栏（输入框或空白处）直接进入搜索页；点击右侧「搜索」仍按关键词提交 */
 fanSearchForm.addEventListener('click', (e) => {
@@ -69,7 +69,7 @@ const fanQueryChannel = fanGetQueryParam('channel');
 let fanCurrentChannel = fanChannels.includes(fanQueryChannel) ? fanQueryChannel : '推荐';
 
 main.innerHTML = `
-  <nav class="fan-home-tabs" id="homeTabs" aria-label="频道">
+  <nav class="fan-home-tabs" id="fanHomeTabs" aria-label="频道">
     ${fanChannels.map((c) => `
       <button type="button" class="fan-zh-tab${c === fanCurrentChannel ? ' is-active' : ''}" data-channel="${c}">${c}</button>`).join('')}
     <span class="fan-home-tabs__divider" aria-hidden="true"></span>
@@ -82,10 +82,14 @@ main.innerHTML = `
       <span data-refresh-text>下拉刷新</span>
     </div>
   </div>
-  <section class="fan-feed" id="feedList" aria-label="推荐内容"></section>
-  <div id="feedSentinel" aria-hidden="true"></div>`;
+  <section class="fan-feed" id="fanFeedList" aria-label="推荐内容"></section>
+  <div id="fanFeedSentinel" aria-hidden="true"></div>
+  <footer class="fan-home-footer" aria-label="页脚">
+    <p class="fan-home-footer__brand">彧 · 有问题，就会有答案</p>
+    <p class="fan-home-footer__owner">© 2026 高级网页设计 I 三级项目 · 24002120314 樊博</p>
+  </footer>`;
 
-const fanTabsEl = document.getElementById('homeTabs');
+const fanTabsEl = document.getElementById('fanHomeTabs');
 fanTabsEl.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-channel]');
   if (tab) {
@@ -342,7 +346,7 @@ let fanChannelData = null;
 let fanChannelPromise = null;
 
 function fanSetChannelMode(on) {
-  const listEl = document.getElementById('feedList');
+  const listEl = document.getElementById('fanFeedList');
   listEl.className = on ? 'fan-feed fan-feed--channel' : 'fan-feed';
   return listEl;
 }
@@ -378,7 +382,7 @@ async function fanRenderChannelView(channel) {
 }
 
 function fanRenderCurrentChannel() {
-  const listEl = document.getElementById('feedList');
+  const listEl = document.getElementById('fanFeedList');
   if (fanCurrentChannel === '推荐') {
     listEl.className = 'fan-feed';
     if (!fanFeedItems.length) {
@@ -406,7 +410,7 @@ function fanRenderCurrentChannel() {
 
 /* ---------- 分页渲染 ---------- */
 function fanRenderPage(pageIndex, append, source = fanFeedItems) {
-  const listEl = document.getElementById('feedList');
+  const listEl = document.getElementById('fanFeedList');
   const start = pageIndex * fanPageSize;
   const items = source.slice(start, start + fanPageSize);
   const html = items.map((item, i) => fanFeedHTML(item, start + i)).join('');
@@ -416,7 +420,7 @@ function fanRenderPage(pageIndex, append, source = fanFeedItems) {
 
 /* ---------- 数据加载 ---------- */
 async function fanLoadFirstPage({ force = false } = {}) {
-  const listEl = document.getElementById('feedList');
+  const listEl = document.getElementById('fanFeedList');
   listEl.className = 'fan-feed';
   listEl.innerHTML = fanSkeleton.repeat(3);
   try {
@@ -435,7 +439,7 @@ async function fanLoadFirstPage({ force = false } = {}) {
 async function fanLoadMore() {
   if (fanIsLoading || !fanHasMore || fanIsRefreshing || fanCurrentChannel !== '推荐') return;
   fanIsLoading = true;
-  const listEl = document.getElementById('feedList');
+  const listEl = document.getElementById('fanFeedList');
   const loading = fanRenderLoading('正在加载更多…');
   listEl.appendChild(loading);
   await fanSleep(500);
@@ -453,7 +457,7 @@ async function fanLoadMore() {
 }
 
 function fanInitInfiniteScroll() {
-  const sentinel = document.getElementById('feedSentinel');
+  const sentinel = document.getElementById('fanFeedSentinel');
   if (!sentinel) return;
   const io = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) fanLoadMore();

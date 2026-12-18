@@ -3,9 +3,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a1b1f">
-  <meta name="description" content="彧 - 移动端知识问答社区 · 后台管理">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1015">
+  <meta name="description" content="彧 - 知识问答社区 · PC 端后台管理">
   <title>彧 - 管理 - 24002120314 樊博</title>
   <link rel="icon" href="images/icons/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/fanbo.css">
@@ -15,11 +15,14 @@
     document.documentElement.setAttribute('data-theme', 'dark');
   </script>
 </head>
-<body>
-  <div class="fan-app" id="fan-app">
-    <header class="fan-header" id="fan-header"></header>
-    <main class="fan-main" id="fan-main"></main>
-    <footer class="fan-nav" id="fan-nav" aria-label="底部导航" role="navigation"></footer>
+<body class="fan-admin-body">
+  <div class="fan-admin-shell" id="fan-admin-shell">
+    <aside class="fan-admin-side" id="fan-admin-side" aria-label="后台导航"></aside>
+    <div class="fan-admin-stage">
+      <header class="fan-admin-top" id="fan-admin-top"></header>
+      <main class="fan-admin-content" id="fan-main"></main>
+      <footer class="fan-admin-foot">© 2026 彧 · 24002120314 樊博 · 高级网页设计 I 三级项目</footer>
+    </div>
   </div>
   <div class="fan-toast-root" id="fan-toast-root" aria-live="polite"></div>
   <div class="fan-modal-root" id="fan-modal-root"></div>

@@ -92,7 +92,7 @@ let fanFollowedCats = fanStorage.get('fan_followed_cats', []);       // 已关�
 /* ---------- 页面结构：活动轮播 + 吸顶 Tab + 搜索过滤 + 内容区 ---------- */
 main.innerHTML = `
   ${fanCarouselHTML()}
-  <div class="fan-tabs fan-explore-tabs" id="exploreTabs" role="tablist" aria-label="发现栏目">
+  <div class="fan-tabs fan-explore-tabs" id="fanExploreTabs" role="tablist" aria-label="发现栏目">
     ${fanTabs.map((t, i) => `
       <button type="button" class="fan-tabs__item${i === 0 ? ' is-active' : ''}" role="tab"
         data-tab="${t.key}" aria-selected="${i === 0}">${t.label}</button>`).join('')}
@@ -101,16 +101,16 @@ main.innerHTML = `
   <div class="fan-explore-filter">
     <div class="fan-explore-filter__input-wrap">
       ${fanSvgOf('search', 'fan-explore-filter__icon')}
-      <input type="search" id="exploreFilter" class="fan-explore-filter__input"
+      <input type="search" id="fanExploreFilter" class="fan-explore-filter__input"
         placeholder="搜索当前栏目" aria-label="搜索当前栏目" autocomplete="off">
     </div>
   </div>
-  <div id="exploreList" aria-live="polite"></div>`;
+  <div id="fanExploreList" aria-live="polite"></div>`;
 
 /* ---------- 栏目切换 ---------- */
 function fanSwitchTab(key) {
   fanCurrentTab = key;
-  const tabsEl = document.getElementById('exploreTabs');
+  const tabsEl = document.getElementById('fanExploreTabs');
   const idx = fanTabs.findIndex((t) => t.key === key);
   tabsEl.querySelector('.fan-tabs__indicator').style.setProperty('--tab-index', idx);
   tabsEl.querySelectorAll('[data-tab]').forEach((btn) => {
@@ -118,22 +118,22 @@ function fanSwitchTab(key) {
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-selected', String(active));
   });
-  document.getElementById('exploreFilter').value = '';
+  document.getElementById('fanExploreFilter').value = '';
   fanRenderTabContent(true);
 }
 
-document.getElementById('exploreTabs').addEventListener('click', (e) => {
+document.getElementById('fanExploreTabs').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-tab]');
   if (btn && btn.dataset.tab !== fanCurrentTab) fanSwitchTab(btn.dataset.tab);
 });
 
 /* ---------- 搜索过滤（防抖 220ms） ---------- */
-document.getElementById('exploreFilter').addEventListener('input', fanDebounce(() => {
+document.getElementById('fanExploreFilter').addEventListener('input', fanDebounce(() => {
   fanRenderTabContent(false);
 }, 220));
 
 function fanFilterItems(list) {
-  const kw = document.getElementById('exploreFilter').value.trim().toLowerCase();
+  const kw = document.getElementById('fanExploreFilter').value.trim().toLowerCase();
   if (!kw) return list;
   return list.filter((item) => {
     const hay = [item.title, item.desc, item.excerpt, item.name, item.author?.name]
@@ -144,7 +144,7 @@ function fanFilterItems(list) {
 
 /* ---------- 数据加载 ---------- */
 async function fanLoadData() {
-  const listEl = document.getElementById('exploreList');
+  const listEl = document.getElementById('fanExploreList');
   listEl.innerHTML = '';
   listEl.appendChild(fanRenderSkeleton());
   try {
@@ -172,7 +172,7 @@ function fanRenderSkeleton() {
 
 /* ---------- 渲染当前栏目 ---------- */
 function fanRenderTabContent(withSkeleton) {
-  const listEl = document.getElementById('exploreList');
+  const listEl = document.getElementById('fanExploreList');
   if (withSkeleton && fanCurrentTab !== 'hot' && fanCurrentTab !== 'yanxuan') {
     listEl.innerHTML = '';
     listEl.appendChild(fanRenderSkeleton());
@@ -337,7 +337,7 @@ main.addEventListener('click', (e) => {
   }
   const clearBtn = e.target.closest('[data-clear-filter]');
   if (clearBtn) {
-    document.getElementById('exploreFilter').value = '';
+    document.getElementById('fanExploreFilter').value = '';
     fanRenderTabContent(false);
   }
 });

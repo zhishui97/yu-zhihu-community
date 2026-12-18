@@ -1,69 +1,412 @@
-/* 24002120314 樊博 · 2026-12-04 · 后台管理样式 */
+/* 24002120314 樊博 · 2026-12-04 · 后台管理样式（PC 端） */
 /* ============================================================
-   彧（yù）· 后台管理页
-   管理员登录注册 / 数据概览 / 图表 / 三实体管理 / 编辑弹窗
+   彧（yù）· 后台管理页（PC 端控制台）
+   左侧固定导航 + 顶部栏 + 内容区
+   登录注册 / 数据概览 / 图表 / 三实体管理 / 编辑弹窗
    ============================================================ */
 
-/* ---------- 顶栏退出 ---------- */
-.fan-admin-logout {
+body.fan-admin-body {
+  min-width: 1180px;
+  background:
+    radial-gradient(900px 420px at 88% -10%, rgba(85, 142, 255, 0.12), transparent 62%),
+    #0f1015;
+}
+
+/* ============================================================
+   一、整体骨架：侧栏 + 顶栏 + 内容区
+   ============================================================ */
+.fan-admin-shell {
+  display: flex;
+  min-height: 100dvh;
+}
+.fan-admin-side {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 232px;
+  height: 100dvh;
+  padding: 22px 14px 18px;
+  background: #15161c;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+.fan-admin-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.fan-admin-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 68px;
+  padding: 0 32px;
+  background: rgba(15, 16, 21, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.fan-admin-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 26px 32px 44px;
+}
+.fan-admin-foot {
+  padding: 14px 32px 22px;
+  font-size: 12px;
+  color: var(--fan-text-3);
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.fan-admin-shell--auth .fan-admin-foot {
   display: none;
+}
+
+/* 侧栏品牌 */
+.fan-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 22px;
+}
+.fan-admin-brand__logo {
+  display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  height: 30px;
+  width: 40px;
+  height: 40px;
+  color: #ffffff;
+  background: var(--fan-gradient);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(63, 110, 245, 0.35);
+}
+.fan-admin-brand__logo .fan-icon {
+  width: 21px;
+  height: 21px;
+}
+.fan-admin-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.fan-admin-brand__text b {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #f4f5f7;
+  letter-spacing: 0.2px;
+}
+.fan-admin-brand__text small {
+  margin-top: 3px;
+  font-size: 9.5px;
+  letter-spacing: 1.4px;
+  color: var(--fan-text-3);
+}
+
+/* 侧栏导航 */
+.fan-admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+}
+.fan-admin-nav__label {
+  padding: 10px 10px 6px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--fan-text-3);
+}
+.fan-admin-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
   padding: 0 12px;
+  font-size: 13.5px;
+  color: var(--fan-text-2);
+  text-align: left;
+  border-radius: 10px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.fan-admin-nav__item:hover {
+  color: #f4f5f7;
+  background: rgba(255, 255, 255, 0.05);
+}
+.fan-admin-nav__item.is-active {
+  color: #ffffff;
+  font-weight: 600;
+  background: var(--fan-primary-soft);
+}
+.fan-admin-nav__item.is-active::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  bottom: 11px;
+  left: 0;
+  width: 3px;
+  background: var(--fan-primary);
+  border-radius: 0 3px 3px 0;
+}
+.fan-admin-nav__icon {
+  display: flex;
+  flex: none;
+}
+.fan-admin-nav__icon .fan-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* 侧栏底部：管理员 + 退出 */
+.fan-admin-side__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.fan-admin-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 12px;
+}
+.fan-admin-user__avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.fan-admin-user__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.fan-admin-user__meta b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f5f7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan-admin-user__meta span {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--fan-text-3);
+}
+.fan-admin-side__link,
+.fan-admin-side__logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
   font-size: 12.5px;
-  color: #a7aab4;
-  border: 1px solid var(--fan-border);
-  border-radius: 999px;
+  color: var(--fan-text-2);
+  text-align: left;
+  border-radius: 9px;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
-.fan-admin-logout.is-show {
-  display: inline-flex;
+.fan-admin-side__link .fan-icon,
+.fan-admin-side__logout .fan-icon {
+  width: 16px;
+  height: 16px;
 }
-.fan-admin-logout:active {
+.fan-admin-side__link:hover {
+  color: #f4f5f7;
+  background: rgba(255, 255, 255, 0.05);
+}
+.fan-admin-side__logout:hover {
   color: var(--fan-danger);
-  border-color: rgba(224, 91, 87, 0.4);
+  background: var(--fan-danger-soft);
+}
+
+/* 顶栏 */
+.fan-admin-top__title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.fan-admin-top__title h1 {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: #f4f5f7;
+}
+.fan-admin-top__title p {
+  font-size: 12px;
+  color: var(--fan-text-3);
+}
+.fan-admin-top__title p span {
+  margin: 0 4px;
+  color: rgba(255, 255, 255, 0.22);
+}
+.fan-admin-top__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fan-admin-top__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  color: var(--fan-text-2);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--fan-border);
+  border-radius: 9px;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.fan-admin-top__btn .fan-icon {
+  width: 15px;
+  height: 15px;
+}
+.fan-admin-top__btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 /* ============================================================
-   一、登录 / 注册
+   二、登录 / 注册（PC 双栏）
    ============================================================ */
+.fan-admin-shell--auth .fan-admin-side,
+.fan-admin-shell--auth .fan-admin-top {
+  display: none;
+}
+.fan-admin-shell--auth .fan-admin-content {
+  max-width: none;
+  padding: 0;
+}
 .fan-admin-auth {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(100dvh - var(--fan-header-h) - 40px);
-  padding: 16px 2px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(380px, 440px);
+  gap: 28px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 40px 32px;
 }
 .fan-admin-auth__brand {
+  position: relative;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin-bottom: 24px;
-  text-align: center;
+  justify-content: center;
+  padding: 48px;
+  overflow: hidden;
+  background:
+    radial-gradient(520px 320px at 86% 8%, rgba(85, 142, 255, 0.28), transparent 65%),
+    radial-gradient(420px 300px at 0% 100%, rgba(183, 156, 255, 0.16), transparent 65%),
+    #171922;
+  border: 1px solid var(--fan-border);
+  border-radius: 22px;
 }
 .fan-admin-auth__logo {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  color: var(--fan-primary);
-  background: var(--fan-primary-soft);
-  border-radius: 18px;
+  width: 56px;
+  height: 56px;
+  color: #ffffff;
+  background: var(--fan-gradient);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(63, 110, 245, 0.35);
 }
 .fan-admin-auth__logo .fan-icon {
-  width: 30px;
-  height: 30px;
+  width: 27px;
+  height: 27px;
+}
+.fan-admin-auth__eyebrow {
+  margin-top: 26px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #8eaaff;
 }
 .fan-admin-auth__brand h1 {
-  margin-top: 13px;
-  font-size: 24px;
+  margin-top: 10px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f6f7fa;
+}
+.fan-admin-auth__lead {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--fan-text-2);
+}
+.fan-admin-auth__points {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 34px;
+  list-style: none;
+}
+.fan-admin-auth__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fan-text-3);
+}
+.fan-admin-auth__points .fan-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: #8eaaff;
+}
+.fan-admin-auth__points b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #eef0f5;
+}
+.fan-admin-auth__foot {
+  margin-top: 38px;
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+  color: var(--fan-text-3);
+}
+.fan-admin-auth__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 38px 34px;
+  background: #17181e;
+  border: 1px solid var(--fan-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+.fan-admin-auth__card h2 {
+  font-size: 21px;
   font-weight: 700;
   color: #f4f5f7;
 }
-.fan-admin-auth__brand p {
-  margin-top: 5px;
-  font-size: 13px;
+.fan-admin-auth__sub {
+  margin-top: 6px;
+  margin-bottom: 22px;
+  font-size: 12.5px;
   color: var(--fan-text-3);
 }
 .fan-admin-auth__tabs {
@@ -71,63 +414,26 @@
   gap: 4px;
   margin-bottom: 18px;
   padding: 4px;
-  background: #26262c;
+  background: #20222a;
   border-radius: 10px;
 }
 .fan-admin-auth__tabs button {
   flex: 1;
-  height: 36px;
+  height: 38px;
   font-size: 13.5px;
   color: var(--fan-text-2);
   border-radius: 8px;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 .fan-admin-auth__tabs button.is-active {
   color: #ffffff;
   font-weight: 600;
-  background: #3a3b42;
+  background: #343744;
 }
 .fan-admin-auth__form {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.fan-admin-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12.5px;
-  color: var(--fan-text-2);
-}
-.fan-admin-field > span {
-  padding-left: 2px;
-}
-.fan-admin-field em {
-  margin-left: 2px;
-  font-style: normal;
-  color: var(--fan-danger);
-}
-.fan-admin-field .fan-input {
-  width: 100%;
-  height: 42px;
-  padding: 0 13px;
-  font-size: 14px;
-  color: #f4f5f7;
-  background: #26262c;
-  border: 1px solid var(--fan-border);
-  border-radius: 10px;
-  outline: none;
-}
-.fan-admin-field .fan-textarea {
-  height: auto;
-  min-height: 74px;
-  padding: 10px 13px;
-  line-height: 1.6;
-  resize: vertical;
-}
-.fan-admin-field .fan-input:focus,
-.fan-admin-field .fan-textarea:focus {
-  border-color: var(--fan-primary);
-  box-shadow: 0 0 0 3px var(--fan-primary-soft);
 }
 .fan-admin-auth__error,
 .fan-admin-editor__error {
@@ -147,82 +453,68 @@
   text-align: center;
 }
 .fan-admin-auth__hint b {
-  color: var(--fan-text-2);
   font-weight: 500;
+  color: var(--fan-text-2);
 }
-
-/* ============================================================
-   二、主体头部 / Tabs
-   ============================================================ */
-.fan-admin-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 2px 2px 14px;
+.fan-admin-auth__back {
+  margin-top: 18px;
+  text-align: center;
 }
-.fan-admin-head__hello {
-  display: flex;
+.fan-admin-auth__back a {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 12.5px;
   color: var(--fan-text-3);
+  transition: color 0.18s ease;
 }
-.fan-admin-head__hello .fan-icon {
+.fan-admin-auth__back a:hover {
+  color: var(--fan-text);
+}
+.fan-admin-auth__back .fan-icon {
   width: 14px;
   height: 14px;
 }
-.fan-admin-head__title {
-  margin-top: 5px;
-  font-size: 22px;
-  font-weight: 700;
-  color: #f4f5f7;
-}
-.fan-admin-refresh {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  color: #e8e9ee;
-  background: #26262c;
-  border-radius: 50%;
-}
-.fan-admin-refresh .fan-icon {
-  width: 18px;
-  height: 18px;
-}
-.fan-admin-refresh:active {
-  background: #3a3b42;
-}
-.fan-admin-tabs {
+
+/* 表单字段（登录 + 编辑弹窗共用） */
+.fan-admin-field {
   display: flex;
-  gap: 4px;
-  margin-bottom: 14px;
-  padding: 4px;
-  overflow-x: auto;
-  background: #26262c;
-  border-radius: 10px;
-  scrollbar-width: none;
-}
-.fan-admin-tabs::-webkit-scrollbar {
-  display: none;
-}
-.fan-admin-tab {
-  flex: 1;
-  min-width: 70px;
-  height: 36px;
-  padding: 0 8px;
-  font-size: 13px;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
   color: var(--fan-text-2);
-  white-space: nowrap;
-  border-radius: 8px;
 }
-.fan-admin-tab.is-active {
-  color: #ffffff;
-  font-weight: 600;
-  background: #3a3b42;
+.fan-admin-field > span {
+  padding-left: 1px;
+}
+.fan-admin-field em {
+  margin-left: 2px;
+  font-style: normal;
+  color: var(--fan-danger);
+}
+.fan-admin-field .fan-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  font-size: 13.5px;
+  color: #f4f5f7;
+  background: #20222a;
+  border: 1px solid var(--fan-border);
+  border-radius: 9px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.fan-admin-field .fan-textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.fan-admin-field .fan-input:focus,
+.fan-admin-field .fan-textarea:focus {
+  border-color: var(--fan-primary);
+  box-shadow: 0 0 0 3px var(--fan-primary-soft);
 }
 
 /* ============================================================
@@ -230,67 +522,108 @@
    ============================================================ */
 .fan-admin-stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
 }
 .fan-admin-stat {
-  padding: 14px;
-  background: #26262c;
-  border: none;
-  border-radius: 10px;
+  padding: 18px 20px;
+  background: #17191f;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+}
+.fan-admin-stat--skeleton {
+  min-height: 122px;
+}
+.fan-admin-stat__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 .fan-admin-stat__label {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--fan-text-3);
 }
+.fan-admin-stat__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: #8eaaff;
+  background: var(--fan-primary-soft);
+  border-radius: 9px;
+}
+.fan-admin-stat__icon .fan-icon {
+  width: 17px;
+  height: 17px;
+}
 .fan-admin-stat__value {
-  margin: 6px 0 3px;
-  font-size: 24px;
+  margin: 12px 0 4px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.1;
   color: #f4f5f7;
   font-variant-numeric: tabular-nums;
 }
 .fan-admin-stat__hint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--fan-text-3);
 }
 .fan-admin-stat.is-warn .fan-admin-stat__value {
   color: var(--fan-warning);
 }
+.fan-admin-stat.is-warn .fan-admin-stat__icon {
+  color: var(--fan-warning);
+  background: var(--fan-warning-soft);
+}
+
+.fan-admin-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
 .fan-admin-chart-card {
-  margin-bottom: 12px;
-  padding: 14px 14px 10px;
-  background: #26262c;
-  border-radius: 10px;
+  padding: 20px 22px 16px;
+  background: #17191f;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
 }
 .fan-admin-chart-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
 }
 .fan-admin-chart-head h2 {
   font-size: 15.5px;
   font-weight: 600;
   color: #f4f5f7;
 }
+.fan-admin-chart-head p {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--fan-text-3);
+}
 .fan-admin-legend {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 11.5px;
+  gap: 14px;
+  padding-top: 3px;
+  font-size: 12px;
   color: var(--fan-text-3);
 }
 .fan-admin-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 .fan-admin-legend i {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 2px;
 }
 .fan-admin-legend i.is-q {
@@ -300,76 +633,179 @@
   background: #b79cff;
 }
 .fan-admin-chart-wrap {
-  margin-top: 8px;
+  margin-top: 14px;
 }
 .fan-admin-chart-wrap canvas {
   display: block;
   width: 100%;
-  height: 180px;
+  height: 260px;
 }
 .fan-admin-chart-note {
-  margin-top: 6px;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--fan-text-3);
-}
-.fan-admin-dash-tip {
-  padding: 2px 2px 6px;
-}
-.fan-admin-dash-tip p {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  font-size: 12px;
+  margin-top: 8px;
+  font-size: 11.5px;
   line-height: 1.6;
   color: var(--fan-text-3);
 }
-.fan-admin-dash-tip .fan-icon {
+.fan-admin-dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fan-admin-info-card {
+  padding: 18px 20px;
+  background: #17191f;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+}
+.fan-admin-info-card h2 {
+  margin-bottom: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #f4f5f7;
+}
+.fan-admin-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fan-admin-quick__item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.fan-admin-quick__item:hover {
+  background: rgba(85, 142, 255, 0.1);
+  border-color: rgba(85, 142, 255, 0.28);
+}
+.fan-admin-quick__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #8eaaff;
+  background: var(--fan-primary-soft);
+  border-radius: 9px;
+}
+.fan-admin-quick__icon .fan-icon {
+  width: 17px;
+  height: 17px;
+}
+.fan-admin-quick__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fan-admin-quick__text b {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f5f7;
+}
+.fan-admin-quick__text small {
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+}
+.fan-admin-quick__item > .fan-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--fan-text-3);
+}
+.fan-admin-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  list-style: none;
+}
+.fan-admin-info-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+}
+.fan-admin-info-list span {
+  color: var(--fan-text-3);
+}
+.fan-admin-info-list b {
+  font-weight: 500;
+  color: #e8e9ee;
+  text-align: right;
+  word-break: break-all;
+}
+.fan-admin-info-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--fan-text-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.fan-admin-info-tip .fan-icon {
   flex: none;
   width: 14px;
   height: 14px;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 /* ============================================================
-   四、三实体列表
+   四、三实体管理（PC 表格：div + grid 实现）
    ============================================================ */
 .fan-admin-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-.fan-admin-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 .fan-admin-toolbar__head {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
+  gap: 16px;
 }
 .fan-admin-toolbar__head h2 {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 650;
   color: #f4f5f7;
 }
 .fan-admin-toolbar__head p {
-  margin-top: 3px;
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 12.5px;
   color: var(--fan-text-3);
+}
+.fan-admin-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .fan-admin-search {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  width: 290px;
   height: 38px;
-  padding: 0 12px;
+  padding: 0 13px;
   color: var(--fan-text-3);
-  background: #26262c;
+  background: #17191f;
   border: 1px solid var(--fan-border);
-  border-radius: 999px;
+  border-radius: 9px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.fan-admin-search:focus-within {
+  border-color: var(--fan-primary);
+  box-shadow: 0 0 0 3px var(--fan-primary-soft);
 }
 .fan-admin-search .fan-icon {
   flex: none;
@@ -392,80 +828,160 @@
 .fan-admin-search input::-webkit-search-cancel-button {
   display: none;
 }
+.fan-admin-add {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.fan-admin-add .fan-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.fan-admin-table {
+  overflow-x: auto;
+  background: #17191f;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+}
+.fan-admin-table__head,
+.fan-admin-item.fan-admin-row {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  min-width: 1020px;
+  padding-right: 20px;
+  padding-left: 20px;
+}
+.fan-admin-row--questions {
+  grid-template-columns: minmax(280px, 2.5fr) 92px 106px 86px 140px 112px 112px;
+}
+.fan-admin-row--answers {
+  grid-template-columns: minmax(300px, 2.6fr) 110px 86px 86px 112px 112px;
+}
+.fan-admin-row--users {
+  grid-template-columns: minmax(280px, 2.4fr) 108px 86px 150px 112px 112px;
+}
+.fan-admin-table__head {
+  height: 46px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fan-text-3);
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.fan-admin-table__head > span {
+  min-width: 0;
+  white-space: nowrap;
+}
+.fan-admin-table__head > span:last-child {
+  text-align: right;
+}
 .fan-admin-entity-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
-.fan-admin-item {
+.fan-admin-item.fan-admin-row {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  animation: fan-rise 0.3s var(--fan-ease) both;
+  transition: background-color 0.16s ease;
+}
+.fan-admin-item.fan-admin-row:last-child {
+  border-bottom: none;
+}
+.fan-admin-item.fan-admin-row:hover {
+  background: rgba(255, 255, 255, 0.022);
+}
+.fan-admin-cell {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fan-text-2);
+}
+.fan-admin-cell--main {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px;
-  background: #26262c;
-  border: none;
-  border-radius: 10px;
-  animation: fan-rise 0.35s var(--fan-ease) both;
-}
-.fan-admin-item--user {
-  align-items: center;
-}
-.fan-admin-item__body {
-  flex: 1;
+  flex-direction: column;
+  gap: 5px;
   min-width: 0;
 }
-.fan-admin-item__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 7px;
-  font-size: 11.5px;
+.fan-admin-cell--muted {
+  font-size: 12.5px;
   color: var(--fan-text-3);
 }
+.fan-admin-cell--actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.fan-admin-cell--actions .fan-btn {
+  min-width: 0;
+  padding: 5px 11px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.fan-btn--danger-outline {
+  color: var(--fan-danger);
+  background: transparent;
+  border: 1px solid rgba(224, 91, 87, 0.35);
+}
+.fan-btn--danger-outline:hover {
+  background: var(--fan-danger-soft);
+}
 .fan-admin-item__title {
-  margin-bottom: 5px;
-  font-size: 15.5px;
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
   color: #f4f5f7;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
 }
 .fan-admin-item__excerpt {
   display: -webkit-box;
   overflow: hidden;
   font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--fan-text-2);
-  -webkit-line-clamp: 2;
+  line-height: 1.55;
+  color: var(--fan-text-3);
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
 }
-.fan-admin-item__stats {
-  margin-top: 8px;
-  font-size: 11.5px;
+.fan-admin-item__id {
+  font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+  font-size: 11px;
   color: var(--fan-text-3);
+  opacity: 0.8;
 }
-.fan-admin-item__actions {
-  display: flex;
+.fan-admin-user-cell {
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+}
+.fan-admin-user-cell .fan-admin-user__avatar {
   flex: none;
-  flex-direction: column;
-  gap: 6px;
-}
-.fan-admin-item__actions .fan-btn {
-  min-width: 46px;
-}
-.fan-admin-user-avatar {
-  flex: none;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
+}
+.fan-admin-user-cell__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 .fan-admin-status {
   display: inline-flex;
   align-items: center;
-  height: 19px;
-  padding: 0 7px;
-  font-size: 10.5px;
-  border-radius: 4px;
+  height: 23px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  border-radius: 6px;
+  white-space: nowrap;
 }
 .fan-admin-status--ok {
   color: var(--fan-success);
@@ -479,50 +995,53 @@
   color: var(--fan-danger);
   background: var(--fan-danger-soft);
 }
-.fan-btn--danger-outline {
-  color: var(--fan-danger);
-  background: transparent;
-  border: 1px solid rgba(224, 91, 87, 0.35);
-}
-.fan-btn--danger-outline:active {
-  background: var(--fan-danger-soft);
-}
 .fan-admin-pager {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 2px 0;
-  font-size: 12px;
+  gap: 12px;
+  font-size: 12.5px;
   color: var(--fan-text-3);
+}
+.fan-admin-pager__btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fan-admin-pager__now {
+  min-width: 52px;
+  text-align: center;
+  color: var(--fan-text-2);
 }
 .fan-admin-pager .fan-btn:disabled {
   opacity: 0.35;
 }
 .fan-admin-empty {
-  padding: 34px 16px;
+  padding: 64px 20px;
   text-align: center;
-  background: #26262c;
-  border-radius: 10px;
 }
 .fan-admin-empty p {
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--fan-text-2);
 }
 .fan-admin-empty span {
   display: block;
-  margin-top: 5px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 12.5px;
   color: var(--fan-text-3);
 }
-.fan-admin-list-skeleton {
-  padding: 14px;
-  background: #26262c;
-  border-radius: 10px;
+.fan-admin-row-skeleton {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+.fan-admin-row-skeleton:last-child {
+  border-bottom: none;
 }
 .fan-admin-error {
-  padding: 20px 6px;
-  font-size: 13px;
+  padding: 40px 16px;
+  font-size: 13.5px;
   color: var(--fan-danger);
   text-align: center;
 }
@@ -534,30 +1053,86 @@
   z-index: 130;
 }
 .fan-admin-editor {
-  width: calc(100% - 28px);
-  max-width: 360px;
-  max-height: 84vh;
-  padding: 18px;
-  overflow-y: auto;
-  background: #1f2026;
-  border: 1px solid var(--fan-border);
-  border-radius: 16px;
+  width: min(660px, calc(100vw - 48px));
+  max-width: 660px;
+  max-height: 86vh;
+  padding: 24px 28px 22px;
+  background: #1a1c23;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+}
+.fan-admin-editor__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 .fan-admin-editor .fan-modal__title {
-  margin-bottom: 14px;
-  font-size: 17px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  color: #f4f5f7;
+  text-align: left;
+}
+.fan-admin-editor__head p {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--fan-text-3);
+}
+.fan-admin-editor__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--fan-text-3);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.fan-admin-editor__close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.fan-admin-editor__close .fan-icon {
+  width: 16px;
+  height: 16px;
 }
 .fan-admin-editor__form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+.fan-admin-field--full {
+  grid-column: 1 / -1;
+}
+.fan-admin-editor__error {
+  grid-column: 1 / -1;
 }
 .fan-admin-editor__actions {
   display: flex;
+  grid-column: 1 / -1;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
   margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
-.fan-admin-editor__error {
-  margin-top: -2px;
+.fan-admin-editor__actions .fan-btn {
+  min-width: 84px;
+}
+
+/* 后台页 Toast 不预留底部导航高度 */
+.fan-admin-body .fan-toast-root {
+  padding-bottom: 36px;
+}
+
+/* 减少动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .fan-admin-item.fan-admin-row {
+    animation: none;
+  }
 }

@@ -27,8 +27,8 @@ const fanQid = fanGetQueryParam('id') || 'q1';
 const { main } = fanInitPage({ back: true, nav: false, title: '问题详情' });
 
 main.innerHTML = `
-  <section id="questionCard" aria-label="问题内容"></section>
-  <section class="fan-answers" id="answerList" aria-label="回答列表"></section>`;
+  <section id="fanQuestionCard" aria-label="问题内容"></section>
+  <section class="fan-answers" id="fanAnswerList" aria-label="回答列表"></section>`;
 
 /* ---------- 底部写回答操作栏 ---------- */
 const fanBookmarked = fanStorage.get('fan_bookmarks', []).includes(fanQid);
@@ -92,8 +92,8 @@ const fanAnswerSkeleton = `
 
 /* ---------- 数据加载 ---------- */
 async function fanLoadQuestion() {
-  const cardEl = document.getElementById('questionCard');
-  const listEl = document.getElementById('answerList');
+  const cardEl = document.getElementById('fanQuestionCard');
+  const listEl = document.getElementById('fanAnswerList');
   cardEl.innerHTML = fanQuestionSkeleton;
   listEl.innerHTML = fanAnswerSkeleton.repeat(3);
   try {
@@ -109,7 +109,7 @@ async function fanLoadQuestion() {
 
 /* ---------- 问题卡片 ---------- */
 function fanRenderQuestion(q) {
-  const cardEl = document.getElementById('questionCard');
+  const cardEl = document.getElementById('fanQuestionCard');
   cardEl.innerHTML = `
     <article class="fan-card fan-qcard">
       <div class="fan-qcard__tags">${q.tags.map((t) => `<span class="fan-tag"># ${fanEscapeHtml(t)}</span>`).join('')}</div>
@@ -130,7 +130,7 @@ function fanRenderQuestion(q) {
 
 /* ---------- 回答列表 ---------- */
 function fanRenderAnswers(answers) {
-  const listEl = document.getElementById('answerList');
+  const listEl = document.getElementById('fanAnswerList');
   listEl.innerHTML = `
     <div class="fan-answers__head">
       <h2 class="fan-answers__title">${answers.length} 个回答</h2>

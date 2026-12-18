@@ -66,7 +66,7 @@ cd yu
 node server.js
 ```
 
-首次启动会自动创建 `data/yu.db` 并从 `data/admin.json` 等种子数据建库；浏览器访问 <http://127.0.0.1:8080/>。
+首次启动会自动创建 `data/yu.db` 并从 `data/admin.json` 等种子数据建库；浏览器访问 <http://127.0.0.1:8314/>。
 
 - 前台列表、详情、搜索、回答详情都请求 `/api/*`；
 - 后台管理登录、三实体 CRUD、统计图表都写入 SQLite；
@@ -315,7 +315,7 @@ docs: README 同步直答页（13 个页面 / 14 个交互 / 8 个接口）
 
 ## 11. 路径 A 后端、LLM 与文档（2026-12 更新）
 
-- **后端**：`server.js`，Node 24 + 内置 `node:sqlite`，零第三方依赖；静态资源与 API 同端口 `8080`。
+- **后端**：`server.js`，Node 24 + 内置 `node:sqlite`，零第三方依赖；静态资源与 API 同端口 `8314`。
 - **数据库**：[docs/24002120314-fanbo-database.md](docs/24002120314-fanbo-database.md)，SQL 导出 [database/yu.sql](database/yu.sql)；`data/yu.db` 首次启动自动建库。
 - **接口**：[docs/24002120314-fanbo-interface.md](docs/24002120314-fanbo-interface.md)，统一 `{ code, message, data }` 响应。
 - **后台**：管理员登录/注册 `admin / 123456`，问题/回答/用户三实体 CRUD、搜索分页、统计与 Canvas 图表；数据写入 SQLite，后台改动会同步到前台接口。

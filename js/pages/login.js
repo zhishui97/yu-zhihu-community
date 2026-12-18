@@ -30,56 +30,56 @@ main.innerHTML = `
       <p class="fan-login__slogan">发现更大的世界 · 成为更好的自己</p>
     </div>
     <div class="fan-card fan-login__card">
-      <div class="fan-segment" id="authSegment" role="tablist" aria-label="登录或注册">
+      <div class="fan-segment" id="fanAuthSegment" role="tablist" aria-label="登录或注册">
         <button type="button" class="fan-segment__item is-active" data-seg="login" role="tab" aria-selected="true">登录</button>
         <button type="button" class="fan-segment__item" data-seg="register" role="tab" aria-selected="false">注册</button>
         <span class="fan-segment__thumb" aria-hidden="true"></span>
       </div>
-      <div id="authForm"></div>
+      <div id="fanAuthForm"></div>
     </div>
     <button type="button" class="fan-btn fan-btn--ghost fan-login__guest" data-goto="index.html">随便逛逛（游客模式）</button>
     <p class="fan-login__foot">登录即代表同意《用户协议》与《隐私政策》</p>
   </div>`;
 
-const fanFormWrap = document.getElementById('authForm');
+const fanFormWrap = document.getElementById('fanAuthForm');
 let fanCodeTimer = null;
 
 /* ---------- 表单渲染 ---------- */
 function fanRenderLoginForm() {
   return `
-  <div class="fan-tabs fan-login-tabs" id="loginTabs" role="tablist" aria-label="登录方式">
+  <div class="fan-tabs fan-login-tabs" id="fanLoginTabs" role="tablist" aria-label="登录方式">
     <button type="button" class="fan-tabs__item is-active" data-lt="code" role="tab" aria-selected="true">验证码登录</button>
     <button type="button" class="fan-tabs__item" data-lt="password" role="tab" aria-selected="false">密码登录</button>
     <span class="fan-tabs__indicator" style="--tab-count:2;--tab-index:0" aria-hidden="true"></span>
   </div>
-  <form id="loginCodeForm" novalidate>
+  <form id="fanLoginCodeForm" novalidate>
     <div class="fan-field">
-      <label class="fan-field__label" for="loginPhone">手机号</label>
-      <input type="tel" id="loginPhone" class="fan-input" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel">
+      <label class="fan-field__label" for="fanLoginPhone">手机号</label>
+      <input type="tel" id="fanLoginPhone" class="fan-input" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel">
     </div>
     <div class="fan-field">
-      <label class="fan-field__label" for="loginCode">验证码</label>
+      <label class="fan-field__label" for="fanLoginCode">验证码</label>
       <div class="fan-code-row">
-        <input type="text" id="loginCode" class="fan-input" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code">
-        <button type="button" class="fan-btn fan-btn--soft" id="codeBtn" data-act="send-code">获取验证码</button>
+        <input type="text" id="fanLoginCode" class="fan-input" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code">
+        <button type="button" class="fan-btn fan-btn--soft" id="fanCodeBtn" data-act="send-code">获取验证码</button>
       </div>
     </div>
     <button type="submit" class="fan-btn fan-btn--primary fan-btn--block fan-btn--lg">登录</button>
   </form>
-  <form id="loginPwdForm" hidden novalidate>
+  <form id="fanLoginPwdForm" hidden novalidate>
     <div class="fan-field">
       <label class="fan-field__label" for="fanLoginAccount">手机号 / 邮箱</label>
       <input type="text" id="fanLoginAccount" class="fan-input" maxlength="40" placeholder="请输入手机号或邮箱" autocomplete="username">
     </div>
     <div class="fan-field">
-      <label class="fan-field__label" for="loginPassword">密码</label>
-      <input type="password" id="loginPassword" class="fan-input" maxlength="20" placeholder="6-20 位密码" autocomplete="current-password">
+      <label class="fan-field__label" for="fanLoginPassword">密码</label>
+      <input type="password" id="fanLoginPassword" class="fan-input" maxlength="20" placeholder="6-20 位密码" autocomplete="current-password">
     </div>
     <div class="fan-field">
-      <label class="fan-field__label" for="loginCaptcha">图形验证码</label>
+      <label class="fan-field__label" for="fanLoginCaptcha">图形验证码</label>
       <div class="fan-captcha-row">
-        <input type="text" id="loginCaptcha" class="fan-input" maxlength="4" placeholder="4 位字符" autocomplete="off">
-        <canvas class="fan-captcha-canvas" id="loginCaptchaCanvas" width="96" height="38" data-captcha title="点击刷新验证码"></canvas>
+        <input type="text" id="fanLoginCaptcha" class="fan-input" maxlength="4" placeholder="4 位字符" autocomplete="off">
+        <canvas class="fan-captcha-canvas" id="fanLoginCaptchaCanvas" width="96" height="38" data-captcha title="点击刷新验证码"></canvas>
       </div>
     </div>
     <button type="submit" class="fan-btn fan-btn--primary fan-btn--block fan-btn--lg">登录</button>
@@ -88,33 +88,33 @@ function fanRenderLoginForm() {
 
 function fanRenderRegisterForm() {
   return `
-  <form id="registerForm" novalidate>
+  <form id="fanRegisterForm" novalidate>
     <div class="fan-field">
-      <label class="fan-field__label" for="regName">用户名</label>
-      <input type="text" id="regName" class="fan-input" maxlength="12" placeholder="2-12 位中英文、数字或下划线" autocomplete="username">
+      <label class="fan-field__label" for="fanRegName">用户名</label>
+      <input type="text" id="fanRegName" class="fan-input" maxlength="12" placeholder="2-12 位中英文、数字或下划线" autocomplete="username">
     </div>
     <div class="fan-field">
-      <label class="fan-field__label" for="regAccount">手机号 / 邮箱</label>
-      <input type="text" id="regAccount" class="fan-input" maxlength="40" placeholder="请输入手机号或邮箱">
+      <label class="fan-field__label" for="fanRegAccount">手机号 / 邮箱</label>
+      <input type="text" id="fanRegAccount" class="fan-input" maxlength="40" placeholder="请输入手机号或邮箱">
     </div>
     <div class="fan-field">
-      <label class="fan-field__label" for="regPassword">密码</label>
-      <input type="password" id="regPassword" class="fan-input" maxlength="20" placeholder="6-20 位密码" autocomplete="new-password">
+      <label class="fan-field__label" for="fanRegPassword">密码</label>
+      <input type="password" id="fanRegPassword" class="fan-input" maxlength="20" placeholder="6-20 位密码" autocomplete="new-password">
     </div>
     <div class="fan-field">
-      <label class="fan-field__label" for="regConfirm">确认密码</label>
-      <input type="password" id="regConfirm" class="fan-input" maxlength="20" placeholder="请再次输入密码" autocomplete="new-password">
+      <label class="fan-field__label" for="fanRegConfirm">确认密码</label>
+      <input type="password" id="fanRegConfirm" class="fan-input" maxlength="20" placeholder="请再次输入密码" autocomplete="new-password">
     </div>
     <div class="fan-field">
-      <label class="fan-field__label" for="regCaptcha">图形验证码</label>
+      <label class="fan-field__label" for="fanRegCaptcha">图形验证码</label>
       <div class="fan-captcha-row">
-        <input type="text" id="regCaptcha" class="fan-input" maxlength="4" placeholder="4 位字符" autocomplete="off">
-        <canvas class="fan-captcha-canvas" id="regCaptchaCanvas" width="96" height="38" data-captcha title="点击刷新验证码"></canvas>
+        <input type="text" id="fanRegCaptcha" class="fan-input" maxlength="4" placeholder="4 位字符" autocomplete="off">
+        <canvas class="fan-captcha-canvas" id="fanRegCaptchaCanvas" width="96" height="38" data-captcha title="点击刷新验证码"></canvas>
       </div>
     </div>
     <div class="fan-agree">
       <label class="fan-checkbox">
-        <input type="checkbox" id="regAgree">
+        <input type="checkbox" id="fanRegAgree">
         <span class="fan-checkbox__box">${fanSvgOf('check', 'fan-icon')}</span>
       </label>
       <span>我已阅读并同意<button type="button" class="fan-agree__link" data-act="agreement">《用户协议》</button></span>
@@ -130,11 +130,11 @@ function fanSwitchForm(mode) {
 }
 
 /* ---------- 登录 / 注册切换 ---------- */
-document.getElementById('authSegment').addEventListener('click', (e) => {
+document.getElementById('fanAuthSegment').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-seg]');
   if (!btn || btn.classList.contains('is-active')) return;
   const isSecond = btn.dataset.seg === 'register';
-  const seg = document.getElementById('authSegment');
+  const seg = document.getElementById('fanAuthSegment');
   seg.classList.toggle('is-second', isSecond);
   seg.querySelectorAll('[data-seg]').forEach((b) => {
     const active = b === btn;
@@ -267,9 +267,9 @@ function fanLoginSuccess(name, greeting, token = '') {
 /* ---------- 表单事件 ---------- */
 function fanBindFormEvents(mode) {
   if (mode === 'login') {
-    fanSetupCaptcha(document.getElementById('loginCaptchaCanvas'));
+    fanSetupCaptcha(document.getElementById('fanLoginCaptchaCanvas'));
     /* 登录子 Tab 切换 */
-    document.getElementById('loginTabs').addEventListener('click', (e) => {
+    document.getElementById('fanLoginTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-lt]');
       if (!btn) return;
       const idx = btn.dataset.lt === 'code' ? 0 : 1;
@@ -280,13 +280,13 @@ function fanBindFormEvents(mode) {
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-selected', String(active));
       });
-      document.getElementById('loginCodeForm').hidden = btn.dataset.lt !== 'code';
-      document.getElementById('loginPwdForm').hidden = btn.dataset.lt === 'code';
+      document.getElementById('fanLoginCodeForm').hidden = btn.dataset.lt !== 'code';
+      document.getElementById('fanLoginPwdForm').hidden = btn.dataset.lt === 'code';
     });
 
     /* 发送验证码 */
-    document.getElementById('codeBtn').addEventListener('click', () => {
-      const phoneInput = document.getElementById('loginPhone');
+    document.getElementById('fanCodeBtn').addEventListener('click', () => {
+      const phoneInput = document.getElementById('fanLoginPhone');
       const phone = phoneInput.value.trim();
       if (!fanRegex.phone.test(phone)) {
         fanMarkInvalid(phoneInput, '请输入正确的 11 位手机号');
@@ -295,14 +295,14 @@ function fanBindFormEvents(mode) {
       }
       fanClearInvalid(phoneInput);
       fanShowToast('验证码已发送（演示验证码：123456）', { type: 'info' });
-      fanStartCodeCountdown(document.getElementById('codeBtn'));
+      fanStartCodeCountdown(document.getElementById('fanCodeBtn'));
     });
 
     /* 验证码登录 */
-    document.getElementById('loginCodeForm').addEventListener('submit', async (e) => {
+    document.getElementById('fanLoginCodeForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const phoneInput = document.getElementById('loginPhone');
-      const codeInput = document.getElementById('loginCode');
+      const phoneInput = document.getElementById('fanLoginPhone');
+      const codeInput = document.getElementById('fanLoginCode');
       const phone = phoneInput.value.trim();
       const code = codeInput.value.trim();
       let ok = true;
@@ -338,10 +338,10 @@ function fanBindFormEvents(mode) {
     });
 
     /* 密码登录 */
-    document.getElementById('loginPwdForm').addEventListener('submit', async (e) => {
+    document.getElementById('fanLoginPwdForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const accountInput = document.getElementById('fanLoginAccount');
-      const pwdInput = document.getElementById('loginPassword');
+      const pwdInput = document.getElementById('fanLoginPassword');
       const account = accountInput.value.trim();
       const pwd = pwdInput.value;
       let ok = true;
@@ -358,7 +358,7 @@ function fanBindFormEvents(mode) {
         fanClearInvalid(pwdInput);
       }
       if (!ok) return;
-      if (!fanCheckCaptcha('loginCaptcha', 'loginCaptchaCanvas')) return;
+      if (!fanCheckCaptcha('fanLoginCaptcha', 'fanLoginCaptchaCanvas')) return;
       const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = '登录中…';
@@ -372,15 +372,15 @@ function fanBindFormEvents(mode) {
       }
     });
   } else {
-    fanSetupCaptcha(document.getElementById('regCaptchaCanvas'));
+    fanSetupCaptcha(document.getElementById('fanRegCaptchaCanvas'));
     /* 注册 */
-    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    document.getElementById('fanRegisterForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const nameInput = document.getElementById('regName');
-      const accountInput = document.getElementById('regAccount');
-      const pwdInput = document.getElementById('regPassword');
-      const confirmInput = document.getElementById('regConfirm');
-      const agreeInput = document.getElementById('regAgree');
+      const nameInput = document.getElementById('fanRegName');
+      const accountInput = document.getElementById('fanRegAccount');
+      const pwdInput = document.getElementById('fanRegPassword');
+      const confirmInput = document.getElementById('fanRegConfirm');
+      const agreeInput = document.getElementById('fanRegAgree');
       const name = nameInput.value.trim();
       const account = accountInput.value.trim();
       const pwd = pwdInput.value;
@@ -416,7 +416,7 @@ function fanBindFormEvents(mode) {
         ok = false;
       }
       if (!ok) return;
-      if (!fanCheckCaptcha('regCaptcha', 'regCaptchaCanvas')) return;
+      if (!fanCheckCaptcha('fanRegCaptcha', 'fanRegCaptchaCanvas')) return;
       const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = '注册中…';
@@ -458,7 +458,7 @@ const fanInitialMode = (location.pathname.endsWith('register.html') || fanGetQue
   ? 'register'
   : 'login';
 if (fanInitialMode === 'register') {
-  const seg = document.getElementById('authSegment');
+  const seg = document.getElementById('fanAuthSegment');
   seg.classList.add('is-second');
   seg.querySelectorAll('[data-seg]').forEach((b) => {
     const active = b.dataset.seg === 'register';

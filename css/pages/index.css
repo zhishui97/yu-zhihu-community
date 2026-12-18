@@ -360,3 +360,23 @@
 .fan-refresh.is-refreshing .fan-refresh__arrow {
   animation: fan-spin 0.9s linear infinite;
 }
+
+/* ---------- 首页页脚（课程项目 / 姓名学号） ---------- */
+.fan-home-footer {
+  margin-top: 26px;
+  padding: 20px 0 8px;
+  text-align: center;
+  border-top: 1px solid var(--fan-divider);
+}
+.fan-home-footer__brand {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fan-text-2);
+  letter-spacing: 0.3px;
+}
+.fan-home-footer__owner {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--fan-text-3);
+  letter-spacing: 0.2px;
+}

@@ -144,17 +144,17 @@ function fanRenderMine(me) {
       </button>
     </section>
 
-    <nav class="fan-zh-tabs fan-me-tabs" id="meTabs" aria-label="我的内容分类">
+    <nav class="fan-zh-tabs fan-me-tabs" id="fanMeTabs" aria-label="我的内容分类">
       ${fanTabs.map((t) => `
         <button type="button" class="fan-zh-tab${t.key === fanActiveTab ? ' is-active' : ''}" data-tab="${t.key}" role="tab" aria-selected="${t.key === fanActiveTab}">${t.label}</button>`).join('')}
     </nav>
 
-    <div class="fan-me-chiprow" id="meChips">
+    <div class="fan-me-chiprow" id="fanMeChips">
       ${fanFilters.map((f) => `
         <button type="button" class="fan-me-chip${f.key === fanActiveFilter ? ' is-active' : ''}" data-filter="${f.key}">${f.label}</button>`).join('')}
     </div>
 
-    <section class="fan-me-content" id="meContent" aria-live="polite"></section>`;
+    <section class="fan-me-content" id="fanMeContent" aria-live="polite"></section>`;
 
   fanRenderContent();
   fanBindTabs();
@@ -210,7 +210,7 @@ function fanFavoritesList() {
 }
 
 function fanRenderContent() {
-  const contentEl = document.getElementById('meContent');
+  const contentEl = document.getElementById('fanMeContent');
   if (!contentEl || !fanMeData) return;
 
   if (fanActiveTab === 'creation') {
@@ -255,7 +255,7 @@ function fanRenderContent() {
 
 /* ---------- Tab / 筛选 ---------- */
 function fanBindTabs() {
-  const tabsEl = document.getElementById('meTabs');
+  const tabsEl = document.getElementById('fanMeTabs');
   tabsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tab]');
     if (!btn || btn.dataset.tab === fanActiveTab) return;
@@ -265,13 +265,13 @@ function fanBindTabs() {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    document.getElementById('meChips').hidden = fanActiveTab !== 'creation';
+    document.getElementById('fanMeChips').hidden = fanActiveTab !== 'creation';
     fanRenderContent();
   });
 }
 
 function fanBindChips() {
-  const chipsEl = document.getElementById('meChips');
+  const chipsEl = document.getElementById('fanMeChips');
   chipsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-filter]');
     if (!btn || btn.dataset.filter === fanActiveFilter) return;

@@ -34,12 +34,12 @@ main.innerHTML = `
       ${fanSvgOf('target')}<span data-circle-text>发布到圈子</span>${fanSvgOf('chevronDown')}
     </button>
 
-    <label class="fan-pub-label" for="pubTitle">标题</label>
-    <input id="pubTitle" class="fan-pub-title" type="text" maxlength="60"
+    <label class="fan-pub-label" for="fanPubTitle">标题</label>
+    <input id="fanPubTitle" class="fan-pub-title" type="text" maxlength="60"
       placeholder="用 1 图分享你的鲜活生活..." autocomplete="off">
-    <textarea id="pubBody" class="fan-pub-body" maxlength="2000" aria-label="正文"></textarea>
+    <textarea id="fanPubBody" class="fan-pub-body" maxlength="2000" aria-label="正文"></textarea>
 
-    <div class="fan-pub-media" id="pubMedia">
+    <div class="fan-pub-media" id="fanPubMedia">
       <button type="button" class="fan-pub-media__tile" data-act="add-media">
         ${fanSvgOf('plus')}<span>图片/视频</span>
       </button>
@@ -76,7 +76,7 @@ main.innerHTML = `
         <span class="fan-pub-row__icon">${fanSvgOf('chevronDown')}</span>
         <span class="fan-pub-row__text">更多设置</span>
       </button>
-      <div class="fan-pub-settings" id="pubSettings" hidden>
+      <div class="fan-pub-settings" id="fanPubSettings" hidden>
         <label class="fan-pub-setting">
           <span>允许评论</span>
           <span class="fan-switch"><input type="checkbox" checked><span class="fan-switch__track"><span class="fan-switch__thumb"></span></span></span>
@@ -101,12 +101,12 @@ main.innerHTML = `
     </button>
   </div>`;
 
-const fanTitleEl = document.getElementById('pubTitle');
-const fanBodyEl = document.getElementById('pubBody');
+const fanTitleEl = document.getElementById('fanPubTitle');
+const fanBodyEl = document.getElementById('fanPubBody');
 const fanCircleTextEl = document.querySelector('[data-circle-text]');
 const fanLocationTextEl = document.querySelector('[data-location-text]');
-const fanSettingsEl = document.getElementById('pubSettings');
-const fanMediaEl = document.getElementById('pubMedia');
+const fanSettingsEl = document.getElementById('fanPubSettings');
+const fanMediaEl = document.getElementById('fanPubMedia');
 
 /* ---------- 草稿恢复 ---------- */
 const fanDraft = fanStorage.get('fan_publish_draft', null);

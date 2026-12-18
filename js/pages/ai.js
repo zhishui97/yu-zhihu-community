@@ -44,12 +44,12 @@ const fanToggleDrawer = fanMountDrawer();
 
 /* ---------- 页面结构 ---------- */
 main.innerHTML = `
-  <section class="fan-ai-welcome" id="aiWelcome" aria-label="看山欢迎区">
+  <section class="fan-ai-welcome" id="fanAiWelcome" aria-label="看山欢迎区">
     <img class="fan-ai-mascot" src="images/illustrations/fox.svg" alt="看山北极狐">
-    <div class="fan-ai-greeting" id="aiGreeting"></div>
-    <div class="fan-ai-suggests" id="aiSuggests"></div>
+    <div class="fan-ai-greeting" id="fanAiGreeting"></div>
+    <div class="fan-ai-suggests" id="fanAiSuggests"></div>
   </section>
-  <section class="fan-ai-chat" id="aiChat" aria-live="polite"></section>
+  <section class="fan-ai-chat" id="fanAiChat" aria-live="polite"></section>
   <div class="fan-ai-bottom">
     <div class="fan-ai-quick" aria-label="快捷指令">
       <button type="button" class="fan-ai-quick__chip" data-prompt="推荐一些今天值得看的内容">${fanSvgOf('sailboat')}逛一逛</button>
@@ -58,8 +58,8 @@ main.innerHTML = `
       <button type="button" class="fan-ai-quick__chip" data-prompt="给我一些创作灵感">${fanSvgOf('bulb')}创作灵感</button>
       <button type="button" class="fan-ai-quick__chip" data-prompt="今日热榜有哪些">${fanSvgOf('fire')}看热榜</button>
     </div>
-    <form class="fan-ai-inputbar" id="aiForm">
-      <input class="fan-ai-inputbar__input" id="aiInput" type="text"
+    <form class="fan-ai-inputbar" id="fanAiForm">
+      <input class="fan-ai-inputbar__input" id="fanAiInput" type="text"
         placeholder="发消息或按住说话..." autocomplete="off" aria-label="给看山发消息" maxlength="120">
       <button type="button" class="fan-ai-inputbar__mic" data-act="voice" aria-label="语音输入">
         ${fanSvgOf('mic', 'fan-icon')}
@@ -68,12 +68,12 @@ main.innerHTML = `
   </div>`;
 
 /* ---------- 状态 ---------- */
-const fanWelcomeEl = document.getElementById('aiWelcome');
-const fanGreetingEl = document.getElementById('aiGreeting');
-const fanSuggestsEl = document.getElementById('aiSuggests');
-const fanChatEl = document.getElementById('aiChat');
-const fanFormEl = document.getElementById('aiForm');
-const fanInputEl = document.getElementById('aiInput');
+const fanWelcomeEl = document.getElementById('fanAiWelcome');
+const fanGreetingEl = document.getElementById('fanAiGreeting');
+const fanSuggestsEl = document.getElementById('fanAiSuggests');
+const fanChatEl = document.getElementById('fanAiChat');
+const fanFormEl = document.getElementById('fanAiForm');
+const fanInputEl = document.getElementById('fanAiInput');
 
 let fanAi = null;
 let fanHistory = fanStorage.get('fan_ai_chat', []);

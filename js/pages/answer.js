@@ -118,11 +118,11 @@ function fanRender() {
 
     <div class="fan-ans-body">${a.content}</div>
 
-    <section class="fan-ans-comments" id="ansComments" aria-label="评论">
+    <section class="fan-ans-comments" id="fanAnsComments" aria-label="评论">
       <h2 class="fan-ans-comments__title"><span data-comment-title>${fanCommentCount}</span> 条评论</h2>
-      <div id="ansCommentList">${comments}</div>
-      <form class="fan-ans-comment-form" id="ansCommentForm">
-        <input class="fan-ans-comment-form__input" id="ansCommentInput" type="text"
+      <div id="fanAnsCommentList">${comments}</div>
+      <form class="fan-ans-comment-form" id="fanAnsCommentForm">
+        <input class="fan-ans-comment-form__input" id="fanAnsCommentInput" type="text"
           placeholder="写下你的评论..." maxlength="200" autocomplete="off" aria-label="写下你的评论">
         <button type="submit" class="fan-ans-comment-form__send">发送</button>
       </form>
@@ -236,9 +236,9 @@ function fanBindActions(container) {
       fanSyncCollect();
       fanShowToast(fanCollected ? '已收藏这个回答' : '已取消收藏', { type: fanCollected ? 'success' : 'info' });
     } else if (act === 'comments') {
-      const section = document.getElementById('ansComments');
+      const section = document.getElementById('fanAnsComments');
       if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(() => document.getElementById('ansCommentInput')?.focus(), 350);
+      setTimeout(() => document.getElementById('fanAnsCommentInput')?.focus(), 350);
     } else if (act === 'more') {
       fanShowToast('更多操作即将上线', { type: 'info' });
     } else if (act === 'scroll-down') {
@@ -253,8 +253,8 @@ function fanBindActions(container) {
 
 /* ---------- 评论表单 ---------- */
 function fanBindCommentForm() {
-  const form = document.getElementById('ansCommentForm');
-  const input = document.getElementById('ansCommentInput');
+  const form = document.getElementById('fanAnsCommentForm');
+  const input = document.getElementById('fanAnsCommentInput');
   if (!form || !input) return;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -266,7 +266,7 @@ function fanBindCommentForm() {
     }
     const me = fanStorage.get('fan_user', { name: '水亦未止' });
     const item = { name: (me && me.name) || '水亦未止', text, time: new Date().toISOString() };
-    const list = document.getElementById('ansCommentList');
+    const list = document.getElementById('fanAnsCommentList');
     list.insertAdjacentHTML('afterbegin', fanCommentHTML(item));
     input.value = '';
     fanCommentCount += 1;

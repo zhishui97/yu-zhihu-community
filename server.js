@@ -36,7 +36,7 @@ function loadEnvFile() {
 }
 loadEnvFile();
 
-const PORT = Number(process.env.PORT) || 8080;
+const PORT = Number(process.env.PORT) || 8314;
 const SECRET = process.env.YU_SECRET || 'yu-course-project-2026';
 const TOKEN_TTL = 2 * 60 * 60 * 1000;
 

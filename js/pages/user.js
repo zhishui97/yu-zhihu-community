@@ -13,14 +13,14 @@ import { fanStorage, fanFormatNumber, fanFormatTime, fanEscapeHtml } from '../ut
 const { main } = fanInitPage({ back: true, nav: false, title: '用户主页' });
 
 main.innerHTML = `
-  <section id="userProfile" aria-label="用户资料"></section>
-  <div id="userTabsWrap" aria-label="用户内容"></div>`;
+  <section id="fanUserProfile" aria-label="用户资料"></section>
+  <div id="fanUserTabsWrap" aria-label="用户内容"></div>`;
 
 let fanOther = null;
 
 /* ---------- 数据加载 ---------- */
 async function fanLoadUser() {
-  const profileEl = document.getElementById('userProfile');
+  const profileEl = document.getElementById('fanUserProfile');
   profileEl.innerHTML = `
     <article class="fan-card fan-u-profile" aria-hidden="true">
       <div class="fan-skeleton fan-u-profile__cover" style="height:92px;border-radius:0"></div>
@@ -47,7 +47,7 @@ async function fanLoadUser() {
 function fanRenderProfile() {
   const p = fanOther.profile;
   const followed = fanStorage.get('fan_followed_users', []).includes(p.name);
-  document.getElementById('userProfile').innerHTML = `
+  document.getElementById('fanUserProfile').innerHTML = `
     <article class="fan-card fan-u-profile">
       <div class="fan-u-profile__cover"></div>
       <div class="fan-u-profile__main">
@@ -80,22 +80,22 @@ const fanUTabs = [
 const fanActIcon = { answer: 'comment', follow: 'user', like: 'heartFill' };
 
 function fanRenderTabs() {
-  const wrap = document.getElementById('userTabsWrap');
+  const wrap = document.getElementById('fanUserTabsWrap');
   wrap.innerHTML = `
-    <div class="fan-tabs fan-u-tabs" id="userTabs" role="tablist" aria-label="用户内容">
+    <div class="fan-tabs fan-u-tabs" id="fanUserTabs" role="tablist" aria-label="用户内容">
       ${fanUTabs.map((t, i) => `
         <button type="button" class="fan-tabs__item${i === 0 ? ' is-active' : ''}" role="tab"
           data-tab="${t.key}" aria-selected="${i === 0}">${t.label}</button>`).join('')}
       <span class="fan-tabs__indicator" style="--tab-count:${fanUTabs.length};--tab-index:0" aria-hidden="true"></span>
     </div>
-    <div class="fan-u-list" id="userList" aria-live="polite"></div>`;
+    <div class="fan-u-list" id="fanUserList" aria-live="polite"></div>`;
   fanRenderUList('activities');
 
-  document.getElementById('userTabs').addEventListener('click', (e) => {
+  document.getElementById('fanUserTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-tab]');
     if (!btn) return;
     const idx = fanUTabs.findIndex((t) => t.key === btn.dataset.tab);
-    document.getElementById('userTabs').querySelector('.fan-tabs__indicator')
+    document.getElementById('fanUserTabs').querySelector('.fan-tabs__indicator')
       .style.setProperty('--tab-index', idx);
     wrap.querySelectorAll('[data-tab]').forEach((b) => {
       const active = b === btn;
@@ -107,7 +107,7 @@ function fanRenderTabs() {
 }
 
 function fanRenderUList(key) {
-  const listEl = document.getElementById('userList');
+  const listEl = document.getElementById('fanUserList');
   if (key === 'activities') {
     listEl.innerHTML = fanOther.activities.map(fanActivityHTML).join('');
     return;

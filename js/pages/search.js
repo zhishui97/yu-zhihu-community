@@ -30,7 +30,7 @@ const { main, header } = fanInitPage({
     <div class="fan-search-hero">
       <div class="fan-search-hero__field">
         <button type="button" class="fan-search-back" data-back aria-label="返回上一页">${fanSvgOf('chevronLeft')}</button>
-        <input type="search" id="searchInput" class="fan-search-hero__input"
+        <input type="search" id="fanSearchInput" class="fan-search-hero__input"
           placeholder="搜索问题、话题、关键词" aria-label="搜索内容" autocomplete="off">
       </div>
       <div class="fan-search-hero__actions">
@@ -79,10 +79,10 @@ let fanCurrentKw = '';
 let fanAiEnabled = false;
 let fanShowAllHistory = false;
 
-main.innerHTML = `<div id="searchBody" aria-live="polite"></div>`;
+main.innerHTML = `<div id="fanSearchBody" aria-live="polite"></div>`;
 
-const fanInput = document.getElementById('searchInput');
-const fanBody = document.getElementById('searchBody');
+const fanInput = document.getElementById('fanSearchInput');
+const fanBody = document.getElementById('fanSearchBody');
 const fanAiBtn = header.querySelector('[data-act="ai-toggle"]');
 
 function fanGetHistory() {
@@ -121,7 +121,7 @@ function fanRenderInitial() {
           <button type="button" class="fan-search-iconbtn" data-act="toggle-guess" aria-label="隐藏猜你想搜">${fanEyeOffSvg}</button>
         </span>
       </h2>
-      <div class="fan-search-guess" id="guessGrid">
+      <div class="fan-search-guess" id="fanGuessGrid">
         ${fanGuess.map((item) => `
           <button type="button" class="fan-search-guess__item" data-chip="${fanEscapeHtml(item.text)}">
             <span class="fan-search-guess__text">${fanEscapeHtml(item.text)}</span>
@@ -294,7 +294,7 @@ main.addEventListener('click', async (e) => {
     return;
   }
   if (e.target.closest('[data-act="toggle-guess"]')) {
-    const grid = document.getElementById('guessGrid');
+    const grid = document.getElementById('fanGuessGrid');
     if (grid) {
       grid.hidden = !grid.hidden;
       fanShowToast(grid.hidden ? '已隐藏猜你想搜' : '已显示猜你想搜');
